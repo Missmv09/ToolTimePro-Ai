@@ -26,10 +26,10 @@ Task Iguana offers three core plans, standalone options, and powerful add-ons. N
 | Jenny Lite chatbot (lead capture) | — | Yes | Yes |
 | Break tracking + CA compliance | — | Yes | Yes |
 | Team scheduling + dispatch | — | Yes | Yes |
-| QuickBooks sync | — | Add-on | Included |
+| QuickBooks sync | Add-on | Included | Included |
 | Phone support | — | Yes | Yes |
 | Full compliance toolkit | — | Yes | Yes |
-| Jenny Pro (phone + SMS) | — | — | Included |
+| Jenny Pro (phone + SMS) | Add-on | Add-on | Add-on |
 | Dispatch Board + Route Optimization | — | — | Yes |
 | Customer Portal Pro | — | — | Included |
 | Advanced reporting + analytics | — | — | Yes |

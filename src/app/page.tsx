@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { PLAN_MONTHLY_PRICE, PLAN_WORKER_LIMITS } from '@/lib/plan-features';
 
 // Demo cards that have badge translations
 const demoCardBadgeIndices = new Set([0, 1, 2, 3, 4, 5, 6, 7, 9]);
@@ -28,11 +29,14 @@ const demoCardConfig = [
 ];
 
 // Non-translatable pricing config
-const pricingConfig = [
-  { price: 49, annualPrice: 490, workersNum: null, popular: false },
-  { price: 79, annualPrice: 790, workersNum: 15, popular: true },
-  { price: 129, annualPrice: 1290, workersNum: 20, popular: false },
-];
+// Prices and seat limits come from plan-features.ts, which is what the app
+// enforces; this page used to say Elite was 20 workers when it is unlimited.
+const pricingConfig = (['starter', 'pro', 'elite'] as const).map((tier) => ({
+  price: PLAN_MONTHLY_PRICE[tier],
+  annualPrice: PLAN_MONTHLY_PRICE[tier] * 10,
+  workersNum: PLAN_WORKER_LIMITS[tier],
+  popular: tier === 'pro',
+}));
 
 const standaloneConfig = [
   { id: 'booking_only', price: 15, annualPrice: 150, icon: '📅' },
@@ -88,14 +92,19 @@ export default function Home() {
 
   const pricingPlans = useMemo(() => {
     const planKeys = ['starter', 'pro', 'elite'] as const;
-    const featureCounts = [9, 8, 10];
+    const featureCounts = [9, 8, 9];
     return pricingConfig.map((cfg, i) => ({
       ...cfg,
       id: planKeys[i],
       name: t(`pricingPlan_${planKeys[i]}_name`),
       description: t(`pricingPlan_${planKeys[i]}_desc`),
       workers: cfg.workersNum,
-      workersLabel: cfg.workersNum ? t('upToWorkersCount', { count: cfg.workersNum }) : t('ownerPlus2'),
+      workersLabel:
+        cfg.workersNum === Infinity
+          ? t('unlimitedWorkers')
+          : cfg.workersNum > 3
+            ? t('upToWorkersCount', { count: cfg.workersNum })
+            : t('ownerPlus2'),
       features: Array.from({ length: featureCounts[i] }, (_, j) => t(`pricingPlan_${planKeys[i]}_feature${j}`)),
       hrFeature: t(`pricingPlan_${planKeys[i]}_hr`),
       payrollFeature: planKeys[i] === 'elite' ? t('pricingPlan_elite_payroll') : undefined,
