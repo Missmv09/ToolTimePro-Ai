@@ -121,6 +121,13 @@
 [functions."jenny-digest-cron"]
   schedule = "0 15 * * 1"
 
+# Jenny Pro Usage Alert — runs once daily (13:20 UTC)
+# Jenny Pro is a flat $49/mo but calls and texts cost money per use. Emails
+# platform admins (never the customer) when a company's Jenny conversations for
+# the month passed JENNY_USAGE_ALERT_THRESHOLD (default 150) the day before.
+[functions."jenny-usage-cron"]
+  schedule = "20 13 * * *"
+
 # Appointment Reminders + Post-Job Follow-ups — runs once daily (16:00 UTC)
 # Texts customers a reminder the day before a job, and a thank-you + review
 # request after a job is completed. Runs once a day so a customer gets at most
