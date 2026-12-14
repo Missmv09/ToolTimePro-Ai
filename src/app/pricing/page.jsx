@@ -90,7 +90,6 @@ const PLAN_INLINE_ADDONS = {
   pro: [
     { id: 'customer_portal_pro', name: 'Customer Portal Pro', price: 24 },
     { id: 'keep_me_legal', name: 'Compliance Autopilot', price: 29 },
-    { id: 'quickbooks_sync', name: 'QuickBooks Sync', price: 12 },
     { id: 'website_builder', name: 'Website Builder', price: 25 },
     { id: 'extra_page', name: 'Extra Website Page', price: 10 },
   ],
@@ -99,6 +98,14 @@ const PLAN_INLINE_ADDONS = {
     { id: 'website_builder', name: 'Website Builder', price: 25 },
     { id: 'extra_page', name: 'Extra Website Page', price: 10 },
   ],
+};
+
+// Add-ons a plan already includes. They are shown as "included" on the plan
+// card, so they must never be offered or charged on top of that plan.
+const INCLUDED_ADDONS = {
+  starter: [],
+  pro: ['quickbooks_sync'],
+  elite: ['quickbooks_sync', 'customer_portal_pro'],
 };
 
 const STANDALONE = [
@@ -260,12 +267,18 @@ export default function PricingPage() {
   };
 
   const isElite = selectedTier === 'elite';
+  const includedAddons = INCLUDED_ADDONS[selectedTier] || [];
 
   const selectTier = (tierId) => {
     setSelectedTier(tierId);
     setSelectedStandalone(null);
     // Auto-include Jenny Lite — included with all plans
-    setSelectedAddons(prev => prev.includes('jenny_lite') ? prev : [...prev, 'jenny_lite']);
+    // ...and drop anything the new plan already includes, so it is not billed twice.
+    const included = INCLUDED_ADDONS[tierId] || [];
+    setSelectedAddons(prev => {
+      const kept = prev.filter(id => !included.includes(id));
+      return kept.includes('jenny_lite') ? kept : [...kept, 'jenny_lite'];
+    });
   };
 
   const selectStandalone = (standaloneId) => {
@@ -445,7 +458,7 @@ export default function PricingPage() {
                         <span className="included-badge">{t('included')}</span>
                       </div>
                     )}
-                    {tier.id === 'elite' && (
+                    {(tier.id === 'pro' || tier.id === 'elite') && (
                       <div className="tier-addon-row included">
                         <span className="check">✓</span>
                         <span>QuickBooks Sync</span>
@@ -612,7 +625,7 @@ export default function PricingPage() {
           <p className="section-desc">{t('otherAddonsDesc')}</p>
 
           <div className="addons-grid">
-            {ADDONS.filter(addon => !addon.isJenny).map((addon) => (
+            {ADDONS.filter(addon => !addon.isJenny && !includedAddons.includes(addon.id)).map((addon) => (
               <div
                 key={addon.id}
                 className={`addon-card ${selectedAddons.includes(addon.id) ? 'selected' : ''} ${addon.highlight ? 'highlight' : ''}`}

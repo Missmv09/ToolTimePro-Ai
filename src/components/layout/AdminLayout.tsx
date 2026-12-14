@@ -14,6 +14,7 @@ import {
   Shield,
   FileText,
   DollarSign,
+  Phone,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
@@ -28,6 +29,7 @@ const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/companies', label: 'Companies', icon: Building2 },
   { href: '/admin/pricing', label: 'Pricing', icon: DollarSign },
+  { href: '/admin/jenny-usage', label: 'Jenny Usage', icon: Phone },
   { href: '/admin/blog', label: 'Blog', icon: FileText },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];

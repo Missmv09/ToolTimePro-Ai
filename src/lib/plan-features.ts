@@ -69,6 +69,8 @@ const PLAN_FEATURES: Record<PlanTier, FeatureKey[]> = {
     'team_management',
     'jenny_lite',
     'website_builder',
+    // Sold as "QuickBooks sync" in the Pro feature list on every pricing page.
+    'quickbooks_sync',
     'blog',
   ],
   elite: [
@@ -90,6 +92,7 @@ const PLAN_FEATURES: Record<PlanTier, FeatureKey[]> = {
     'compliance',
     'hr_toolkit',
     'customer_portal',
+    'quickbooks_sync',
     'blog',
   ],
 };
