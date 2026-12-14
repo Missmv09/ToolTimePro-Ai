@@ -1572,6 +1572,82 @@ function renderCrewDigest(crew: CrewDigest): string {
     </div>`;
 }
 
+// ============================================
+// Jenny Pro usage alert (internal — sent to platform admins, never customers)
+// ============================================
+export interface JennyUsageAlertRow {
+  companyName: string;
+  plan: string | null;
+  conversations: number;
+  calls: number;
+  textConversations: number;
+  estimatedCost: number;
+}
+
+export async function sendJennyUsageAlertEmail({
+  to,
+  period,
+  threshold,
+  rows,
+}: {
+  to: string[];
+  period: string;
+  threshold: number;
+  rows: JennyUsageAlertRow[];
+}) {
+  const tableRows = rows
+    .map(
+      (r) => `
+        <tr>
+          <td style="padding: 8px 0; color: #111827; font-size: 14px; border-bottom: 1px solid #f3f4f6;">
+            ${escapeHtml(r.companyName)}${r.plan ? ` <span style="color: #9ca3af;">(${escapeHtml(formatPlanName(r.plan))})</span>` : ''}
+          </td>
+          <td style="padding: 8px 0 8px 12px; color: #4b5563; font-size: 14px; text-align: right; border-bottom: 1px solid #f3f4f6; white-space: nowrap;">
+            ${r.conversations} (${r.calls} calls, ${r.textConversations} text)
+          </td>
+          <td style="padding: 8px 0 8px 12px; color: #4b5563; font-size: 14px; text-align: right; border-bottom: 1px solid #f3f4f6; white-space: nowrap;">
+            about $${r.estimatedCost.toFixed(2)}
+          </td>
+        </tr>`
+    )
+    .join('');
+
+  const one = rows.length === 1;
+  const html = emailLayout(`
+    <h2 style="color: #111827; margin: 0 0 16px 0; font-size: 22px;">Jenny Pro usage alert</h2>
+    <p style="color: #4b5563; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+      ${one ? 'One company has' : `${rows.length} companies have`} passed
+      <strong>${threshold} Jenny conversations</strong> so far in ${escapeHtml(period)}.
+      Jenny Pro is a flat $49 a month, so heavy use comes out of your margin.
+    </p>
+    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin: 0 0 20px 0;">
+      <tr>
+        <th style="text-align: left; padding: 0 0 8px 0; color: #9ca3af; font-size: 12px; font-weight: 600; text-transform: uppercase;">Company</th>
+        <th style="text-align: right; padding: 0 0 8px 12px; color: #9ca3af; font-size: 12px; font-weight: 600; text-transform: uppercase;">Conversations</th>
+        <th style="text-align: right; padding: 0 0 8px 12px; color: #9ca3af; font-size: 12px; font-weight: 600; text-transform: uppercase;">Est. cost</th>
+      </tr>
+      ${tableRows}
+    </table>
+    <p style="color: #6b7280; font-size: 13px; line-height: 1.6; margin: 0;">
+      Cost is an estimate from list prices and does not include call minutes or
+      reminder texts. Your Twilio and AI provider invoices are the real figures.
+    </p>
+    ${ctaButton('Open Jenny usage', `${BASE_URL}/admin/jenny-usage/`)}
+  `);
+
+  const { data, error } = await getResend().emails.send({
+    from: FROM_EMAIL,
+    to,
+    subject: one
+      ? `Jenny Pro usage alert: ${rows[0].companyName} passed ${threshold} conversations`
+      : `Jenny Pro usage alert: ${rows.length} companies passed ${threshold} conversations`,
+    html,
+  });
+
+  if (error) throw new Error(`Failed to send email: ${error.message}`);
+  return data;
+}
+
 /** "Mar 3" from an ISO date, in UTC so it matches the period the query used. */
 function formatDigestDate(isoDate: string): string {
   const date = new Date(`${isoDate}T00:00:00Z`);
