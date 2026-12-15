@@ -23,6 +23,9 @@ let settingsRow = { auto_booking: true, language: 'both', operator_language: 'en
 // open quote they were recently reminded about (null = none).
 let customerRow = null;
 let quoteInPlay = null;
+// Company price list for the after-booking draft quote, and the row the draft insert returns.
+let servicesRows = [];
+let draftQuoteRow = null;
 
 function recordInsert(table, payload) {
   inserts[table] = inserts[table] || [];
@@ -60,6 +63,7 @@ function awaitResult(table) {
   if (table === 'companies') return { data: [{ id: 'comp-1' }], error: null };
   if (table === 'users') return { data: [{ id: 'user-1' }], error: null };
   if (table === 'jobs') return { data: [], error: null }; // availability check
+  if (table === 'services') return { data: servicesRows, error: null };
   return { data: [], error: null };
 }
 
@@ -80,6 +84,7 @@ function singleResult(table) {
   if (table === 'customers') return { data: { id: 'cust-1' }, error: null };
   if (table === 'jobs') return { data: { id: 'job-1' }, error: null };
   if (table === 'companies') return { data: { name: 'Green Co' }, error: null };
+  if (table === 'quotes') return { data: draftQuoteRow, error: null };
   return { data: null, error: null };
 }
 
@@ -111,6 +116,8 @@ describe('/api/jenny-pro/sms-webhook', () => {
     customerRow = null;
     quoteInPlay = null;
     settingsRow = { auto_booking: true, language: 'both', operator_language: 'en' };
+    servicesRows = [];
+    draftQuoteRow = null;
   });
 
   it('honors STOP without booking or AI', async () => {
@@ -169,6 +176,63 @@ describe('/api/jenny-pro/sms-webhook', () => {
     expect(inserts.leads && inserts.leads.length).toBeGreaterThan(0);
     // Operator notified in-app.
     expect(inserts.notifications && inserts.notifications.length).toBeGreaterThan(0);
+  });
+
+  it('drafts (never sends) a quote from the price list after booking', async () => {
+    servicesRows = [{ id: 'svc-1', name: 'Lawn Care', default_price: 65, price_type: 'fixed' }];
+    draftQuoteRow = { id: 'q-1' };
+    mockAiComplete.mockResolvedValue({
+      content: JSON.stringify({
+        reply: "You're booked for Lawn Care on Thursday at 9 AM!",
+        language: 'en',
+        intent: 'booking',
+        ready_to_book: true,
+        booking: {
+          customerName: 'Sarah',
+          serviceName: 'Lawn Care',
+          scheduledDate: '2026-07-02',
+          scheduledTimeStart: '09:00',
+        },
+      }),
+    });
+    const { sendSMS } = require('@/lib/twilio');
+
+    const res = await POST(smsRequest({ body: 'Sarah, lawn care Thursday 9am' }));
+    expect(res.status).toBe(200);
+
+    expect(inserts.quotes).toEqual([
+      expect.objectContaining({ company_id: 'comp-1', status: 'draft', total: 65, title: 'Lawn Care' }),
+    ]);
+    expect(inserts.quotes[0].sent_at).toBeUndefined();
+    expect(inserts.quote_items).toEqual([
+      expect.objectContaining({ quote_id: 'q-1', service_id: 'svc-1', unit_price: 65, total_price: 65 }),
+    ]);
+    // The owner is told to review it; the customer gets no quote text.
+    expect(inserts.notifications.flat()).toEqual(
+      expect.arrayContaining([expect.objectContaining({ title: 'Quote ready to review', link: '/dashboard/quotes' })])
+    );
+    for (const call of sendSMS.mock.calls) {
+      expect(call[0].body).not.toMatch(/\/quote\//);
+    }
+  });
+
+  it('drafts no quote when the booked service has no listed price', async () => {
+    servicesRows = [{ id: 'svc-2', name: 'Tree Removal', default_price: null }];
+    draftQuoteRow = { id: 'q-1' };
+    mockAiComplete.mockResolvedValue({
+      content: JSON.stringify({
+        reply: "You're booked for Lawn Care on Thursday at 9 AM!",
+        language: 'en',
+        intent: 'booking',
+        ready_to_book: true,
+        booking: { customerName: 'Sarah', serviceName: 'Lawn Care', scheduledDate: '2026-07-02', scheduledTimeStart: '09:00' },
+      }),
+    });
+
+    const res = await POST(smsRequest({ body: 'Sarah, lawn care Thursday 9am' }));
+    expect(res.status).toBe(200);
+    expect(inserts.jobs && inserts.jobs.length).toBeGreaterThan(0);
+    expect(inserts.quotes).toBeUndefined();
   });
 
   it('escalates an emergency instead of booking', async () => {
