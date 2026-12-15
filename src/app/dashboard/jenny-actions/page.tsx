@@ -449,7 +449,7 @@ export default function JennyActionsPage() {
                           <input type="checkbox" id="auto_reminder" checked={(config.auto_send_reminder as boolean) || false}
                             onChange={e => updateLocalConfig(actionType, 'auto_send_reminder', e.target.checked)} className="w-4 h-4 text-gold-500 rounded" />
                           <label htmlFor="auto_reminder" className="text-sm text-gray-700">
-                            Auto-send payment reminders to customers (use with caution)
+                            Auto-send payment reminders to customers: a friendly text 1, 7 and 14 days past due, 9am to 7pm, only to customers who agreed to texts
                           </label>
                         </div>
                       </>

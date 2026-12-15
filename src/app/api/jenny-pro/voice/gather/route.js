@@ -10,6 +10,7 @@ import { runJennyAgent } from '@/lib/jenny-sms-agent';
 import { createBooking } from '@/lib/booking-core';
 import { notifyOperatorInApp } from '@/lib/jenny-notify';
 import { getUpcomingBookings, isDuplicate, rescheduleBooking, cancelBooking } from '@/lib/jenny-bookings';
+import { draftQuoteForBooking } from '@/lib/jenny-draft-quote';
 
 export const dynamic = 'force-dynamic';
 
@@ -190,6 +191,16 @@ export async function POST(request) {
               ? `Jenny agendó a ${b.customerName} para ${b.serviceName}.`
               : `Jenny booked ${b.customerName} for ${b.serviceName}.`,
           link: '/dashboard/dispatch',
+        });
+        // Draft (never send) a quote from the company's price list for the owner to review.
+        await draftQuoteForBooking(supabase, {
+          companyId: company.id,
+          customerId: bookingRes.booking.customerId,
+          customerName: b.customerName,
+          serviceName: b.serviceName,
+          scheduledDate: bookingRes.booking.date,
+          channel: 'voice',
+          operatorLanguage: opLang,
         });
 
         return voiceResponse(buildSay(result.reply + closing, lang) + '<Hangup/>');
