@@ -5,6 +5,7 @@ import { classifyKeyword, detectLanguage, resolveReplyLanguage, t } from '@/lib/
 import { notifyOperatorInApp, notifyOperatorSMS } from '@/lib/jenny-notify';
 import { resolveCompanyByNumber } from '@/lib/jenny-company';
 import { getUpcomingBookings, isDuplicate, rescheduleBooking, cancelBooking } from '@/lib/jenny-bookings';
+import { draftQuoteForBooking } from '@/lib/jenny-draft-quote';
 import { isHumanTakeoverActive } from '@/lib/jenny-inbox';
 import { findQuoteInPlay, handleQuoteReply } from '@/lib/quote-reply';
 
@@ -459,6 +460,16 @@ export async function POST(request) {
             link: '/dashboard/dispatch',
           }),
         ]);
+        // Draft (never send) a quote from the company's price list for the owner to review.
+        await draftQuoteForBooking(supabase, {
+          companyId,
+          customerId: bookingRes.booking.customerId,
+          customerName: b.customerName,
+          serviceName: b.serviceName,
+          scheduledDate: bookingRes.booking.date,
+          channel: 'sms',
+          operatorLanguage: opLang,
+        });
         await logOutbound(result.reply);
         return twiml(result.reply);
       }
