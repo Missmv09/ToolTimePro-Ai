@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { sendSMS, SMS_TEMPLATES } from '@/lib/twilio';
+import { resolveCustomerLanguage, localeFor } from '@/lib/languages';
+import { formatTime, translate } from '@/lib/customer-i18n';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,19 +19,19 @@ function getSupabase() {
   return supabaseInstance;
 }
 
-function fmtDate(dateStr) {
+// "Thu, Mar 5" / "jue, 5 de mar" — a calendar date, so formatted in UTC.
+function fmtDate(dateStr, lang) {
   try {
-    return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-US', {
-      weekday: 'short', month: 'short', day: 'numeric',
+    const d = new Date(dateStr + 'T00:00:00Z');
+    if (Number.isNaN(d.getTime())) return dateStr;
+    return d.toLocaleDateString(localeFor(lang), {
+      weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC',
     });
   } catch { return dateStr; }
 }
-function fmtTime(timeStr) {
-  if (!timeStr) return '';
-  const [h, m] = String(timeStr).split(':');
-  const hour = parseInt(h, 10);
-  const ampm = hour >= 12 ? 'PM' : 'AM';
-  return `${hour % 12 || 12}:${m || '00'} ${ampm}`;
+// "2:30 PM" / "2:30 p.m."
+function fmtTime(timeStr, lang) {
+  return formatTime(timeStr ? String(timeStr).slice(0, 5) : '', lang);
 }
 
 /**
@@ -96,7 +98,7 @@ export async function GET(request) {
 
   const { data: upcoming } = await supabase
     .from('jobs')
-    .select('id, title, scheduled_date, scheduled_time_start, company_id, customer:customers(name, phone, sms_consent), company:companies(name)')
+    .select('id, title, scheduled_date, scheduled_time_start, company_id, customer:customers(name, phone, sms_consent, preferred_language), company:companies(name, preferred_language)')
     .eq('scheduled_date', tomorrowStr)
     .eq('status', 'scheduled')
     .is('reminder_sent_at', null)
@@ -120,14 +122,16 @@ export async function GET(request) {
       continue;
     }
 
+    const lang = resolveCustomerLanguage(cust, job.company);
     const r = await sendSMS({
       to: cust.phone,
       body: SMS_TEMPLATES.bookingReminder({
-        customerName: cust.name || 'there',
-        serviceName: job.title || 'appointment',
-        date: fmtDate(job.scheduled_date),
-        time: fmtTime(job.scheduled_time_start),
-        companyName: job.company?.name || 'us',
+        customerName: cust.name || translate(lang, 'customerSms.fallback.name'),
+        serviceName: job.title || translate(lang, 'customerSms.fallback.service'),
+        date: fmtDate(job.scheduled_date, lang),
+        time: fmtTime(job.scheduled_time_start, lang),
+        companyName: job.company?.name || translate(lang, 'customerSms.fallback.company'),
+        lang,
       }),
     });
     if (r.success) {
@@ -149,7 +153,7 @@ export async function GET(request) {
 
   const { data: done } = await supabase
     .from('jobs')
-    .select('id, title, company_id, customer_id, updated_at, customer:customers(name, phone, sms_consent), company:companies(name, google_review_link, yelp_review_link)')
+    .select('id, title, company_id, customer_id, updated_at, customer:customers(name, phone, sms_consent, preferred_language), company:companies(name, google_review_link, yelp_review_link, preferred_language)')
     .eq('status', 'completed')
     .is('followup_sent_at', null)
     .gte('updated_at', windowStart)
@@ -187,12 +191,14 @@ export async function GET(request) {
     const reviewLink = googleLink || yelpLink || '';
     const reviewPlatform = googleLink ? 'google' : (yelpLink ? 'yelp' : 'none');
 
+    const lang = resolveCustomerLanguage(cust, job.company);
     const r = await sendSMS({
       to: cust.phone,
       body: SMS_TEMPLATES.jobComplete({
-        customerName: cust.name || 'there',
-        companyName: job.company?.name || 'us',
+        customerName: cust.name || translate(lang, 'customerSms.fallback.name'),
+        companyName: job.company?.name || translate(lang, 'customerSms.fallback.company'),
         reviewLink: reviewLink || undefined,
+        lang,
       }),
     });
     if (r.success) {

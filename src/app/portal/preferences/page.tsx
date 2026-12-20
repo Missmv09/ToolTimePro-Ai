@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { MessageSquare, Check, AlertCircle } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { localeFor } from '@/lib/languages';
 
 interface SmsPreferences {
   sms_consent: boolean;
@@ -15,6 +17,8 @@ export default function PortalPreferencesPage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const t = useTranslations('portal.preferences');
+  const locale = useLocale();
 
   useEffect(() => {
     const token = localStorage.getItem('portal_token');
@@ -29,10 +33,10 @@ export default function PortalPreferencesPage() {
         setLoading(false);
       })
       .catch(() => {
-        setError('Failed to load preferences');
+        setError(t('loadFailed'));
         setLoading(false);
       });
-  }, []);
+  }, [t]);
 
   const updateConsent = async (consent: boolean) => {
     const token = localStorage.getItem('portal_token');
@@ -64,21 +68,21 @@ export default function PortalPreferencesPage() {
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } catch {
-      setError('Failed to update preferences. Please try again.');
+      setError(t('updateFailed'));
     } finally {
       setSaving(false);
     }
   };
 
   if (loading) {
-    return <div className="text-center py-12 text-gray-400">Loading preferences...</div>;
+    return <div className="text-center py-12 text-gray-400">{t('loading')}</div>;
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-gray-900">Communication Preferences</h1>
-        <p className="text-sm text-gray-500 mt-1">Manage how you receive notifications</p>
+        <h1 className="text-xl font-bold text-gray-900">{t('title')}</h1>
+        <p className="text-sm text-gray-500 mt-1">{t('subtitle')}</p>
       </div>
 
       {/* SMS Preferences */}
@@ -89,18 +93,18 @@ export default function PortalPreferencesPage() {
               <MessageSquare className="w-5 h-5 text-blue-600" />
             </div>
             <div className="flex-1">
-              <h2 className="font-semibold text-gray-900">Text Message Notifications</h2>
+              <h2 className="font-semibold text-gray-900">{t('smsTitle')}</h2>
               <p className="text-sm text-gray-500 mt-1">
-                Receive SMS updates about quotes, appointments, and invoices.
+                {t('smsDescription')}
               </p>
 
               {prefs?.phone ? (
                 <div className="mt-4 space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <div className="text-sm font-medium text-gray-700">SMS notifications</div>
+                      <div className="text-sm font-medium text-gray-700">{t('smsToggle')}</div>
                       <div className="text-xs text-gray-500">
-                        Sent to {prefs.phone}
+                        {t('sentTo', { phone: prefs.phone })}
                       </div>
                     </div>
                     <button
@@ -120,18 +124,18 @@ export default function PortalPreferencesPage() {
 
                   {prefs.sms_consent && prefs.sms_consent_date && (
                     <p className="text-xs text-gray-400">
-                      Opted in on {new Date(prefs.sms_consent_date).toLocaleDateString()}
+                      {t('optedInOn', { date: new Date(prefs.sms_consent_date).toLocaleDateString(localeFor(locale)) })}
                     </p>
                   )}
 
                   <div className="text-xs text-gray-400 border-t border-gray-100 pt-3">
-                    <p>Message &amp; data rates may apply. You can also opt out anytime by replying STOP to any text message.</p>
+                    <p>{t('ratesNotice')}</p>
                   </div>
                 </div>
               ) : (
                 <div className="mt-4 p-3 bg-gray-50 rounded-lg">
                   <p className="text-sm text-gray-500">
-                    No phone number on file. Contact your service provider to add your phone number.
+                    {t('noPhone')}
                   </p>
                 </div>
               )}
@@ -144,7 +148,7 @@ export default function PortalPreferencesPage() {
       {saved && (
         <div className="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg">
           <Check className="w-4 h-4 text-green-600" />
-          <span className="text-sm text-green-700">Preferences saved</span>
+          <span className="text-sm text-green-700">{t('saved')}</span>
         </div>
       )}
 

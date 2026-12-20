@@ -73,6 +73,10 @@ export function usePriceBook(): UsePriceBookReturn {
       default_price: Number(input.default_price) || 0,
       unit: normalizeUnit(input.unit),
       category: input.category?.trim() || null,
+      // Optional Spanish/description fields: only sent when filled in.
+      ...(input.description?.trim() ? { description: input.description.trim() } : {}),
+      ...(input.name_es?.trim() ? { name_es: input.name_es.trim() } : {}),
+      ...(input.description_es?.trim() ? { description_es: input.description_es.trim() } : {}),
       taxable: input.taxable ?? true,
       sort_order: input.sort_order ?? items.length,
     });
@@ -87,6 +91,9 @@ export function usePriceBook(): UsePriceBookReturn {
     if (updates.default_price !== undefined) patch.default_price = Number(updates.default_price) || 0;
     if (updates.unit !== undefined) patch.unit = normalizeUnit(updates.unit);
     if (updates.category !== undefined) patch.category = updates.category?.trim() || null;
+    if (updates.description !== undefined) patch.description = updates.description?.trim() || null;
+    if (updates.name_es !== undefined) patch.name_es = updates.name_es?.trim() || null;
+    if (updates.description_es !== undefined) patch.description_es = updates.description_es?.trim() || null;
     if (updates.taxable !== undefined) patch.taxable = updates.taxable;
     if (updates.sort_order !== undefined) patch.sort_order = updates.sort_order;
 

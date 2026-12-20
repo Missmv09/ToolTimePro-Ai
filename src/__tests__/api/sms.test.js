@@ -259,6 +259,75 @@ describe('/api/sms', () => {
     });
   });
 
+  describe('Customer language', () => {
+    const spanishCustomer = {
+      sms_consent: true,
+      name: 'María López',
+      preferred_language: 'es',
+      company: { name: 'Plomería Ruiz', preferred_language: 'en' },
+    };
+    const sentBody = () => mockMessageCreate.mock.calls[0][0].body;
+
+    it('sends the quote text in Spanish, with the real names instead of placeholders', async () => {
+      mockSingle.mockResolvedValue({ data: spanishCustomer });
+      await POST(makePostRequest({
+        to: '5551234567',
+        template: 'quote_sent',
+        data: { customerName: 'Customer', companyName: 'Our team', quoteLink: 'https://x/quote/1' },
+        customerId: 'c1',
+      }));
+      expect(sentBody()).toBe('Hola María López, ¡tu cotización de Plomería Ruiz está lista! Puedes verla aquí: https://x/quote/1');
+    });
+
+    it('sends the invoice payment reminder in Spanish with es-US money and date', async () => {
+      mockSingle.mockResolvedValue({ data: spanishCustomer });
+      await POST(makePostRequest({
+        to: '5551234567',
+        template: 'invoice_reminder',
+        data: { customerName: 'María López', invoiceNumber: 'INV-7', amount: 1234.5, dueDate: '2026-03-05' },
+        customerId: 'c1',
+      }));
+      expect(sentBody()).toBe('Hola María López, te recordamos amablemente que la factura INV-7 por $1,234.50 vence el 5 de marzo de 2026. Si tienes alguna pregunta, contáctanos.');
+    });
+
+    it('words the running-late ETA in Spanish', async () => {
+      mockSingle.mockResolvedValue({ data: spanishCustomer });
+      await POST(makePostRequest({
+        to: '5551234567',
+        template: 'running_late',
+        data: { customerName: 'María López', companyName: 'Plomería Ruiz', estimatedArrival: '15-20 minutes' },
+        customerId: 'c1',
+      }));
+      expect(sentBody()).toContain('15-20 minutos');
+      expect(sentBody()).toContain('va un poco retrasado');
+    });
+
+    it('falls back to the company language when the customer has none', async () => {
+      mockSingle.mockResolvedValue({ data: { ...spanishCustomer, preferred_language: null, company: { name: 'Acme', preferred_language: 'es' } } });
+      await POST(makePostRequest({
+        to: '5551234567', template: 'invoice_sent',
+        data: { customerName: 'María', companyName: 'Acme', invoiceLink: 'https://x/i/1' }, customerId: 'c1',
+      }));
+      expect(sentBody()).toContain('tu factura de Acme está lista');
+    });
+
+    it('keeps English templates exactly as before for English customers', async () => {
+      mockSingle.mockResolvedValue({ data: { ...spanishCustomer, name: 'Mary', preferred_language: 'en' } });
+      await POST(makePostRequest({
+        to: '5551234567', template: 'invoice_sent',
+        data: { customerName: 'Mary', companyName: 'Acme', invoiceLink: 'https://x/i/1' }, customerId: 'c1',
+      }));
+      expect(sentBody()).toBe('Hi Mary, your invoice from Acme is ready. Pay here: https://x/i/1');
+    });
+
+    it('still refuses a Spanish customer who opted out', async () => {
+      mockSingle.mockResolvedValue({ data: { ...spanishCustomer, sms_consent: false } });
+      const res = await POST(makePostRequest({ to: '5551234567', template: 'quote_sent', data: {}, customerId: 'c1' }));
+      expect(res.status).toBe(403);
+      expect(mockMessageCreate).not.toHaveBeenCalled();
+    });
+  });
+
   describe('GET - Configuration status', () => {
     it('returns configured status and template list', async () => {
       const response = await GET();

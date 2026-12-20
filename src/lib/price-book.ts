@@ -4,6 +4,8 @@
  * pricing instead of re-typing line items. See docs/PRICE_BOOK_SCOPE.md.
  */
 
+import { localizedField } from './languages'
+
 /** The units a price book item / quote line can be priced in. Shared with the quote builders. */
 export const PRICE_BOOK_UNITS = ['each', 'hour', 'sqft', 'linear_ft', 'cubic_yard'] as const
 export type PriceBookUnit = (typeof PRICE_BOOK_UNITS)[number]
@@ -25,6 +27,11 @@ export interface PriceBookItem {
   default_price: number
   unit: PriceBookUnit
   category: string | null
+  /** Optional details shown to the customer under the name. */
+  description?: string | null
+  /** Optional Spanish name/description for Spanish-language customers; blank falls back to English. */
+  name_es?: string | null
+  description_es?: string | null
   taxable: boolean
   active: boolean
   sort_order: number
@@ -38,6 +45,9 @@ export type PriceBookItemInput = {
   default_price: number
   unit: PriceBookUnit
   category?: string | null
+  description?: string | null
+  name_es?: string | null
+  description_es?: string | null
   taxable?: boolean
   sort_order?: number
 }
@@ -58,11 +68,17 @@ export interface PriceBookLine {
  * Turn a price book item into a quote line (quantity defaults to 1). Pure —
  * the caller adds its own row id and merges it into its line-item list.
  */
-export function priceBookItemToLine(item: Pick<PriceBookItem, 'name' | 'default_price' | 'unit'>, quantity = 1): PriceBookLine {
+export function priceBookItemToLine(
+  item: Pick<PriceBookItem, 'name' | 'default_price' | 'unit'> & Partial<Pick<PriceBookItem, 'name_es'>>,
+  quantity = 1,
+  lang = 'en'
+): PriceBookLine {
   const qty = quantity > 0 ? quantity : 1
   const price = Number(item.default_price) || 0
   return {
-    description: item.name,
+    // The customer's language: the Spanish name for a Spanish customer when
+    // one is set, otherwise the English name.
+    description: localizedField(item, 'name', lang),
     quantity: qty,
     unit: item.unit,
     price,

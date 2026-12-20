@@ -21,7 +21,11 @@ import {
   Calendar,
   ExternalLink,
   Plus,
+  Languages,
 } from 'lucide-react'
+import { resolveCustomerLanguage } from '@/lib/languages'
+import { translate, formatDate, formatTime } from '@/lib/customer-i18n'
+import { languageLabel } from '@/components/customers/CustomerLanguageSelect'
 
 interface Customer {
   id: string
@@ -34,6 +38,7 @@ interface Customer {
   state: string
   zip: string
   notes: string
+  preferred_language?: string | null
   created_at: string
 }
 
@@ -97,7 +102,7 @@ export default function CustomerDetailPage() {
   const router = useRouter()
   const params = useParams()
   const customerId = params.id as string
-  const { user, dbUser, isLoading: authLoading } = useAuth()
+  const { user, dbUser, company, isLoading: authLoading } = useAuth()
   const companyId = dbUser?.company_id || null
 
   useEffect(() => {
@@ -429,6 +434,15 @@ export default function CustomerDetailPage() {
                     {customer.address}{customer.city ? `, ${customer.city}` : ''} {customer.state} {customer.zip}
                   </span>
                 )}
+                {customer && (
+                  <span className="flex items-center gap-2" data-testid="customer-language-display">
+                    <Languages size={14} />
+                    Language / Idioma: {languageLabel(resolveCustomerLanguage(customer, company))}
+                    {!customer.preferred_language && (
+                      <span className="text-gray-400">(company default)</span>
+                    )}
+                  </span>
+                )}
               </div>
               <div className="flex flex-wrap gap-2 mt-3">
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 text-blue-700 text-xs font-medium rounded-full">
@@ -492,6 +506,36 @@ export default function CustomerDetailPage() {
             </p>
           </div>
         </div>
+
+        {/* What this customer receives, in their language (nothing is sent) */}
+        {customer && (() => {
+          const lang = resolveCustomerLanguage(customer, company)
+          const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000)
+          const preview = translate(lang, 'customerSms.bookingReminder', {
+            name: customer.name,
+            service: lang === 'es' ? 'servicio' : 'service',
+            company: company?.name || 'Your company',
+            date: formatDate(tomorrow, lang, { style: 'weekday' }),
+            time: formatTime('09:00', lang),
+          })
+          return (
+            <div className="bg-white rounded-xl border p-6 mb-6">
+              <h2 className="text-sm font-semibold text-gray-900 mb-1">
+                Message preview — {languageLabel(lang)}
+              </h2>
+              <p className="text-xs text-gray-500 mb-3">
+                Sample appointment reminder text as this customer would receive it. Nothing is sent.
+              </p>
+              <p
+                className="text-sm text-gray-700 bg-gray-50 rounded-lg p-3"
+                data-testid="customer-reminder-preview"
+                lang={lang}
+              >
+                {preview}
+              </p>
+            </div>
+          )
+        })()}
 
         {/* Timeline */}
         <div className="bg-white rounded-xl border p-6">

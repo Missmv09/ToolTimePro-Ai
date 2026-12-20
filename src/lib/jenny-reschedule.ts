@@ -11,6 +11,9 @@
  * extraction and persistence.
  */
 
+import { localeFor } from '@/lib/languages';
+import { translate, formatTime as formatTimeIn } from '@/lib/customer-i18n';
+
 export interface RescheduleJob {
   id: string;
   scheduled_date: string | null; // YYYY-MM-DD
@@ -101,11 +104,23 @@ export function isCustomerAffecting(job: RescheduleJob, after: RescheduleSlot): 
   return after.date !== beforeDate || after.start !== beforeStart;
 }
 
-/** Build a reviewable proposal from a job + parsed change. */
+/** A date for the customer's text, in their locale ("Mon, Jun 22" / "lun, 22 de jun"). */
+function customerDate(d: string | null, lang: string): string {
+  if (!d) return '—';
+  const date = new Date(`${d}T00:00:00Z`);
+  if (isNaN(date.getTime())) return d;
+  return date.toLocaleDateString(localeFor(lang), { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+
+/**
+ * Build a reviewable proposal from a job + parsed change. The owner-facing
+ * summary stays English; the text to the customer is in `lang` (theirs).
+ */
 export function buildProposal(
   job: RescheduleJob,
   change: RescheduleChange,
-  companyName: string
+  companyName: string,
+  lang: string = 'en'
 ): RescheduleProposal {
   const before: RescheduleSlot = {
     date: job.scheduled_date,
@@ -118,9 +133,13 @@ export function buildProposal(
   const who = job.customerName || job.title || 'this job';
   const summary = `Reschedule ${who} from ${formatDate(before.date)} ${formatTime(before.start)} to ${formatDate(after.date)} ${formatTime(after.start)}`;
 
-  const greeting = job.customerName ? `Hi ${job.customerName.split(' ')[0]}, ` : '';
   const customerMessage = customerAffecting
-    ? `${greeting}your appointment with ${companyName} has been rescheduled to ${formatDate(after.date)} at ${formatTime(after.start)}. Reply STOP to opt out.`
+    ? translate(lang, job.customerName ? 'customerSms.rescheduled.withName' : 'customerSms.rescheduled.noName', {
+        name: job.customerName ? job.customerName.split(' ')[0] : '',
+        company: companyName,
+        date: customerDate(after.date, lang),
+        time: after.start ? formatTimeIn(after.start, lang) : '—',
+      })
     : null;
 
   return {

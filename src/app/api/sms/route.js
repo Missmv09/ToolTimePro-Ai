@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import Twilio from 'twilio';
+import { resolveCustomerLanguage, normalizeLanguage } from '@/lib/languages';
+import { translate, formatMoney, formatDate } from '@/lib/customer-i18n';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,37 +41,67 @@ function formatPhone(phone) {
 }
 
 // SMS Templates
+//
+// Customer templates go out in the customer's language (customers.preferred_language,
+// else the company's, else English) — text in messages/<lang>/customer-sms.json.
+// worker_assignment and custom are staff/free text and are sent as given.
+const sms = (lang, key, vars) => translate(lang, `customerSms.${key}`, vars);
+
+// "15-20" → "15-20 minutes" / "15-20 minutos". Older callers send the English
+// phrase "15-20 minutes"; read the numbers back out of it.
+function etaText(data, lang) {
+  const raw = data.estimatedArrivalMinutes || (String(data.estimatedArrival || '').match(/^(\d+\s*-\s*\d+|\d+)\s*min(ute)?s?$/i) || [])[1];
+  return raw ? sms(lang, 'minutes', { minutes: String(raw).replace(/\s/g, '') }) : data.estimatedArrival;
+}
+
 const TEMPLATES = {
-  booking_confirmation: (data) =>
-    `Hi ${data.customerName}! Your ${data.serviceName} appointment with ${data.companyName} is confirmed for ${data.date} at ${data.time}. We'll see you then!`,
+  booking_confirmation: (data, lang) =>
+    sms(lang, 'bookingConfirmed', { name: data.customerName, service: data.serviceName, company: data.companyName, date: data.date, time: data.time }),
 
-  booking_reminder: (data) =>
-    `Reminder: Your ${data.serviceName} appointment with ${data.companyName} is tomorrow (${data.date}) at ${data.time}. See you then!`,
+  booking_reminder: (data, lang) =>
+    sms(lang, 'bookingReminder', { name: data.customerName, service: data.serviceName, company: data.companyName, date: data.date, time: data.time }),
 
-  job_complete: (data) =>
+  job_complete: (data, lang) =>
     data.reviewLink
-      ? `Hi ${data.customerName}! Thanks for choosing ${data.companyName}. We'd love your feedback: ${data.reviewLink}`
-      : `Hi ${data.customerName}! Thanks for choosing ${data.companyName}. We hope you're satisfied with our service!`,
+      ? sms(lang, 'jobCompleteWithLink', { name: data.customerName, company: data.companyName, link: data.reviewLink })
+      : sms(lang, 'jobComplete', { name: data.customerName, company: data.companyName }),
 
-  running_late: (data) =>
-    `Hi ${data.customerName}, ${data.companyName} here. Our team is running a bit late - estimated arrival: ${data.estimatedArrival}. We apologize for any inconvenience.`,
+  running_late: (data, lang) =>
+    sms(lang, 'runningLate', { name: data.customerName, company: data.companyName, eta: etaText(data, lang) }),
 
   worker_assignment: (data) =>
     `Hi ${data.workerName}! New job assigned: ${data.customerName} at ${data.address}, ${data.time}. Check the app for details.`,
 
-  quote_sent: (data) =>
-    `Hi ${data.customerName}, your quote from ${data.companyName} is ready! View it here: ${data.quoteLink}`,
+  quote_sent: (data, lang) =>
+    sms(lang, 'quoteSent', { name: data.customerName, company: data.companyName, link: data.quoteLink }),
 
-  invoice_sent: (data) =>
-    `Hi ${data.customerName}, your invoice from ${data.companyName} is ready. Pay here: ${data.invoiceLink}`,
+  invoice_sent: (data, lang) =>
+    sms(lang, 'invoiceSent', { name: data.customerName, company: data.companyName, link: data.invoiceLink }),
+
+  // Payment reminder for an open invoice. amount is a number, dueDate YYYY-MM-DD.
+  invoice_reminder: (data, lang) =>
+    data.dueDate
+      ? sms(lang, 'invoiceReminderDue', {
+          name: data.customerName, invoice: data.invoiceNumber,
+          amount: formatMoney(data.amount, lang), date: formatDate(data.dueDate, lang),
+        })
+      : sms(lang, 'invoiceReminder', { name: data.customerName, invoice: data.invoiceNumber, amount: formatMoney(data.amount, lang) }),
 
   custom: (data) => data.message,
 };
 
+// Placeholder names callers send when they have none — replaced by the real
+// name from the database when we have it, or a translated fallback.
+const PLACEHOLDER_CUSTOMER = ['Customer', 'there'];
+const PLACEHOLDER_COMPANY = ['Our team', 'us'];
+
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { to, template, data, companyId, customMessage, customerId } = body;
+    const { to, template, companyId, customMessage, customerId } = body;
+    let data = body.data || {};
+    // Language for customer templates: an explicit `lang`, else the customer's.
+    let lang = normalizeLanguage(body.lang) || 'en';
 
     // Validate required fields
     if (!to) {
@@ -86,7 +118,7 @@ export async function POST(request) {
         const supabase = getSupabase();
         const { data: customer } = await supabase
           .from('customers')
-          .select('sms_consent')
+          .select('sms_consent, name, preferred_language, company:companies(name, preferred_language)')
           .eq('id', customerId)
           .single();
 
@@ -95,6 +127,22 @@ export async function POST(request) {
             { error: 'Customer has not opted in to receive text messages', code: 'NO_SMS_CONSENT' },
             { status: 403 }
           );
+        }
+
+        if (customer) {
+          const company = Array.isArray(customer.company) ? customer.company[0] : customer.company;
+          if (!normalizeLanguage(body.lang)) lang = resolveCustomerLanguage(customer, company);
+          data = {
+            ...data,
+            customerName:
+              !data.customerName || PLACEHOLDER_CUSTOMER.includes(data.customerName)
+                ? customer.name || data.customerName
+                : data.customerName,
+            companyName:
+              !data.companyName || PLACEHOLDER_COMPANY.includes(data.companyName)
+                ? company?.name || data.companyName
+                : data.companyName,
+          };
         }
       } catch {
         // If consent check fails (e.g. column doesn't exist yet), log and continue
@@ -116,7 +164,14 @@ export async function POST(request) {
     if (customMessage) {
       messageBody = customMessage;
     } else if (TEMPLATES[template]) {
-      messageBody = TEMPLATES[template](data || {});
+      const localized = {
+        ...data,
+        customerName: !data.customerName || PLACEHOLDER_CUSTOMER.includes(data.customerName)
+          ? (lang === 'en' ? data.customerName || 'there' : sms(lang, 'fallback.name')) : data.customerName,
+        companyName: !data.companyName || PLACEHOLDER_COMPANY.includes(data.companyName)
+          ? (lang === 'en' ? data.companyName || 'Our team' : sms(lang, 'fallback.team')) : data.companyName,
+      };
+      messageBody = TEMPLATES[template](template === 'worker_assignment' || template === 'custom' ? data : localized, lang);
     } else {
       return NextResponse.json({ error: `Unknown template: ${template}` }, { status: 400 });
     }

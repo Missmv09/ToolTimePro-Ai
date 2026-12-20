@@ -5,9 +5,10 @@ import Image from 'next/image';
 import { Loader2, AlertCircle } from 'lucide-react';
 import type { Quote, Company, Customer } from '@/types/database';
 import { computeDepositAmount } from '@/lib/totals';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { localeFor } from '@/lib/languages';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
-import { frequencyLabel, frequencySuffix, isRecurringFrequency } from '@/lib/quote-frequency';
+import { isRecurringFrequency, normalizeFrequency } from '@/lib/quote-frequency';
 
 interface QuoteLineItem {
   id: string;
@@ -26,6 +27,13 @@ interface QuoteWithDetails extends Quote {
 
 export default function CustomerQuoteView({ quoteId, preview = false }: { quoteId: string; preview?: boolean }) {
   const t = useTranslations('misc.quote');
+  const locale = useLocale();
+  const intlLocale = localeFor(locale);
+  // Money in the customer's locale (en-US / es-US).
+  const money = (amount: number | null | undefined) =>
+    new Intl.NumberFormat(intlLocale, { style: 'currency', currency: 'USD' }).format(Number(amount) || 0);
+  const freqLabel = (f: unknown) => t(`frequency.${normalizeFrequency(f)}`);
+  const freqSuffix = (f: unknown) => (isRecurringFrequency(f) ? t(`frequencySuffix.${normalizeFrequency(f)}`) : '');
   const [quote, setQuote] = useState<QuoteWithDetails | null>(null);
   const [items, setItems] = useState<QuoteLineItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -255,7 +263,7 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
       setQuoteStatus('approved');
     } catch (err) {
       console.error('Error approving quote:', err);
-      setActionError('Failed to approve quote. Please try again.');
+      setActionError(t('failedApprove'));
     } finally {
       setIsProcessing(false);
     }
@@ -333,7 +341,7 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
       setQuoteStatus('rejected');
     } catch (err) {
       console.error('Error rejecting quote:', err);
-      setActionError('Failed to decline quote. Please try again.');
+      setActionError(t('failedDecline'));
     } finally {
       setIsProcessing(false);
     }
@@ -341,12 +349,12 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
 
   // Format date
   const formatDate = (dateStr: string | null) => {
-    if (!dateStr) return 'N/A';
+    if (!dateStr) return t('notAvailable');
     // valid_until is a DATE column ('YYYY-MM-DD'); new Date() parses it as UTC
     // midnight and renders a day early in timezones behind UTC. Append a local
     // time for date-only strings; leave full timestamps (created_at) untouched.
     const d = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? new Date(dateStr + 'T00:00:00') : new Date(dateStr);
-    return d.toLocaleDateString('en-US', {
+    return d.toLocaleDateString(intlLocale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -395,7 +403,7 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
     <div className="min-h-screen bg-gray-100">
       {preview && (
         <div className="bg-amber-100 border-b border-amber-300 text-amber-900 text-sm text-center px-4 py-2">
-          Preview — this is what your customer sees. Opening it here does not mark the quote as viewed.
+          {t('previewBanner')}
         </div>
       )}
       {/* Company Header */}
@@ -406,12 +414,12 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
               {quote.company?.logo_url ? (
                 <Image src={quote.company.logo_url} alt={quote.company.name} className="h-12 w-auto" width={200} height={48} />
               ) : (
-                <h1 className="text-2xl font-bold text-navy-500">{quote.company?.name || 'Company'}</h1>
+                <h1 className="text-2xl font-bold text-navy-500">{quote.company?.name || t('companyFallback')}</h1>
               )}
               <p className="text-sm text-gray-500 mt-1">{quote.company?.phone}</p>
             </div>
             <div className="text-right">
-              <LanguageSwitcher />
+              <LanguageSwitcher useQueryParam />
               <div className="text-sm text-gray-500 mt-2">{t('quoteNumber')}{quote.quote_number || quote.id.slice(0, 8)}</div>
               <div className="flex items-center gap-2 justify-end mt-1">
                 <div className={`inline-block px-3 py-1 rounded-full text-sm font-medium ${
@@ -427,7 +435,7 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
                 </div>
                 {((quote as unknown as Record<string, unknown>).revision_number as number) > 0 && (
                   <div className="inline-block px-3 py-1 rounded-full text-sm font-medium bg-amber-100 text-amber-700">
-                    Revised (Rev. {(quote as unknown as Record<string, unknown>).revision_number as number})
+                    {t('revisedBadge', { revision: (quote as unknown as Record<string, unknown>).revision_number as number })}
                   </div>
                 )}
               </div>
@@ -451,7 +459,7 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
             </p>
             {signature && (
               <div className="inline-block p-2 bg-white rounded border border-green-200 mb-4">
-                <Image src={signature} alt="Your signature" className="h-16 w-auto" width={200} height={64} />
+                <Image src={signature} alt={t('yourSignature')} className="h-16 w-auto" width={200} height={64} />
               </div>
             )}
 
@@ -510,11 +518,13 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
                 <div className="text-3xl mb-2">&#10003;</div>
                 <h3 className="font-semibold text-green-700 mb-2">{t('scheduleSent')}</h3>
                 <p className="text-sm text-gray-600">
-                  We&apos;ve notified {quote.company?.name || 'the team'} and they&apos;ll reach out
-                  {preferredContact && preferredContact !== 'anytime'
-                    ? ` during your preferred time (${preferredContact})`
-                    : ' shortly'
-                  } to schedule your service.
+                  {t('scheduleNotified', {
+                    company: quote.company?.name || t('theTeam'),
+                    timePreference:
+                      preferredContact && preferredContact !== 'anytime'
+                        ? t('duringPreferredTime', { time: t(`timeWord.${preferredContact}`) })
+                        : t('shortly'),
+                  })}
                 </p>
                 {quote.company?.phone && (
                   <p className="text-sm text-gray-500 mt-3">
@@ -547,11 +557,13 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex items-start gap-3">
             <div className="text-amber-500 text-lg mt-0.5">&#9888;</div>
             <div>
-              <h3 className="font-semibold text-amber-800">This quote has been revised</h3>
+              <h3 className="font-semibold text-amber-800">{t('revisedTitle')}</h3>
               <p className="text-sm text-amber-700 mt-1">
-                This is revision {(quote as unknown as Record<string, unknown>).revision_number as number} of quote {quote.quote_number || quote.id.slice(0, 8)}.
-                It was last updated on {formatDate(quote.updated_at)}.
-                Please review the updated details below before approving.
+                {t('revisedBody', {
+                  revision: (quote as unknown as Record<string, unknown>).revision_number as number,
+                  quote: quote.quote_number || quote.id.slice(0, 8),
+                  date: formatDate(quote.updated_at),
+                })}
               </p>
             </div>
           </div>
@@ -564,7 +576,7 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <div className="text-sm text-gray-500 mb-1">{t('preparedFor')}</div>
-                <div className="font-semibold text-navy-500">{quote.customer?.name || 'Customer'}</div>
+                <div className="font-semibold text-navy-500">{quote.customer?.name || t('customerFallback')}</div>
                 <div className="text-sm text-gray-600">{customerAddress}</div>
               </div>
               <div className="md:text-right">
@@ -572,7 +584,7 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
                 <div className="font-medium text-navy-500">{formatDate(quote.created_at)}</div>
                 {((quote as unknown as Record<string, unknown>).revision_number as number) > 0 && (
                   <div className="mt-1">
-                    <div className="text-sm text-gray-500">Last Updated</div>
+                    <div className="text-sm text-gray-500">{t('lastUpdated')}</div>
                     <div className="font-medium text-amber-600">{formatDate(quote.updated_at)}</div>
                   </div>
                 )}
@@ -603,8 +615,8 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
                     <tr key={item.id} className="border-b border-gray-100">
                       <td className="py-3 text-navy-500">{item.description}</td>
                       <td className="py-3 text-center text-gray-600">{item.quantity}</td>
-                      <td className="py-3 text-right text-gray-600">${(item.unit_price || 0).toFixed(2)}</td>
-                      <td className="py-3 text-right font-medium text-navy-500">${(item.total_price || 0).toFixed(2)}</td>
+                      <td className="py-3 text-right text-gray-600">{money(item.unit_price)}</td>
+                      <td className="py-3 text-right font-medium text-navy-500">{money(item.total_price)}</td>
                     </tr>
                   ))}
                   {items.length === 0 && (
@@ -624,44 +636,44 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
                 <div className="w-64 space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-500">{t('subtotal')}</span>
-                    <span className="text-navy-500">${(quote.subtotal || 0).toFixed(2)}</span>
+                    <span className="text-navy-500">{money(quote.subtotal)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-500">{t('tax')} ({quote.tax_rate || 0}%)</span>
-                    <span className="text-navy-500">${(quote.tax_amount || 0).toFixed(2)}</span>
+                    <span className="text-navy-500">{money(quote.tax_amount)}</span>
                   </div>
                   {(quote.discount_amount || 0) > 0 && (
                     <div className="flex justify-between text-sm text-green-600">
                       <span>{t('discount')}</span>
-                      <span>-${(quote.discount_amount || 0).toFixed(2)}</span>
+                      <span>-{money(quote.discount_amount)}</span>
                     </div>
                   )}
                   <div className="flex justify-between text-xl font-bold pt-2 border-t border-gray-200">
                     <span className="text-navy-500">{t('total')}</span>
                     <span className="text-gold-600">
-                      ${(quote.total || 0).toFixed(2)}
+                      {money(quote.total)}
                       {isRecurringFrequency(quote.frequency) && (
-                        <span className="text-sm font-normal text-gray-500 ml-1">{frequencySuffix(quote.frequency)}</span>
+                        <span className="text-sm font-normal text-gray-500 ml-1">{freqSuffix(quote.frequency)}</span>
                       )}
                     </span>
                   </div>
                   {isRecurringFrequency(quote.frequency) && (
                     <div className="flex justify-between text-xs text-gray-500">
-                      <span>Service frequency</span>
-                      <span className="font-medium text-navy-500">{frequencyLabel(quote.frequency)}</span>
+                      <span>{t('serviceFrequency')}</span>
+                      <span className="font-medium text-navy-500">{freqLabel(quote.frequency)}</span>
                     </div>
                   )}
                   {quote.deposit_required && (
                     <div className="flex justify-between text-sm pt-2 mt-2 border-t border-dashed border-gray-200">
-                      <span className="text-gray-600 font-medium">Deposit Required</span>
+                      <span className="text-gray-600 font-medium">{t('depositRequired')}</span>
                       <span className="text-gray-800 font-bold">
-                        ${computeDepositAmount(quote.deposit_amount, quote.deposit_percentage, quote.total || 0).toFixed(2)}
+                        {money(computeDepositAmount(quote.deposit_amount, quote.deposit_percentage, quote.total || 0))}
                       </span>
                     </div>
                   )}
                   {quote.deposit_paid && (
                     <div className="flex justify-between text-sm text-green-600">
-                      <span>Deposit Paid</span>
+                      <span>{t('depositPaid')}</span>
                       <span>&#10003;</span>
                     </div>
                   )}
@@ -674,7 +686,7 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
           {quote.notes && (
             <div className="px-6 pb-6">
               <div className="bg-gray-50 rounded-lg p-4">
-                <div className="text-sm font-medium text-gray-700 mb-1">Notes</div>
+                <div className="text-sm font-medium text-gray-700 mb-1">{t('notes')}</div>
                 <div className="text-sm text-gray-600">{quote.notes}</div>
               </div>
             </div>
@@ -687,7 +699,7 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
             return (
               <div className="px-6 pb-6">
                 <div className="bg-blue-50 rounded-lg p-4 border-l-4 border-blue-400">
-                  <div className="text-sm font-medium text-blue-800 mb-1">Terms & Conditions</div>
+                  <div className="text-sm font-medium text-blue-800 mb-1">{t('termsConditions')}</div>
                   <div className="text-sm text-blue-700 whitespace-pre-line">{terms}</div>
                 </div>
               </div>
@@ -700,8 +712,8 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
           <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
             <div className="flex items-center justify-between">
               <div>
-                <div className="text-sm text-gray-500 mb-1">Your Signature</div>
-                <Image src={signature} alt="Signature" className="h-16 w-auto border border-gray-200 rounded p-1" width={200} height={64} />
+                <div className="text-sm text-gray-500 mb-1">{t('yourSignature')}</div>
+                <Image src={signature} alt={t('yourSignature')} className="h-16 w-auto border border-gray-200 rounded p-1" width={200} height={64} />
               </div>
               <button
                 onClick={() => {
@@ -710,7 +722,7 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
                 }}
                 className="text-sm text-gold-600 hover:text-gold-700"
               >
-                Re-sign
+                {t('resign')}
               </button>
             </div>
           </div>
@@ -721,8 +733,8 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-xl shadow-xl w-full max-w-lg">
               <div className="p-4 border-b border-gray-200">
-                <h3 className="text-lg font-semibold text-navy-500">Sign to Approve</h3>
-                <p className="text-sm text-gray-500">Draw your signature below</p>
+                <h3 className="text-lg font-semibold text-navy-500">{t('signToApprove')}</h3>
+                <p className="text-sm text-gray-500">{t('drawSignature')}</p>
               </div>
               <div className="p-4">
                 <div className="border-2 border-gray-300 rounded-lg bg-gray-50 relative">
@@ -738,7 +750,7 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
                     onTouchEnd={stopDrawing}
                   />
                   <div className="absolute bottom-2 left-2 right-2 border-t border-gray-300 pointer-events-none">
-                    <span className="text-xs text-gray-400 bg-gray-50 px-1 relative -top-2">Sign here</span>
+                    <span className="text-xs text-gray-400 bg-gray-50 px-1 relative -top-2">{t('signHere')}</span>
                   </div>
                 </div>
               </div>
@@ -747,19 +759,19 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
                   onClick={clearSignature}
                   className="flex-1 py-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors"
                 >
-                  Clear
+                  {t('clear')}
                 </button>
                 <button
                   onClick={() => setShowSignature(false)}
                   className="flex-1 py-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors"
                 >
-                  Cancel
+                  {t('cancel')}
                 </button>
                 <button
                   onClick={saveSignature}
                   className="flex-1 py-2 bg-gold-500 text-navy-900 rounded-lg hover:bg-gold-600 transition-colors font-medium"
                 >
-                  Save
+                  {t('save')}
                 </button>
               </div>
             </div>
@@ -769,10 +781,10 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
         {/* Reject Reason Modal */}
         {showRejectReason && quoteStatus === 'viewing' && (
           <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
-            <h3 className="font-semibold text-navy-500 mb-3">Why are you declining?</h3>
-            <p className="text-sm text-gray-500 mb-4">This helps us improve our quotes (optional)</p>
+            <h3 className="font-semibold text-navy-500 mb-3">{t('whyDeclining')}</h3>
+            <p className="text-sm text-gray-500 mb-4">{t('improveFeedback')}</p>
             <div className="space-y-2 mb-4">
-              {['Price too high', 'Found another provider', 'Project cancelled', 'Need different services', 'Other'].map((reason) => (
+              {[t('priceTooHigh'), t('foundAnother'), t('projectCancelled'), t('needDifferent'), t('other')].map((reason) => (
                 <button
                   key={reason}
                   onClick={() => setRejectReason(reason)}
@@ -791,14 +803,14 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
                 onClick={() => setShowRejectReason(false)}
                 className="flex-1 py-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors"
               >
-                Cancel
+                {t('cancel')}
               </button>
               <button
                 onClick={rejectQuote}
                 disabled={isProcessing}
                 className="flex-1 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors font-medium disabled:opacity-50"
               >
-                {isProcessing ? 'Processing...' : 'Decline Quote'}
+                {isProcessing ? t('processing') : t('declineQuote')}
               </button>
             </div>
           </div>
@@ -814,7 +826,7 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
             <button
               onClick={() => setActionError(null)}
               className="text-red-400 hover:text-red-600 text-sm font-medium"
-              aria-label="Dismiss error"
+              aria-label={t('dismiss')}
             >
               ✕
             </button>
@@ -836,11 +848,10 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
                   />
                   <div>
                     <span className="text-sm font-medium text-gray-800">
-                      I&apos;d like to receive text message updates
+                      {t('smsOptInLabel')}
                     </span>
                     <p className="text-xs text-gray-500 mt-0.5">
-                      Get SMS notifications about your quote status, appointment reminders, and invoices.
-                      Message &amp; data rates may apply. You can opt out anytime by replying STOP.
+                      {t('smsOptInHelp')}
                     </p>
                   </div>
                 </label>
@@ -856,15 +867,15 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
                 {isProcessing ? (
                   <>
                     <div className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full"></div>
-                    Processing...
+                    {t('processing')}
                   </>
                 ) : signature ? (
                   <>
-                    &#10003; Approve Quote (${(quote.total || 0).toFixed(2)})
+                    &#10003; {t('approveQuoteAmount', { amount: money(quote.total) })}
                   </>
                 ) : (
                   <>
-                    Sign &amp; Approve
+                    {t('signApprove')}
                   </>
                 )}
               </button>
@@ -872,13 +883,13 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
                 onClick={() => setShowRejectReason(true)}
                 className="sm:w-auto px-6 py-4 border-2 border-gray-300 text-gray-600 hover:bg-gray-50 rounded-xl font-medium transition-colors"
               >
-                Decline
+                {t('decline')}
               </button>
             </div>
 
             <div className="mt-4 text-center">
               <p className="text-sm text-gray-500">
-                Questions? Call us at{' '}
+                {t('questionsCall')}{' '}
                 <a href={`tel:${quote.company?.phone}`} className="text-gold-600 font-medium">
                   {quote.company?.phone}
                 </a>
@@ -891,20 +902,20 @@ export default function CustomerQuoteView({ quoteId, preview = false }: { quoteI
         {isExpired && quoteStatus === 'viewing' && (
           <div className="bg-gray-100 rounded-xl p-6 text-center">
             <div className="text-4xl mb-3">⏰</div>
-            <h3 className="font-semibold text-gray-700 mb-2">This quote has expired</h3>
-            <p className="text-gray-500 mb-4">Please contact us for an updated quote.</p>
+            <h3 className="font-semibold text-gray-700 mb-2">{t('quoteExpired')}</h3>
+            <p className="text-gray-500 mb-4">{t('contactUpdated')}</p>
             <a
               href={`tel:${quote.company?.phone}`}
               className="inline-block px-6 py-3 bg-gold-500 text-navy-900 rounded-lg font-semibold hover:bg-gold-600 transition-colors"
             >
-              Call {quote.company?.phone}
+              {t('call')} {quote.company?.phone}
             </a>
           </div>
         )}
 
         {/* Footer */}
         <div className="mt-8 text-center text-sm text-gray-400">
-          <p>Powered by <span className="font-semibold">Task Iguana</span></p>
+          <p>{t('poweredBy')} <span className="font-semibold">Task Iguana</span></p>
         </div>
       </div>
     </div>

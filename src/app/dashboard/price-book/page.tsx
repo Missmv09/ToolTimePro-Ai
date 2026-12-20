@@ -19,6 +19,9 @@ const emptyDraft: PriceBookItemInput = {
   default_price: 0,
   unit: 'each',
   category: '',
+  description: '',
+  name_es: '',
+  description_es: '',
   taxable: true,
 };
 
@@ -56,6 +59,9 @@ export default function PriceBookPage() {
       default_price: item.default_price,
       unit: item.unit,
       category: item.category || '',
+      description: item.description || '',
+      name_es: item.name_es || '',
+      description_es: item.description_es || '',
       taxable: item.taxable,
     });
     setFormError('');
@@ -161,7 +167,10 @@ export default function PriceBookPage() {
                 {rows.map((item) => (
                   <div key={item.id} className="flex items-center justify-between gap-4 px-4 py-3">
                     <div className="min-w-0">
-                      <div className="font-medium text-navy-500 truncate">{item.name}</div>
+                      <div className="font-medium text-navy-500 truncate">
+                        {item.name}
+                        {item.name_es && <span className="ml-2 text-sm font-normal text-gray-400" lang="es">· {item.name_es}</span>}
+                      </div>
                       <div className="text-sm text-gray-500">
                         ${item.default_price.toLocaleString(undefined, { minimumFractionDigits: 2 })} / {PRICE_BOOK_UNIT_LABELS[item.unit]}
                       </div>
@@ -239,6 +248,45 @@ export default function PriceBookPage() {
                   onChange={(e) => setDraft({ ...draft, category: e.target.value })}
                   placeholder="e.g. Lawn & Garden"
                 />
+              </div>
+
+              <div>
+                <label className="input-label">Description <span className="text-gray-400">(optional)</span></label>
+                <textarea
+                  className="input"
+                  rows={2}
+                  value={draft.description || ''}
+                  onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+                  placeholder="e.g. Mow, edge and blow off walkways"
+                />
+              </div>
+
+              <div className="rounded-lg border border-gray-200 p-3 space-y-3">
+                <p className="text-xs text-gray-500">
+                  Español <span className="text-gray-400">(optional)</span> — used on quotes for Spanish-speaking
+                  customers. Leave blank to use the English text.
+                </p>
+                <div>
+                  <label className="input-label">Name in Spanish / Nombre en español</label>
+                  <input
+                    className="input"
+                    lang="es"
+                    data-testid="price-book-name-es"
+                    value={draft.name_es || ''}
+                    onChange={(e) => setDraft({ ...draft, name_es: e.target.value })}
+                    placeholder={draft.name ? `e.g. ${draft.name}` : 'e.g. Corte de césped'}
+                  />
+                </div>
+                <div>
+                  <label className="input-label">Description in Spanish / Descripción en español</label>
+                  <textarea
+                    className="input"
+                    lang="es"
+                    rows={2}
+                    value={draft.description_es || ''}
+                    onChange={(e) => setDraft({ ...draft, description_es: e.target.value })}
+                  />
+                </div>
               </div>
 
               {formError && (

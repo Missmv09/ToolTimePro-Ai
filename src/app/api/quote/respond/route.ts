@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { wonAfterReminder } from '@/lib/quote-status'
 import { createClient } from '@supabase/supabase-js'
 import { sendQuoteAcceptedEmail } from '@/lib/email'
+import { resolveCustomerLanguage } from '@/lib/languages'
 
 // Simple in-memory rate limiter for quote responses (per quote ID)
 const responseAttempts = new Map<string, { count: number; resetAt: number }>()
@@ -55,8 +56,8 @@ export async function POST(request: NextRequest) {
       .from('quotes')
       .select(`
         id, status, notes, quote_number, total, company_id, reminder_count, last_reminder_at,
-        company:companies(id, name, email, phone),
-        customer:customers(id, name, email, phone)
+        company:companies(id, name, email, phone, preferred_language),
+        customer:customers(id, name, email, phone, preferred_language)
       `)
       .eq('id', quoteId)
       .single()
@@ -109,8 +110,8 @@ export async function POST(request: NextRequest) {
       }
 
       // Send confirmation email to customer
-      const customer = quote.customer as { name?: string; email?: string } | null
-      const company = quote.company as { name?: string; phone?: string } | null
+      const customer = quote.customer as { name?: string; email?: string; preferred_language?: string | null } | null
+      const company = quote.company as { name?: string; phone?: string; preferred_language?: string | null } | null
       if (customer?.email) {
         try {
           await sendQuoteAcceptedEmail({
@@ -120,6 +121,7 @@ export async function POST(request: NextRequest) {
             total: quote.total || 0,
             companyName: company?.name || 'Our team',
             companyPhone: company?.phone || undefined,
+            lang: resolveCustomerLanguage(customer, company),
           })
         } catch (emailErr) {
           // Don't fail the approval if email fails

@@ -69,9 +69,9 @@
       "sent": "Sent {date}",
       "due": "Due {date}",
       "paidDate": "Paid {date}",
-      "paidAmount": "Paid: ${amount}",
-      "balanceAmount": "Balance: ${amount}",
-      "payNow": "Pay ${amount} Now",
+      "paidAmount": "Paid: {amount}",
+      "balanceAmount": "Balance: {amount}",
+      "payNow": "Pay {amount} Now",
       "viewReceipt": "View Receipt",
       "noInvoices": "No invoices found.",
       "loading": "Loading invoices..."
@@ -175,6 +175,26 @@
       "after": "After",
       "photo": "Photo",
       "loading": "Loading photos..."
+    },
+    "preferences": {
+      "loading": "Loading preferences...",
+      "title": "Communication Preferences",
+      "subtitle": "Manage how you receive notifications",
+      "smsTitle": "Text Message Notifications",
+      "smsDescription": "Receive SMS updates about quotes, appointments, and invoices.",
+      "smsToggle": "SMS notifications",
+      "sentTo": "Sent to {phone}",
+      "optedInOn": "Opted in on {date}",
+      "ratesNotice": "Message & data rates may apply. You can also opt out anytime by replying STOP to any text message.",
+      "noPhone": "No phone number on file. Contact your service provider to add your phone number.",
+      "saved": "Preferences saved",
+      "loadFailed": "Failed to load preferences",
+      "updateFailed": "Failed to update preferences. Please try again."
+    },
+    "error": {
+      "title": "Something went wrong",
+      "message": "We encountered an unexpected error. Please try again.",
+      "tryAgain": "Try again"
     }
   }
 }

@@ -22,6 +22,7 @@ Task Iguana is a field service management SaaS for contractors (landscaping, plu
 - **Auth** is via Supabase Auth (client-side localStorage + cookie refresh in `src/proxy.ts`)
 - **Cron schedules** go in `netlify.toml` ONLY — never duplicate in function file config exports
 - **Static marketing site** lives in `tooltimepro/` — separate from the Next.js app
+- **Customer language** — anything sent to or shown to a customer (emails, texts, quote/invoice pages, portal) goes out in `resolveCustomerLanguage(customer, company)` from `@/lib/languages` (customer → company → `en`). Words live in `messages/<lang>/customer-*.json` (server, via `@/lib/customer-i18n`) or `misc`/`portal` (pages); dates and money go through `formatDate`/`formatMoney`/`formatTime`, never a hardcoded `'en-US'`. The language list is `LANGUAGES` in `src/lib/languages.js` — adding one also needs its message files and a migration widening the `*_preferred_language_check` constraints (`customer-language.test.js` fails until all three agree). `customers.preferred_language` NULL means "not chosen" — Jenny fills it from texts; never default it to `'en'` in code that creates customers
 
 ### Pricing & Products
 When adding new products or add-ons:

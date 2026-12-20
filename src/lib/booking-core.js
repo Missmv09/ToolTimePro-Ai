@@ -14,6 +14,7 @@ const {
   slotsForDay,
   nextOpenDate,
 } = require('./business-hours');
+const { normalizeLanguage } = require('./languages');
 
 // Calculate end time based on start time and duration
 function calculateEndTime(startTime, durationMinutes) {
@@ -48,6 +49,10 @@ async function createBooking(supabase, params) {
     notes,
     smsConsent,
     source,
+    // Optional language for the customer ('en' | 'es'), e.g. the language of
+    // the booking page or of the Jenny conversation. Sets a new customer's
+    // language; for an existing one it only fills a language that is empty.
+    preferredLanguage,
     // When true, a conflicting slot auto-advances to the next opening instead
     // of failing. Defaults to chatbot/agent behavior when the note marks it.
     autoAdvance,
@@ -149,6 +154,21 @@ async function createBooking(supabase, params) {
     }
 
     await supabase.from('customers').update(updateData).eq('id', customerId);
+
+    // Fill in their language only if none is set; never fail the booking over it.
+    const lang = normalizeLanguage(preferredLanguage);
+    if (lang) {
+      try {
+        const { error: langError } = await supabase
+          .from('customers')
+          .update({ preferred_language: lang })
+          .eq('id', customerId)
+          .is('preferred_language', null);
+        if (langError) console.error('[booking-core] Could not save customer language:', langError.message);
+      } catch (err) {
+        console.error('[booking-core] Could not save customer language:', err);
+      }
+    }
   } else {
     const newCustomerRow = {
       company_id: companyId,
@@ -159,6 +179,7 @@ async function createBooking(supabase, params) {
       sms_consent_date: smsConsent ? new Date().toISOString() : null,
     };
     if (customerEmail) newCustomerRow.email = customerEmail;
+    if (normalizeLanguage(preferredLanguage)) newCustomerRow.preferred_language = normalizeLanguage(preferredLanguage);
     if (customerAddress) newCustomerRow.address = customerAddress;
     if (customerCity) newCustomerRow.city = customerCity;
     if (customerState) newCustomerRow.state = customerState;

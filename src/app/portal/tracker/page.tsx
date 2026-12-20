@@ -12,7 +12,8 @@ import {
   MessageSquare,
   AlertCircle,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { localeFor } from '@/lib/languages';
 
 interface StatusUpdate {
   note_text: string;
@@ -39,6 +40,8 @@ export default function PortalTracker() {
   const [jobs, setJobs] = useState<TrackedJob[]>([]);
   const [loading, setLoading] = useState(true);
   const t = useTranslations('portal.tracker');
+  // Dates in the customer's locale (en-US / es-US).
+  const intlLocale = localeFor(useLocale());
 
   const STATUS_CONFIG: Record<string, { label: string; color: string; icon: typeof Clock; description: string }> = {
     scheduled: { label: t('statusScheduled'), color: 'bg-blue-100 text-blue-700', icon: Calendar, description: t('scheduledDescription') },
@@ -106,7 +109,7 @@ export default function PortalTracker() {
                   <div className="mt-4 space-y-2">
                     <div className="flex items-center gap-2 text-sm text-gray-600">
                       <Calendar className="w-4 h-4 text-gray-400" />
-                      {new Date(job.scheduled_date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+                      {new Date(job.scheduled_date + 'T00:00:00').toLocaleDateString(intlLocale, { weekday: 'long', month: 'long', day: 'numeric' })}
                       {job.scheduled_time_start && ` at ${formatTime12(job.scheduled_time_start)}`}
                       {job.scheduled_time_end && ` — ${formatTime12(job.scheduled_time_end)}`}
                     </div>
@@ -146,7 +149,7 @@ export default function PortalTracker() {
                             <div>
                               <p className="text-sm text-gray-700">{update.note_text}</p>
                               <p className="text-xs text-gray-400 mt-0.5">
-                                {new Date(update.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                                {new Date(update.created_at).toLocaleString(intlLocale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
                               </p>
                             </div>
                           </div>

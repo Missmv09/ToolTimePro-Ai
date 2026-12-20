@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { sendSMS } from '@/lib/twilio';
 import { buildProposal, RescheduleJob } from '@/lib/jenny-reschedule';
+import { resolveCustomerLanguage } from '@/lib/languages';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,13 +16,19 @@ function getAdmin() {
   );
 }
 
+interface CandidateCustomer {
+  name: string | null;
+  phone: string | null;
+  preferred_language?: string | null;
+}
+
 interface CandidateRow {
   id: string;
   title: string | null;
   scheduled_date: string | null;
   scheduled_time_start: string | null;
   scheduled_time_end: string | null;
-  customer: { name: string | null; phone: string | null } | { name: string | null; phone: string | null }[] | null;
+  customer: CandidateCustomer | CandidateCustomer[] | null;
 }
 
 function customerOf(row: CandidateRow) {
@@ -104,7 +111,7 @@ export async function POST(request: NextRequest) {
     const today = new Date().toISOString().split('T')[0];
     const { data: rows } = await admin
       .from('jobs')
-      .select('id, title, scheduled_date, scheduled_time_start, scheduled_time_end, customer:customers(name, phone)')
+      .select('id, title, scheduled_date, scheduled_time_start, scheduled_time_end, customer:customers(name, phone, preferred_language)')
       .eq('company_id', companyId)
       .in('status', ['scheduled', 'in_progress'])
       .gte('scheduled_date', today)
@@ -116,7 +123,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No upcoming jobs to reschedule' }, { status: 404 });
     }
 
-    const { data: company } = await admin.from('companies').select('name').eq('id', companyId).single();
+    const { data: company } = await admin.from('companies').select('name, preferred_language').eq('id', companyId).single();
     const companyName = company?.name || 'your service provider';
 
     const candidateList = candidates
@@ -167,7 +174,9 @@ ${candidateList}`;
         newStartTime: parsed.newStartTime ?? undefined,
         newEndTime: parsed.newEndTime ?? undefined,
       },
-      companyName
+      companyName,
+      // The customer's text is drafted in their language.
+      resolveCustomerLanguage(customerOf(match), company)
     );
 
     const cust = customerOf(match);

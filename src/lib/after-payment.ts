@@ -20,6 +20,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { sendPaymentReceiptEmail } from '@/lib/email'
 import { sendSMS, SMS_TEMPLATES } from '@/lib/twilio'
+import { resolveCustomerLanguage } from '@/lib/languages'
+import { translate } from '@/lib/customer-i18n'
 import { getStripe } from '@/lib/stripe'
 
 type SB = SupabaseClient<any, any, any>
@@ -94,22 +96,23 @@ function idOf(ref: string | { id: string } | null | undefined): string | null {
   return typeof ref === 'string' ? ref : ref.id
 }
 
-/** Human label for the receipt: "Visa ending in 4242", "Card", "Cash", ... */
-export function paymentLabel(method: PaymentMethodKind, card?: CardDetails | null): string {
+/** Human label for the receipt: "Visa ending in 4242", "Card", "Cash", ... in the customer's language. */
+export function paymentLabel(method: PaymentMethodKind, card?: CardDetails | null, lang: string = 'en'): string {
+  const say = (key: string, vars?: Record<string, unknown>) => translate(lang, `customerSms.paymentMethod.${key}`, vars)
   if (card?.last4) {
-    const brand = card.brand ? card.brand.charAt(0).toUpperCase() + card.brand.slice(1) : 'Card'
-    return `${brand} ending in ${card.last4}`
+    const brand = card.brand ? card.brand.charAt(0).toUpperCase() + card.brand.slice(1) : say('card')
+    return say('cardEnding', { brand, last4: card.last4 })
   }
   switch (method) {
     case 'stripe':
     case 'card_on_file':
-      return 'Card'
+      return say('card')
     case 'cash':
-      return 'Cash'
+      return say('cash')
     case 'check':
-      return 'Check'
+      return say('check')
     default:
-      return 'Payment'
+      return say('payment')
   }
 }
 
@@ -256,14 +259,14 @@ export async function runAfterPaymentHooks(supabase: SB, input: HookInput): Prom
     invoice.company_id
       ? supabase
           .from('companies')
-          .select('id, name, phone, email, logo_url, google_review_link, yelp_review_link')
+          .select('id, name, phone, email, logo_url, google_review_link, yelp_review_link, preferred_language')
           .eq('id', invoice.company_id)
           .single()
       : Promise.resolve({ data: null }),
     invoice.customer_id
       ? supabase
           .from('customers')
-          .select('id, name, email, phone, sms_consent, business_name')
+          .select('id, name, email, phone, sms_consent, business_name, preferred_language')
           .eq('id', invoice.customer_id)
           .single()
       : Promise.resolve({ data: null }),
@@ -274,14 +277,17 @@ export async function runAfterPaymentHooks(supabase: SB, input: HookInput): Prom
       .order('sort_order', { ascending: true }),
   ])
 
-  const companyName = company?.name || 'Your service provider'
+  // Receipts go out in the customer's language (customer → company → English).
+  const lang = resolveCustomerLanguage(customer, company)
+  const customerName = customer?.name || translate(lang, 'customerSms.fallback.name')
+  const companyName = company?.name || translate(lang, 'customerSms.onMyWay.fallbackCompany')
   const invoiceNumber = invoice.invoice_number || `INV-${invoice.id.slice(0, 8).toUpperCase()}`
   const invoiceLink = `${BASE_URL}/invoice/${invoice.id}`
   const bookingLink = company?.id ? `${BASE_URL}/book/${company.id}` : null
   const total = Number(invoice.total) || 0
   const amountPaidToDate = Number(invoice.amount_paid) || 0
   const balanceDue = Math.max(0, round2(total - amountPaidToDate))
-  const label = paymentLabel(paymentMethod, card)
+  const label = paymentLabel(paymentMethod, card, lang)
   const channels: string[] = []
 
   // ── Receipt email ──────────────────────────────────────────────────────────
@@ -289,8 +295,9 @@ export async function runAfterPaymentHooks(supabase: SB, input: HookInput): Prom
     try {
       await sendPaymentReceiptEmail({
         to: customer.email,
-        customerName: customer.name || 'there',
+        customerName,
         companyName,
+        lang,
         companyPhone: company?.phone || null,
         companyEmail: company?.email || null,
         invoiceNumber,
@@ -320,16 +327,18 @@ export async function runAfterPaymentHooks(supabase: SB, input: HookInput): Prom
       const body =
         kind === 'deposit' || !paidInFull
           ? SMS_TEMPLATES.depositReceipt({
-              customerName: customer.name || 'there',
+              customerName,
               companyName,
+              lang,
               amount,
               balanceDue,
               invoiceNumber,
               receiptLink: invoiceLink,
             })
           : SMS_TEMPLATES.paymentReceipt({
-              customerName: customer.name || 'there',
+              customerName,
               companyName,
+              lang,
               amount,
               invoiceNumber,
               receiptLink: invoiceLink,

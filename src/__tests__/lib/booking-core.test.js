@@ -5,7 +5,7 @@
 const { createBooking, calculateEndTime } = require('@/lib/booking-core');
 
 // Minimal chainable Supabase stub driven by per-table handlers.
-function makeSupabase({ existingJobs = [], existingCustomer = null, newJobId = 'job-1', newCustomerId = 'cust-1', companyName = 'Test Co' } = {}) {
+function makeSupabase({ existingJobs = [], existingCustomer = null, newJobId = 'job-1', newCustomerId = 'cust-1', companyName = 'Test Co', customerWrites = [] } = {}) {
   let jobCalls = 0;
   return {
     from(table) {
@@ -22,9 +22,10 @@ function makeSupabase({ existingJobs = [], existingCustomer = null, newJobId = '
       if (table === 'customers') {
         const obj = {};
         obj.select = jest.fn(() => obj);
-        obj.insert = jest.fn(() => obj);
-        obj.update = jest.fn(() => obj);
+        obj.insert = jest.fn((p) => { customerWrites.push({ insert: p }); return obj; });
+        obj.update = jest.fn((p) => { customerWrites.push({ update: p }); return obj; });
         obj.eq = jest.fn(() => obj);
+        obj.is = jest.fn((c, v) => { customerWrites.push({ is: [c, v] }); return Promise.resolve({ data: null, error: null }); });
         obj.single = jest.fn(() => ({ data: existingCustomer || { id: newCustomerId }, error: null }));
         return obj;
       }
@@ -103,6 +104,47 @@ describe('booking-core', () => {
       );
       expect(res.ok).toBe(true);
       expect(res.booking.time).not.toBe('10:00');
+    });
+  });
+
+  describe('customer language', () => {
+    it('gives a new customer the booking language', async () => {
+      const customerWrites = [];
+      // single() is the "existing customer?" lookup first: none.
+      const supabase = makeSupabase({ customerWrites });
+      const from = supabase.from.bind(supabase);
+      let lookups = 0;
+      supabase.from = (table) => {
+        const q = from(table);
+        if (table === 'customers') {
+          const single = q.single;
+          q.single = jest.fn(() => (lookups++ === 0 ? { data: null, error: null } : single()));
+        }
+        return q;
+      };
+      const res = await createBooking(supabase, { ...validParams, preferredLanguage: 'es-MX' });
+      expect(res.ok).toBe(true);
+      expect(customerWrites).toContainEqual({ insert: expect.objectContaining({ preferred_language: 'es' }) });
+    });
+
+    it('only fills an existing customer\'s language when it is empty', async () => {
+      const customerWrites = [];
+      const res = await createBooking(
+        makeSupabase({ existingCustomer: { id: 'cust-7' }, customerWrites }),
+        { ...validParams, preferredLanguage: 'es' }
+      );
+      expect(res.ok).toBe(true);
+      expect(customerWrites).toContainEqual({ update: { preferred_language: 'es' } });
+      expect(customerWrites).toContainEqual({ is: ['preferred_language', null] });
+    });
+
+    it('ignores an unsupported language', async () => {
+      const customerWrites = [];
+      await createBooking(makeSupabase({ existingCustomer: { id: 'cust-7' }, customerWrites }), {
+        ...validParams,
+        preferredLanguage: 'fr',
+      });
+      expect(customerWrites.some((w) => w.update && 'preferred_language' in w.update)).toBe(false);
     });
   });
 });

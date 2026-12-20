@@ -2,12 +2,23 @@
 
 import { useLocale } from 'next-intl';
 
-export default function LanguageSwitcher() {
+/**
+ * @param useQueryParam  On pages that render in the customer's saved language
+ *   (public quote/invoice), the cookie alone can't override that choice, so
+ *   switching also sets `?lang=` on the URL, which those pages honor first.
+ */
+export default function LanguageSwitcher({ useQueryParam = false }: { useQueryParam?: boolean } = {}) {
   const locale = useLocale();
 
   function switchLocale(newLocale: string) {
     if (newLocale === locale) return;
     document.cookie = `NEXT_LOCALE=${newLocale};path=/;max-age=31536000`;
+    if (useQueryParam) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('lang', newLocale);
+      window.location.assign(url.toString());
+      return;
+    }
     window.location.reload();
   }
 

@@ -1,0 +1,72 @@
+{
+  "customerSms": {
+    "bookingConfirmation": "¡Hola {name}! Tu cita de {service} con {company} está confirmada para el {date} a las {time}. Responde ALTO o STOP para darte de baja.",
+    "bookingReminder": "Recordatorio: Tu cita de {service} con {company} es mañana ({date}) a las {time}. ¡Te esperamos!",
+    "jobCompleteWithLink": "¡Hola {name}! Gracias por elegir a {company}. Nos encantaría conocer tu opinión: {link}",
+    "jobComplete": "¡Hola {name}! Gracias por elegir a {company}. ¡Esperamos que estés satisfecho con nuestro servicio!",
+    "paymentReceipt": "¡Hola {name}! {company} recibió tu pago de {amount} por la factura {invoice}. ¡Gracias! Recibo: {link}",
+    "depositReceipt": "¡Hola {name}! {company} recibió tu pago de {amount} por la factura {invoice}. Saldo pendiente: {balance}. Recibo: {link}",
+    "reviewRequestWithLink": "¡Hola {name}! Gracias por elegir a {company}. ¿Nos regalas un minuto para dejarnos una reseña? {link}",
+    "reviewRequestWithPlatform": "¡Hola {name}! Gracias por elegir a {company}. ¿Nos regalas un minuto para dejarnos una reseña en {platform}? {link}",
+    "reviewRequest": "¡Hola {name}! Gracias por elegir a {company}. Esperamos que todo haya salido muy bien. ¡Responde a este mensaje y cuéntanos cómo lo hicimos!",
+    "runningLate": "Hola {name}, te saluda {company}. Nuestro equipo va un poco retrasado; hora estimada de llegada: {eta}. Disculpa las molestias.",
+    "fallback": {
+      "name": "cliente",
+      "company": "nosotros",
+      "service": "servicio",
+      "job": "trabajo",
+      "team": "Nuestro equipo"
+    },
+    "onMyWay": {
+      "hello": "¡Hola {name}!",
+      "fallbackCompany": "Tu proveedor de servicio",
+      "body": "{company} va en camino. Sigue la llegada de tu técnico aquí: {link}"
+    },
+    "bookingConfirmed": "¡Hola {name}! Tu cita de {service} con {company} está confirmada para el {date} a las {time}. ¡Te esperamos!",
+    "quoteSent": "Hola {name}, ¡tu cotización de {company} está lista! Puedes verla aquí: {link}",
+    "invoiceSent": "Hola {name}, tu factura de {company} está lista. Puedes pagarla aquí: {link}",
+    "invoiceReminder": "Hola {name}, te recordamos amablemente que la factura {invoice} por {amount} está pendiente de pago. Si tienes alguna pregunta, contáctanos.",
+    "invoiceReminderDue": "Hola {name}, te recordamos amablemente que la factura {invoice} por {amount} vence el {date}. Si tienes alguna pregunta, contáctanos.",
+    "minutes": "{minutes} minutos",
+    "templates": {
+      "quoteFollowUp": "Hola {customer_name}, te saluda {company_name}. Queríamos darle seguimiento a la cotización de {total} que te enviamos; puedes verla o aprobarla aquí: {quote_link}. ¿Preguntas? Llámanos o escríbenos al {phone}. Responde ALTO o STOP para darte de baja.",
+      "customerReactivation": "Hola {customer_name}, te saluda {company_name}. Ha pasado un tiempo desde tu último servicio de {last_service}. ¿Quieres que agendemos algo? Responde aquí y te reservo una cita, o llámanos al {phone}. Responde ALTO o STOP para darte de baja.",
+      "leadFollowUp1": "Hola {customer_name}, te saluda {company_name}. Hace unos días te enviamos una cotización de {service}. ¿Te gustaría seguir adelante? Responde SÍ para confirmar o llámanos al {phone}.",
+      "leadFollowUp2": "Hola {customer_name}, te saludamos de {company_name}. Tu cotización de {service} sigue disponible. ¿Tienes alguna pregunta? Con gusto te ayudamos: {phone}.",
+      "leadFollowUp3": "Hola {customer_name}, este es nuestro último seguimiento de {company_name} sobre tu proyecto de {service}. Si todavía te interesa, nos encantaría ayudarte. Llámanos o escríbenos cuando quieras: {phone}.",
+      "leadFollowUpGeneric": "Hola {customer_name}, te saludamos de {company_name} para darle seguimiento a tu proyecto. ¿Todavía te interesa? Llámanos al {phone}. Responde ALTO o STOP para darte de baja."
+    },
+    "fallbackPlaceholders": {
+      "project": "tu proyecto",
+      "office": "nuestra oficina",
+      "lastService": "servicio"
+    },
+    "reviewRequestApproved": "¡Hola {name}! Gracias por elegir a {company}. ¿Nos regalas 30 segundos para dejarnos una reseña en {platform}? {link} Responde ALTO o STOP para darte de baja.",
+    "quoteReply": {
+      "accepted": "¡Excelente, gracias {name}! {company} se comunicará pronto para agendar el trabajo.",
+      "declined": "Entendido, gracias por avisarnos {name}. Si algo cambia, {company} está para ayudarle.",
+      "passedOn": "Gracias {name}, ya pasé su mensaje a {company}. Alguien le responderá pronto sobre su cotización."
+    },
+    "leadAutoReply": {
+      "greet": "¡Hola!",
+      "greetName": "¡Hola {name}!",
+      "body": "{greet} Habla {company}. Recibimos tu solicitud. ¿Qué día y hora te funciona mejor? Responde aquí y te agendo. (Responde ALTO o STOP para darte de baja.)",
+      "bodyWithService": "{greet} Habla {company}. Recibimos tu solicitud de {service}. ¿Qué día y hora te funciona mejor? Responde aquí y te agendo. (Responde ALTO o STOP para darte de baja.)"
+    },
+    "paymentMethod": {
+      "card": "Tarjeta",
+      "cash": "Efectivo",
+      "check": "Cheque",
+      "payment": "Pago",
+      "cardEnding": "{brand} terminada en {last4}"
+    },
+    "reviewAsk": {
+      "withLink": "¡Hola {name}! Gracias por elegir a {company}. ¡Nos encantaría saber cómo fue tu experiencia! Por favor déjanos una reseña: {link}",
+      "noLink": "¡Hola {name}! Gracias por elegir a {company}. Esperamos que estés satisfecho con nuestro servicio. ¡Tu opinión significa mucho para nosotros!"
+    },
+    "rescheduled": {
+      "withName": "Hola {name}, tu cita con {company} se cambió para el {date} a las {time}. Responde ALTO o STOP para darte de baja.",
+      "noName": "Tu cita con {company} se cambió para el {date} a las {time}. Responde ALTO o STOP para darte de baja."
+    }
+  }
+}

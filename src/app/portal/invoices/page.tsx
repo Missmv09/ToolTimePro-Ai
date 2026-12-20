@@ -12,7 +12,8 @@ import {
   CreditCard,
   ExternalLink,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { localeFor } from '@/lib/languages';
 
 interface Invoice {
   id: string;
@@ -30,6 +31,10 @@ export default function PortalInvoices() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | 'open' | 'paid'>('all');
   const t = useTranslations('portal.invoices');
+  // Dates and money in the customer's locale (en-US / es-US).
+  const intlLocale = localeFor(useLocale());
+  const money = (amount: number | null | undefined, digits = 2) =>
+    new Intl.NumberFormat(intlLocale, { style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(Number(amount) || 0);
 
   useEffect(() => {
     const token = localStorage.getItem('portal_token');
@@ -80,13 +85,13 @@ export default function PortalInvoices() {
         <div className="bg-white rounded-xl p-4 shadow-sm text-center">
           <DollarSign className="w-5 h-5 text-orange-500 mx-auto mb-1" />
           <p className={`text-2xl font-bold ${totalOwed > 0 ? 'text-orange-600' : 'text-gray-900'}`}>
-            ${totalOwed.toFixed(2)}
+            {money(totalOwed)}
           </p>
           <p className="text-xs text-gray-500">{t('amountDue')}</p>
         </div>
         <div className="bg-white rounded-xl p-4 shadow-sm text-center">
           <CheckCircle className="w-5 h-5 text-green-500 mx-auto mb-1" />
-          <p className="text-2xl font-bold text-green-600">${totalPaid.toFixed(2)}</p>
+          <p className="text-2xl font-bold text-green-600">{money(totalPaid)}</p>
           <p className="text-xs text-gray-500">{t('totalPaid')}</p>
         </div>
       </div>
@@ -138,23 +143,23 @@ export default function PortalInvoices() {
                     </div>
                     <div className="mt-1 space-y-0.5 text-sm text-gray-500">
                       {inv.sent_at && (
-                        <p>{t('sent', { date: new Date(inv.sent_at).toLocaleDateString() })}</p>
+                        <p>{t('sent', { date: new Date(inv.sent_at).toLocaleDateString(intlLocale) })}</p>
                       )}
                       {inv.due_date && inv.status !== 'paid' && (
-                        <p>{t('due', { date: new Date(inv.due_date + 'T00:00:00').toLocaleDateString() })}</p>
+                        <p>{t('due', { date: new Date(inv.due_date + 'T00:00:00').toLocaleDateString(intlLocale) })}</p>
                       )}
                       {inv.paid_at && (
-                        <p className="text-green-600">{t('paidDate', { date: new Date(inv.paid_at).toLocaleDateString() })}</p>
+                        <p className="text-green-600">{t('paidDate', { date: new Date(inv.paid_at).toLocaleDateString(intlLocale) })}</p>
                       )}
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-xl font-bold text-gray-900">${inv.total.toFixed(2)}</p>
+                    <p className="text-xl font-bold text-gray-900">{money(inv.total)}</p>
                     {inv.amount_paid > 0 && inv.status !== 'paid' && (
-                      <p className="text-xs text-gray-400">{t('paidAmount', { amount: inv.amount_paid.toFixed(2) })}</p>
+                      <p className="text-xs text-gray-400">{t('paidAmount', { amount: money(inv.amount_paid) })}</p>
                     )}
                     {balance > 0 && inv.status !== 'paid' && (
-                      <p className="text-sm font-medium text-orange-600">{t('balanceAmount', { amount: balance.toFixed(2) })}</p>
+                      <p className="text-sm font-medium text-orange-600">{t('balanceAmount', { amount: money(balance) })}</p>
                     )}
                   </div>
                 </div>
@@ -165,7 +170,7 @@ export default function PortalInvoices() {
                     className="mt-4 w-full bg-green-500 text-white py-2.5 rounded-xl font-medium hover:bg-green-600 transition-colors flex items-center justify-center gap-2 text-sm"
                   >
                     <CreditCard className="w-4 h-4" />
-                    {t('payNow', { amount: balance.toFixed(2) })}
+                    {t('payNow', { amount: money(balance) })}
                   </Link>
                 )}
 

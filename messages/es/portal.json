@@ -69,9 +69,9 @@
       "sent": "Enviada el {date}",
       "due": "Vence el {date}",
       "paidDate": "Pagada el {date}",
-      "paidAmount": "Pagado: ${amount}",
-      "balanceAmount": "Saldo: ${amount}",
-      "payNow": "Pagar ${amount} ahora",
+      "paidAmount": "Pagado: {amount}",
+      "balanceAmount": "Saldo: {amount}",
+      "payNow": "Pagar {amount} ahora",
       "viewReceipt": "Ver recibo",
       "noInvoices": "No se encontraron facturas.",
       "loading": "Cargando facturas..."
@@ -175,6 +175,26 @@
       "after": "Después",
       "photo": "Foto",
       "loading": "Cargando fotos..."
+    },
+    "preferences": {
+      "loading": "Cargando preferencias...",
+      "title": "Preferencias de comunicación",
+      "subtitle": "Elige cómo recibir tus avisos",
+      "smsTitle": "Avisos por mensaje de texto",
+      "smsDescription": "Recibe avisos por SMS sobre cotizaciones, citas y facturas.",
+      "smsToggle": "Avisos por SMS",
+      "sentTo": "Se envían al {phone}",
+      "optedInOn": "Suscrito el {date}",
+      "ratesNotice": "Pueden aplicar tarifas de mensajes y datos. También puedes darte de baja cuando quieras respondiendo ALTO o STOP a cualquier mensaje.",
+      "noPhone": "No tenemos un número de teléfono registrado. Comunícate con tu proveedor de servicio para agregarlo.",
+      "saved": "Preferencias guardadas",
+      "loadFailed": "No se pudieron cargar las preferencias",
+      "updateFailed": "No se pudieron actualizar las preferencias. Intenta de nuevo."
+    },
+    "error": {
+      "title": "Algo salió mal",
+      "message": "Ocurrió un error inesperado. Intenta de nuevo.",
+      "tryAgain": "Intentar de nuevo"
     }
   }
 }

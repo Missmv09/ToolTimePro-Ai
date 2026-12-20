@@ -1,0 +1,72 @@
+{
+  "customerSms": {
+    "bookingConfirmation": "Hi {name}! Your {service} appointment with {company} is confirmed for {date} at {time}. Reply STOP to opt out.",
+    "bookingReminder": "Reminder: Your {service} appointment with {company} is tomorrow ({date}) at {time}. See you then!",
+    "jobCompleteWithLink": "Hi {name}! Thanks for choosing {company}. We'd love your feedback: {link}",
+    "jobComplete": "Hi {name}! Thanks for choosing {company}. We hope you're satisfied with our service!",
+    "paymentReceipt": "Hi {name}! {company} received your payment of {amount} for invoice {invoice}. Thank you! Receipt: {link}",
+    "depositReceipt": "Hi {name}! {company} received your {amount} payment for invoice {invoice}. Remaining balance: {balance}. Receipt: {link}",
+    "reviewRequestWithLink": "Hi {name}! Thanks for choosing {company}. Would you take a minute to leave us a review? {link}",
+    "reviewRequestWithPlatform": "Hi {name}! Thanks for choosing {company}. Would you take a minute to leave us a {platform} review? {link}",
+    "reviewRequest": "Hi {name}! Thanks for choosing {company}. We hope everything went great - reply to this text to let us know how we did!",
+    "runningLate": "Hi {name}, {company} here. Our team is running a bit late - estimated arrival: {eta}. We apologize for any inconvenience.",
+    "fallback": {
+      "name": "there",
+      "company": "us",
+      "service": "appointment",
+      "job": "job",
+      "team": "Our team"
+    },
+    "onMyWay": {
+      "hello": "Hi {name}!",
+      "fallbackCompany": "Your service provider",
+      "body": "{company} is on the way. Track your technician's arrival here: {link}"
+    },
+    "bookingConfirmed": "Hi {name}! Your {service} appointment with {company} is confirmed for {date} at {time}. We'll see you then!",
+    "quoteSent": "Hi {name}, your quote from {company} is ready! View it here: {link}",
+    "invoiceSent": "Hi {name}, your invoice from {company} is ready. Pay here: {link}",
+    "invoiceReminder": "Hi {name}, this is a friendly reminder that invoice {invoice} for {amount} is due. Please contact us if you have any questions.",
+    "invoiceReminderDue": "Hi {name}, this is a friendly reminder that invoice {invoice} for {amount} is due on {date}. Please contact us if you have any questions.",
+    "minutes": "{minutes} minutes",
+    "templates": {
+      "quoteFollowUp": "Hi {customer_name}, it's {company_name}. Just checking in on the {total} quote we sent you — you can view or approve it here: {quote_link}. Questions? Call or text {phone}. Reply STOP to opt out.",
+      "customerReactivation": "Hi {customer_name}, it's {company_name}. It's been a while since your {last_service} — want to get something on the calendar? Reply here and I can book you in, or call {phone}. Reply STOP to opt out.",
+      "leadFollowUp1": "Hi {customer_name}, this is {company_name}. We sent you a quote for {service} a few days ago. Would you like to move forward? Reply YES to confirm or call us at {phone}.",
+      "leadFollowUp2": "Hi {customer_name}, just checking in from {company_name}. Your quote for {service} is still available. Any questions? We're happy to help — {phone}.",
+      "leadFollowUp3": "Hi {customer_name}, last follow-up from {company_name} about your {service} project. If you're still interested, we'd love to help. Call or text us anytime — {phone}.",
+      "leadFollowUpGeneric": "Hi {customer_name}, following up from {company_name} about your project. Still interested? Call us at {phone}. Reply STOP to opt out."
+    },
+    "fallbackPlaceholders": {
+      "project": "your project",
+      "office": "our office",
+      "lastService": "last service"
+    },
+    "reviewRequestApproved": "Hi {name}! Thanks for choosing {company}. Would you take 30 seconds to leave us a {platform} review? {link} Reply STOP to opt out.",
+    "quoteReply": {
+      "accepted": "Great news, thanks {name}! {company} will reach out shortly to get you scheduled.",
+      "declined": "Understood, thanks for letting us know {name}. If anything changes, {company} is here to help.",
+      "passedOn": "Thanks {name}, I've passed your message to {company}. Someone will get back to you shortly about your quote."
+    },
+    "leadAutoReply": {
+      "greet": "Hi!",
+      "greetName": "Hi {name}!",
+      "body": "{greet} This is {company}. We got your request. What day and time works best for you? Reply here and I can get you on the schedule. (Reply STOP to opt out.)",
+      "bodyWithService": "{greet} This is {company}. We got your request for {service}. What day and time works best for you? Reply here and I can get you on the schedule. (Reply STOP to opt out.)"
+    },
+    "paymentMethod": {
+      "card": "Card",
+      "cash": "Cash",
+      "check": "Check",
+      "payment": "Payment",
+      "cardEnding": "{brand} ending in {last4}"
+    },
+    "reviewAsk": {
+      "withLink": "Hi {name}! Thanks for choosing {company}. We'd love to hear about your experience! Please leave us a review: {link}",
+      "noLink": "Hi {name}! Thanks for choosing {company}. We hope you're satisfied with our service. Your feedback means the world to us!"
+    },
+    "rescheduled": {
+      "withName": "Hi {name}, your appointment with {company} has been rescheduled to {date} at {time}. Reply STOP to opt out.",
+      "noName": "Your appointment with {company} has been rescheduled to {date} at {time}. Reply STOP to opt out."
+    }
+  }
+}
