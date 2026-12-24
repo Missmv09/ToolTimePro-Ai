@@ -50,10 +50,10 @@ export default function AutopilotBriefing() {
         <span className="text-xs font-semibold tracking-wide uppercase text-[#1FE3C4]">Jenny · Autopilot</span>
       </div>
 
-      <h2 className="text-xl sm:text-2xl font-bold leading-tight">
+      <h2 className="text-xl sm:text-2xl font-bold leading-tight text-white">
         {hello}.{' '}
         {isEmpty ? (
-          <>Jenny&rsquo;s on watch — <span className="text-white/70">nothing needed you today.</span></>
+          <>Jenny&rsquo;s on watch — <span className="text-white/75">nothing needed you today.</span></>
         ) : (
           <>
             Jenny handled <span className="text-[#1FE3C4]">{handled}</span>{' '}
