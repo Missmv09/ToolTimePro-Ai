@@ -31,7 +31,7 @@ export default function ComparePage() {
       <section className="bg-[#0A0C11] text-white py-16 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <p className="text-[#1FE3C4] font-medium mb-4 tracking-wide uppercase text-sm">{t('comparisonGuide')}</p>
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 text-white">
             {t('heroTitle')}
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-4">
@@ -108,7 +108,7 @@ export default function ComparePage() {
       {/* CTA */}
       <section className="py-16 px-4 bg-[#0A0C11] text-white text-center">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-3xl font-bold mb-4">{t('readyToSwitch')}</h2>
+          <h2 className="text-3xl font-bold mb-4 text-white">{t('readyToSwitch')}</h2>
           <p className="text-gray-300 text-lg mb-8">
             {t('readyToSwitchDesc')}
           </p>

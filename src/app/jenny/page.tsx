@@ -156,7 +156,7 @@ export default function JennyPage() {
                 {t('badge')}
               </div>
 
-              <h1 className="text-5xl lg:text-6xl font-extrabold mb-6 leading-tight">
+              <h1 className="text-5xl lg:text-6xl font-extrabold mb-6 leading-tight text-white">
                 {t('heroTitle')} <span className="text-[#1FE3C4]">Jenny</span>
               </h1>
 
@@ -281,7 +281,7 @@ export default function JennyPage() {
               <div className="flex items-center gap-4 mb-4">
                 <div className="text-5xl">{activeFeature.icon}</div>
                 <div>
-                  <h3 className="text-3xl font-bold">{activeFeature.name}</h3>
+                  <h3 className="text-3xl font-bold text-white">{activeFeature.name}</h3>
                   <p className="text-white/80 text-lg">{activeFeature.tagline}</p>
                 </div>
                 <div className="ml-auto text-right">

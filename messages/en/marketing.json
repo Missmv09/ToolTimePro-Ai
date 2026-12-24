@@ -220,7 +220,7 @@
     "pricingPlan_starter_feature1": "Online booking page",
     "pricingPlan_starter_feature2": "Smart quoting with e-signatures",
     "pricingPlan_starter_feature3": "Invoicing + card payments",
-    "pricingPlan_starter_feature4": "GPS clock-in (worker app)",
+    "pricingPlan_starter_feature4": "Job scheduling calendar",
     "pricingPlan_starter_feature5": "Shield Iguana (compliance tools)",
     "pricingPlan_starter_feature6": "HR document library (10+ templates)",
     "pricingPlan_starter_feature7": "App in English and Spanish",
@@ -232,7 +232,7 @@
     "pricingPlan_pro_feature1": "Review Machine (auto 5-star requests)",
     "pricingPlan_pro_feature2": "Jenny Lite chatbot (lead capture)",
     "pricingPlan_pro_feature3": "Break tracking + state compliance alerts",
-    "pricingPlan_pro_feature4": "Team scheduling + dispatch",
+    "pricingPlan_pro_feature4": "Worker app with GPS clock-in",
     "pricingPlan_pro_feature5": "QuickBooks sync",
     "pricingPlan_pro_feature6": "3-page website",
     "pricingPlan_pro_feature7": "Phone support",
@@ -372,7 +372,8 @@
     "privacy": "Privacy",
     "contact": "Contact",
     "faq5Q": "What does it cost to take card payments?",
-    "faq5A": "Standard card processing is 2.9% + 30¢ per payment, taken out of the payment before it reaches you. Task Iguana doesn't add anything on top."
+    "faq5A": "Standard card processing is 2.9% + 30¢ per payment, taken out of the payment before it reaches you. Task Iguana doesn't add anything on top.",
+    "billedYearly": "Billed ${amount}/year"
   },
   "compare": {
     "comparisonGuide": "Comparison Guide",

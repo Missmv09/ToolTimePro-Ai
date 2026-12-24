@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { PRICE_IDS } from '@/lib/stripe-prices';
 import { useAuth } from '@/contexts/AuthContext';
@@ -23,7 +23,7 @@ const TIERS = [
     features: [
       'Online scheduling & booking',
       'Smart quoting & invoicing',
-      'GPS clock-in',
+      'Customer & lead tracking',
       'Automatic quotes & reviews',
       'Federal compliance (Shield Iguana)',
       '1-page website',
@@ -233,6 +233,68 @@ const ONBOARDING = [
   },
 ];
 
+// Spanish for the plan data above. Anything missing here shows in English.
+const ES_TEXT = {
+  'For small teams': 'Para equipos pequeños',
+  'Owner + 2 workers': 'Dueño + 2 trabajadores',
+  'Online scheduling & booking': 'Agenda y reservas en línea',
+  'Smart quoting & invoicing': 'Cotizaciones y facturas inteligentes',
+  'Customer & lead tracking': 'Seguimiento de clientes y prospectos',
+  'Automatic quotes & reviews': 'Cotizaciones y reseñas automáticas',
+  'Federal compliance (Shield Iguana)': 'Cumplimiento federal (Shield Iguana)',
+  '1-page website': 'Sitio web de 1 página',
+  'App in English and Spanish': 'App en inglés y español',
+  'Jenny Lite — Chat & Lead Capture': 'Jenny Lite: chat y captura de clientes',
+  'Chat & email support': 'Soporte por chat y correo',
+  'Worker App': 'App para trabajadores',
+  'Time Tracking': 'Control de horas',
+  'Dispatch Board': 'Tablero de despacho',
+  'For growing teams who need more tools': 'Para equipos en crecimiento que necesitan más herramientas',
+  'Up to 15 workers': 'Hasta 15 trabajadores',
+  'Everything in Starter, plus:': 'Todo lo de Starter, más:',
+  'Worker App with GPS': 'App para trabajadores con GPS',
+  'Time Tracking & Breaks': 'Control de horas y descansos',
+  'State compliance rules (CA, TX, FL, NY, IL)': 'Reglas de cumplimiento estatal (CA, TX, FL, NY, IL)',
+  '3-page website': 'Sitio web de 3 páginas',
+  'SMS notifications': 'Avisos por SMS',
+  'Review automation': 'Reseñas automáticas',
+  'Phone support': 'Soporte por teléfono',
+  'Route Optimization': 'Optimización de rutas',
+  'Full operations suite for serious businesses': 'Todo lo necesario para negocios serios',
+  'Unlimited workers': 'Trabajadores ilimitados',
+  'Everything in Pro, plus:': 'Todo lo de Pro, más:',
+  'Multi-tech management': 'Manejo de varios técnicos',
+  'Route optimization': 'Optimización de rutas',
+  'Local/city compliance rules': 'Reglas de cumplimiento locales',
+  '5-page website': 'Sitio web de 5 páginas',
+  'Compliance dashboard & rules': 'Panel y reglas de cumplimiento',
+  'Customer Portal Pro included': 'Customer Portal Pro incluido',
+  'Priority support': 'Soporte prioritario',
+  'Booking Only': 'Solo reservas',
+  'Just need online booking? Start here.': '¿Solo necesitas reservas en línea? Empieza aquí.',
+  'Invoicing Only': 'Solo facturas',
+  'Just need to send invoices? This is for you.': '¿Solo necesitas enviar facturas? Esto es para ti.',
+  'Website Builder': 'Creador de sitio web',
+  'Custom landing page built for you': 'Una página hecha para ti',
+  'Extra Website Page': 'Página web adicional',
+  'Add more pages to your site': 'Agrega más páginas a tu sitio',
+  'Automated compliance monitoring, law-change alerts & cert reminders': 'Monitoreo de cumplimiento, avisos de cambios en la ley y recordatorios de certificados',
+  'Two-way sync with QuickBooks Online': 'Sincronización en ambos sentidos con QuickBooks Online',
+  'Job tracker, photo gallery, messaging, documents & service history for your customers': 'Seguimiento de trabajos, fotos, mensajes, documentos e historial para tus clientes',
+  'Assisted Onboarding': 'Configuración asistida',
+  'We help you set up your account': 'Te ayudamos a configurar tu cuenta',
+  'Account setup assistance': 'Ayuda para configurar la cuenta',
+  'Import your customer list': 'Importamos tu lista de clientes',
+  '30-min training call': 'Llamada de capacitación de 30 minutos',
+  'White Glove Setup': 'Configuración completa',
+  'We do everything for you': 'Hacemos todo por ti',
+  'Full done-for-you setup': 'Configuración completa hecha por nosotros',
+  'Website design & copy': 'Diseño y texto del sitio web',
+  'Import all data': 'Importamos todos tus datos',
+  '1-hour training': 'Capacitación de 1 hora',
+  '30-day priority support': 'Soporte prioritario por 30 días',
+};
+
 // ============================================
 // COMPONENT
 // ============================================
@@ -245,6 +307,8 @@ export default function PricingPage() {
   const [selectedOnboarding, setSelectedOnboarding] = useState(null);
   const [extraWorkers, setExtraWorkers] = useState(0);
   const t = useTranslations('pricing');
+  const locale = useLocale();
+  const tx = (text) => (locale === 'es' && ES_TEXT[text]) || text;
   const { user, company, isLoading: authLoading } = useAuth();
   // A logged-in user shouldn't be able to fire Subscribe Now until their
   // company has loaded — otherwise the URL params would be missing companyId,
@@ -412,7 +476,7 @@ export default function PricingPage() {
                 {tier.popular && <span className="popular-badge">{t('mostPopular')}</span>}
 
                 <h3>{tier.name}</h3>
-                <p className="tier-desc">{tier.description}</p>
+                <p className="tier-desc">{tx(tier.description)}</p>
 
                 <div className="tier-price">
                   <span className="currency">$</span>
@@ -421,21 +485,21 @@ export default function PricingPage() {
                 </div>
 
                 {isAnnual && (
-                  <p className="annual-note">Billed ${tier.annualPrice}/year</p>
+                  <p className="annual-note">{t('billedYearly', { amount: tier.annualPrice })}</p>
                 )}
 
-                <p className="workers-info">👷 {tier.workers}</p>
-                <p className="workers-extra">{t('workersExtra')}</p>
+                <p className="workers-info">👷 {tx(tier.workers)}</p>
+                {tier.id !== 'elite' && <p className="workers-extra">{t('workersExtra')}</p>}
 
                 <ul className="features">
                   {tier.features.map((f, i) => (
                     <li key={i} className={f.includes('Dispatch Board') ? 'highlight' : ''}>
-                      <span className="check">✓</span> {f}
+                      <span className="check">✓</span> {tx(f)}
                     </li>
                   ))}
                   {tier.notIncluded.map((f, i) => (
                     <li key={`not-${i}`} className="not-included">
-                      <span className="x">✗</span> {f}
+                      <span className="x">✗</span> {tx(f)}
                     </li>
                   ))}
                 </ul>
@@ -472,7 +536,7 @@ export default function PricingPage() {
                           checked={selectedAddons.includes(addon.id)}
                           onChange={() => toggleAddon(addon.id)}
                         />
-                        <span>{addon.name}</span>
+                        <span>{tx(addon.name)}</span>
                         <span className="tier-addon-price">${addon.price}/mo</span>
                       </label>
                     ))}
@@ -500,11 +564,11 @@ export default function PricingPage() {
                 onClick={() => selectStandalone(item.id)}
               >
                 <span className="standalone-icon">{item.icon}</span>
-                <h4>{item.name}</h4>
+                <h4>{tx(item.name)}</h4>
                 <p className="standalone-price">
                   ${isAnnual ? Math.round(item.annualPrice / 12) : item.monthlyPrice}/mo
                 </p>
-                <p className="standalone-desc">{item.description}</p>
+                <p className="standalone-desc">{tx(item.description)}</p>
                 <div className="standalone-check">
                   {selectedStandalone === item.id ? '☑' : '☐'}
                 </div>
@@ -562,7 +626,7 @@ export default function PricingPage() {
                 <li>✓ {t('jennyLiteFeature3')}</li>
                 <li>✓ {t('jennyLiteFeature4')}</li>
               </ul>
-              {!selectedTier && isAnnual && <p className="jenny-annual-note">Billed $190/year</p>}
+              {!selectedTier && isAnnual && <p className="jenny-annual-note">{t('billedYearly', { amount: 190 })}</p>}
               <div className="jenny-tier-check">{selectedAddons.includes('jenny_lite') ? '☑' : '☐'}</div>
             </div>
 
@@ -588,7 +652,7 @@ export default function PricingPage() {
                 <li>✓ {t('jennyProFeature4')}</li>
                 <li>✓ {t('jennyProFeature5')}</li>
               </ul>
-              {isAnnual && <p className="jenny-annual-note">Billed $490/year</p>}
+              {isAnnual && <p className="jenny-annual-note">{t('billedYearly', { amount: 490 })}</p>}
               <div className="jenny-tier-check">{selectedAddons.includes('jenny_pro') ? '☑' : '☐'}</div>
             </div>
           </div>
@@ -613,7 +677,7 @@ export default function PricingPage() {
                 <li>✓ {t('jennyExecFeature4')}</li>
                 <li>✓ {t('jennyExecFeature5')}</li>
               </ul>
-              {isAnnual && <p className="jenny-annual-note">Billed $790/year</p>}
+              {isAnnual && <p className="jenny-annual-note">{t('billedYearly', { amount: 790 })}</p>}
               <div className="jenny-tier-check">{selectedAddons.includes('jenny_exec_admin') ? '☑' : '☐'}</div>
             </div>
           </div>
@@ -637,9 +701,9 @@ export default function PricingPage() {
                     {selectedAddons.includes(addon.id) ? '☑' : '☐'}
                   </span>
                 </div>
-                <h4>{addon.name}</h4>
+                <h4>{tx(addon.name)}</h4>
                 <p className="addon-price">+${addon.monthlyPrice}/mo</p>
-                <p className="addon-desc">{addon.description}</p>
+                <p className="addon-desc">{tx(addon.description)}</p>
                 {addon.paymentLinks && (
                   <a
                     href={isAnnual ? addon.paymentLinks.annual : addon.paymentLinks.monthly}
@@ -682,12 +746,12 @@ export default function PricingPage() {
                 onClick={() => setSelectedOnboarding(selectedOnboarding === option.id ? null : option.id)}
               >
                 {option.recommended && <span className="recommended-badge">{t('recommended')}</span>}
-                <h4>{option.name}</h4>
+                <h4>{tx(option.name)}</h4>
                 <p className="onboarding-price">${option.price} <span>{t('oneTime')}</span></p>
-                <p className="onboarding-desc">{option.description}</p>
+                <p className="onboarding-desc">{tx(option.description)}</p>
                 <ul className="onboarding-features">
                   {option.features.map((f, i) => (
-                    <li key={i}>✓ {f}</li>
+                    <li key={i}>✓ {tx(f)}</li>
                   ))}
                 </ul>
                 <div className="onboarding-check">
@@ -713,7 +777,7 @@ export default function PricingPage() {
                 )}
                 {selectedStandalone && (
                   <div className="summary-line main">
-                    <span>{STANDALONE.find(s => s.id === selectedStandalone)?.name}</span>
+                    <span>{tx(STANDALONE.find(s => s.id === selectedStandalone)?.name)}</span>
                     <span>${isAnnual ? Math.round(STANDALONE.find(s => s.id === selectedStandalone)?.annualPrice / 12) : STANDALONE.find(s => s.id === selectedStandalone)?.monthlyPrice}/mo</span>
                   </div>
                 )}
@@ -723,7 +787,7 @@ export default function PricingPage() {
                   const isIncludedFree = addonId === 'jenny_lite' && selectedTier;
                   return (
                     <div key={addonId} className="summary-line">
-                      <span>{addon?.icon} {addon?.name}</span>
+                      <span>{addon?.icon} {tx(addon?.name)}</span>
                       <span>{isIncludedFree ? `${t('included')} ✓` : `+$${addon?.monthlyPrice}/mo`}</span>
                     </div>
                   );
@@ -750,7 +814,7 @@ export default function PricingPage() {
 
               {selectedOnboarding && (
                 <div className="summary-onboarding">
-                  <span>+ {ONBOARDING.find(o => o.id === selectedOnboarding)?.name}</span>
+                  <span>+ {tx(ONBOARDING.find(o => o.id === selectedOnboarding)?.name)}</span>
                   <span>${onboardingPrice} one-time</span>
                 </div>
               )}

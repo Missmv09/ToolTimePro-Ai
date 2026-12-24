@@ -18,7 +18,7 @@ export default function PrivacyPolicyPage() {
             </Link>
             <LanguageSwitcher />
           </div>
-          <h1 className="text-3xl font-extrabold mt-4 drop-shadow-lg">{t('title')}</h1>
+          <h1 className="text-3xl font-extrabold mt-4 drop-shadow-lg text-white">{t('title')}</h1>
           <p className="text-white/90 mt-2">{t('lastUpdated')}</p>
         </div>
       </div>

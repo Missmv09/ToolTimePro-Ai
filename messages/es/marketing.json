@@ -220,7 +220,7 @@
     "pricingPlan_starter_feature1": "Página de reservas en línea",
     "pricingPlan_starter_feature2": "Cotizaciones inteligentes con firma electrónica",
     "pricingPlan_starter_feature3": "Facturación + pagos con tarjeta",
-    "pricingPlan_starter_feature4": "Registro GPS (app de trabajadores)",
+    "pricingPlan_starter_feature4": "Calendario de trabajos",
     "pricingPlan_starter_feature5": "Shield Iguana (herramientas de cumplimiento)",
     "pricingPlan_starter_feature6": "Biblioteca de documentos RH (10+ plantillas)",
     "pricingPlan_starter_feature7": "App en inglés y español",
@@ -232,7 +232,7 @@
     "pricingPlan_pro_feature1": "Máquina de Reseñas (solicitudes automáticas de 5 estrellas)",
     "pricingPlan_pro_feature2": "Chatbot Jenny Lite (captura de clientes)",
     "pricingPlan_pro_feature3": "Control de descansos + alertas de cumplimiento estatal",
-    "pricingPlan_pro_feature4": "Programación de equipo + despacho",
+    "pricingPlan_pro_feature4": "App para trabajadores con registro GPS",
     "pricingPlan_pro_feature5": "Sincronización con QuickBooks",
     "pricingPlan_pro_feature6": "Sitio web de 3 páginas",
     "pricingPlan_pro_feature7": "Soporte telefónico",
@@ -372,7 +372,8 @@
     "privacy": "Privacidad",
     "contact": "Contacto",
     "faq5Q": "¿Cuánto cuesta recibir pagos con tarjeta?",
-    "faq5A": "El procesamiento estándar de tarjeta es 2.9% + 30¢ por pago, y se descuenta antes de que el dinero te llegue. Task Iguana no agrega nada más."
+    "faq5A": "El procesamiento estándar de tarjeta es 2.9% + 30¢ por pago, y se descuenta antes de que el dinero te llegue. Task Iguana no agrega nada más.",
+    "billedYearly": "Se cobra ${amount} al año"
   },
   "compare": {
     "comparisonGuide": "Guía de Comparación",

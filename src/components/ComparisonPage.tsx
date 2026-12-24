@@ -43,7 +43,7 @@ export default function ComparisonPage({ data }: Props) {
       <section className="bg-[#0A0C11] text-white py-16 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <p className="text-[#1FE3C4] font-medium mb-4 tracking-wide uppercase text-sm">{t('comparisonGuide')}</p>
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">{data.tagline}</h1>
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 text-white">{data.tagline}</h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-8">{data.heroSubtitle}</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/auth/signup" className="bg-[#2E9BFF] hover:bg-[#1E7FE0] text-white font-semibold py-3 px-8 rounded-lg no-underline">
@@ -250,7 +250,7 @@ export default function ComparisonPage({ data }: Props) {
       {/* CTA */}
       <section className="py-16 px-4 bg-[#0A0C11] text-white text-center">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-3xl font-bold mb-4">{t('readyToSwitchFrom', { name: data.name })}</h2>
+          <h2 className="text-3xl font-bold mb-4 text-white">{t('readyToSwitchFrom', { name: data.name })}</h2>
           <p className="text-gray-300 text-lg mb-8">
             {t('readyToSwitchFromDesc', { name: data.name })}
           </p>
