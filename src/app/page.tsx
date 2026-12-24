@@ -182,7 +182,7 @@ export default function Home() {
 
           <div className={`hidden md:flex items-center gap-6 ${mobileMenuOpen ? 'flex' : ''}`}>
             <Link href="/jenny" className="ml-6 text-[#1FE3C4] font-semibold text-base hover:text-[#1E7FE0] transition-colors no-underline flex items-center gap-1">
-              🎧 Jenny AI
+              🎧 Jenny
             </Link>
             <Link href="#features" className="text-white/70 font-medium text-base hover:text-white transition-colors no-underline">{t('features')}</Link>
             <div className="relative">
@@ -194,6 +194,20 @@ export default function Home() {
               </button>
               {industriesOpen && (
                 <div className="absolute top-full left-0 mt-2 w-56 bg-[#12151C] rounded-lg shadow-xl border border-white/10 py-2 z-50 max-h-[70vh] overflow-y-auto">
+                  <div className="px-4 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-white/40">Built for your trade</div>
+                  <Link href="/industries/plumbing" className="block px-4 py-2 text-base text-white/90 hover:bg-white/5 no-underline">
+                    🔧 Plumbing
+                  </Link>
+                  <Link href="/industries/electrical" className="block px-4 py-2 text-base text-white/90 hover:bg-white/5 no-underline">
+                    ⚡ Electrical
+                  </Link>
+                  <Link href="/industries/hvac" className="block px-4 py-2 text-base text-white/90 hover:bg-white/5 no-underline">
+                    ❄️ HVAC
+                  </Link>
+                  <Link href="/industries/painting" className="block px-4 py-2 text-base text-white/90 hover:bg-white/5 no-underline">
+                    🎨 Painting
+                  </Link>
+                  <div className="border-t border-white/10 mt-1.5 pt-2 px-4 pb-1 text-[11px] font-semibold uppercase tracking-wide text-white/40">More trades</div>
                   <Link href="/industries/landscaping" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
                     🌳 Landscaping
                   </Link>
@@ -202,18 +216,6 @@ export default function Home() {
                   </Link>
                   <Link href="/industries/pool-service" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
                     🏊 Pool Service
-                  </Link>
-                  <Link href="/industries/plumbing" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🔧 Plumbing
-                  </Link>
-                  <Link href="/industries/electrical" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    ⚡ Electrical
-                  </Link>
-                  <Link href="/industries/hvac" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    ❄️ HVAC
-                  </Link>
-                  <Link href="/industries/painting" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🎨 Painting
                   </Link>
                   <Link href="/industries/cleaning" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
                     🧹 Cleaning
@@ -296,7 +298,7 @@ export default function Home() {
             </a>
             <Link
               href="/auth/signup"
-              className="bg-[#2E9BFF] text-white px-5 py-2.5 rounded-lg font-semibold text-base shadow-[0_4px_12px_rgba(249,115,22,0.3)] hover:bg-[#1E7FE0] hover:-translate-y-0.5 transition-all no-underline"
+              className="bg-[#2E9BFF] text-white px-5 py-2.5 rounded-lg font-semibold text-base shadow-[0_4px_12px_rgba(46,155,255,0.3)] hover:bg-[#1E7FE0] hover:-translate-y-0.5 transition-all no-underline"
             >
               {t('startTrial')}
             </Link>
@@ -319,7 +321,7 @@ export default function Home() {
         {/* Mobile menu */}
         {mobileMenuOpen && (
           <div className="md:hidden absolute top-full left-0 right-0 bg-[#12151C] shadow-lg p-6 flex flex-col gap-4">
-            <Link href="/jenny" className="text-[#1FE3C4] font-semibold text-lg hover:text-[#1E7FE0] no-underline flex items-center gap-2">🎧 Jenny AI</Link>
+            <Link href="/jenny" className="text-[#1FE3C4] font-semibold text-lg hover:text-[#1E7FE0] no-underline flex items-center gap-2">🎧 Jenny</Link>
             <Link href="#features" className="text-white/70 font-medium text-lg hover:text-white no-underline">{t('features')}</Link>
             <Link href="/tools" className="text-white/70 font-medium text-lg hover:text-white no-underline">🧰 {t('freeTools')}</Link>
             <Link href="#demos" className="text-white/70 font-medium text-lg hover:text-white no-underline">Demos</Link>
@@ -383,8 +385,8 @@ export default function Home() {
                 <div className="text-sm text-[#8e8e9f] mt-1.5">{t('stat1')}</div>
               </div>
               <div>
-                <div className="text-[2.25rem] font-extrabold text-white font-mono">AI</div>
-                <div className="text-sm text-[#8e8e9f] mt-1.5">Powered dispatch</div>
+                <div className="text-[2.25rem] font-extrabold text-white font-mono">24/7</div>
+                <div className="text-sm text-[#8e8e9f] mt-1.5">Jenny answers &amp; books</div>
               </div>
               <div>
                 <div className="text-[2.25rem] font-extrabold text-white font-mono">ES/EN</div>
@@ -1050,7 +1052,7 @@ export default function Home() {
             <div>
               <h4 className="font-bold text-white text-lg mb-5">Product</h4>
               <div className="flex flex-col gap-3">
-                <Link href="/jenny" className="text-[#1FE3C4] text-base hover:text-[#1E7FE0] transition-colors no-underline font-semibold">🎧 Jenny AI</Link>
+                <Link href="/jenny" className="text-[#1FE3C4] text-base hover:text-[#1E7FE0] transition-colors no-underline font-semibold">🎧 Jenny</Link>
                 <Link href="#features" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">Features</Link>
                 <Link href="#pricing" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">Pricing</Link>
                 <Link href="#demos" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">Demos</Link>

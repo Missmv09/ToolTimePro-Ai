@@ -199,6 +199,33 @@ export default function IndustriesPage() {
         </div>
       </section>
 
+      {/* Featured — the trades we lead with (hidden once the visitor searches/filters) */}
+      {searchQuery === '' && selectedCategory === 'All' && (
+        <section className="py-10 border-b border-white/10">
+          <div className="max-w-[1200px] mx-auto px-6">
+            <h2 className="text-center text-sm font-semibold uppercase tracking-wide text-[#1FE3C4] mb-1">Built for your trade</h2>
+            <p className="text-center text-white/50 mb-6">Purpose-built for home-service pros — starting with these four.</p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {[
+                { name: 'Plumbing', icon: '🔧', slug: 'plumbing' },
+                { name: 'Electrical', icon: '⚡', slug: 'electrical' },
+                { name: 'HVAC', icon: '❄️', slug: 'hvac' },
+                { name: 'Painting', icon: '🎨', slug: 'painting' },
+              ].map((f) => (
+                <Link
+                  key={f.slug}
+                  href={`/industries/${f.slug}`}
+                  className="bg-gradient-to-br from-[#12151C] to-[#0e1524] rounded-2xl p-6 text-center border-2 border-[#1FE3C4]/30 hover:border-[#1FE3C4] hover:-translate-y-1 transition-all no-underline group"
+                >
+                  <div className="text-4xl mb-2">{f.icon}</div>
+                  <h3 className="text-base font-bold text-white group-hover:text-[#1FE3C4] transition-colors">{f.name}</h3>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Search & Filter */}
       <section className="py-8 bg-[#12151C] border-b">
         <div className="max-w-[1200px] mx-auto px-6">
