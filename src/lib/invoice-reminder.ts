@@ -219,6 +219,7 @@ export async function sendInvoiceAutoReminders(args: SendInvoiceRemindersArgs): 
       target_id: invoice.id,
       target_type: 'invoice',
       target_name: `Invoice ${label}`,
+      amount: balance,
       metadata: { reminder_sent: true, reminder_number: verdict.reminderNumber, channel: 'sms', balance },
       executed_at: now.toISOString(),
     });

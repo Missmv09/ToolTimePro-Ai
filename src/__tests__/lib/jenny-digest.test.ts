@@ -1,5 +1,7 @@
 import {
   buildWeeklyDigest,
+  buildBriefing,
+  dailyPeriod,
   digestHeadline,
   weeklyPeriod,
   type DigestLogRow,
@@ -221,5 +223,160 @@ describe('weeklyPeriod', () => {
       start: '2026-08-26',
       end: '2026-09-01',
     });
+  });
+});
+
+const DAY = '2026-08-12';
+
+describe('buildBriefing', () => {
+  it('reuses the digest aggregation for executed actions', () => {
+    const briefing = buildBriefing(
+      [
+        row({ action_type: 'auto_dispatch' }),
+        row({ action_type: 'cash_flow_alert', title: 'Invoice #12 overdue' }),
+        row({ action_type: 'lead_follow_up', title: 'Texted cold lead' }),
+      ],
+      DAY,
+      DAY
+    );
+
+    expect(briefing.totalCompleted).toBe(3);
+    expect(briefing.categories.find((c) => c.key === 'money')?.count).toBe(1);
+    expect(briefing.categories.find((c) => c.key === 'jobs')?.count).toBe(1);
+    expect(briefing.needsYou).toEqual([]);
+  });
+
+  it('lists pending actions as the needs-you triage, newest first', () => {
+    const briefing = buildBriefing(
+      [
+        row({ action_type: 'auto_dispatch', status: 'executed' }),
+        row({
+          action_type: 'quote_expiration',
+          status: 'pending',
+          title: 'Quote for Rivera over your auto-approve limit',
+          target_name: 'Rivera',
+          created_at: '2026-08-12T09:00:00Z',
+        }),
+        row({
+          action_type: 'cash_flow_alert',
+          status: 'pending',
+          title: 'Reschedule request for Saturday',
+          target_name: 'Thompson',
+          created_at: '2026-08-12T15:00:00Z',
+        }),
+      ],
+      DAY,
+      DAY
+    );
+
+    expect(briefing.totalCompleted).toBe(1);
+    expect(briefing.needsYou).toHaveLength(2);
+    // Newest first.
+    expect(briefing.needsYou[0]).toEqual({
+      actionType: 'cash_flow_alert',
+      title: 'Reschedule request for Saturday',
+      targetName: 'Thompson',
+      date: '2026-08-12',
+    });
+    expect(briefing.needsYou[1].title).toBe('Quote for Rivera over your auto-approve limit');
+  });
+
+  it('never drops a pending item that only a categorized type carries', () => {
+    const briefing = buildBriefing(
+      [
+        // 'price_staleness' is a platform alert, not work for this contractor —
+        // excluded from both counts and needs-you, exactly like the digest.
+        row({ action_type: 'price_staleness', status: 'pending', title: 'Prices look stale' }),
+        row({ action_type: 'review_request', status: 'pending', title: 'Ask the Lees for a review' }),
+      ],
+      DAY,
+      DAY
+    );
+
+    expect(briefing.needsYou).toHaveLength(1);
+    expect(briefing.needsYou[0].actionType).toBe('review_request');
+  });
+
+  it('is quiet when nothing ran and nothing is pending', () => {
+    const briefing = buildBriefing([], DAY, DAY);
+    expect(briefing.isEmpty).toBe(true);
+    expect(briefing.needsYou).toEqual([]);
+  });
+});
+
+describe('dailyPeriod', () => {
+  it('returns the single calendar day, inclusive', () => {
+    expect(dailyPeriod(new Date('2026-08-12T23:30:00Z'))).toEqual({
+      start: '2026-08-12',
+      end: '2026-08-12',
+    });
+  });
+});
+
+describe('moneyImpact', () => {
+  it('is zero for no rows', () => {
+    expect(buildWeeklyDigest([], START, END).moneyImpact).toEqual({ collected: 0, booked: 0 });
+  });
+
+  it('sums money-category amounts into collected and job-category amounts into booked', () => {
+    const digest = buildWeeklyDigest(
+      [
+        row({ action_type: 'cash_flow_alert', amount: 340.5 }),
+        row({ action_type: 'contractor_payment', amount: 59.5 }),
+        row({ action_type: 'auto_dispatch', amount: 4200 }),
+      ],
+      START,
+      END
+    );
+    expect(digest.moneyImpact).toEqual({ collected: 400, booked: 4200 });
+  });
+
+  it('ignores amounts on pending, skipped, and failed rows', () => {
+    const digest = buildWeeklyDigest(
+      [
+        row({ action_type: 'cash_flow_alert', amount: 100, status: 'pending' }),
+        row({ action_type: 'cash_flow_alert', amount: 200, status: 'skipped' }),
+        row({ action_type: 'auto_dispatch', amount: 500, status: 'failed' }),
+      ],
+      START,
+      END
+    );
+    expect(digest.moneyImpact).toEqual({ collected: 0, booked: 0 });
+  });
+
+  it('ignores missing, null, negative, and non-finite amounts', () => {
+    const digest = buildWeeklyDigest(
+      [
+        row({ action_type: 'cash_flow_alert' }),
+        row({ action_type: 'cash_flow_alert', amount: null }),
+        row({ action_type: 'cash_flow_alert', amount: -50 }),
+        row({ action_type: 'auto_dispatch', amount: Number.NaN }),
+        row({ action_type: 'auto_dispatch', amount: 1000 }),
+      ],
+      START,
+      END
+    );
+    expect(digest.moneyImpact).toEqual({ collected: 0, booked: 1000 });
+  });
+
+  it('does not count categories that carry no money (growth, compliance)', () => {
+    const digest = buildWeeklyDigest(
+      [
+        row({ action_type: 'lead_follow_up', amount: 999 }),
+        row({ action_type: 'insurance_expiry', amount: 999 }),
+      ],
+      START,
+      END
+    );
+    expect(digest.moneyImpact).toEqual({ collected: 0, booked: 0 });
+  });
+
+  it('is carried through buildBriefing', () => {
+    const briefing = buildBriefing(
+      [row({ action_type: 'cash_flow_alert', amount: 125 })],
+      START,
+      END
+    );
+    expect(briefing.moneyImpact.collected).toBe(125);
   });
 });

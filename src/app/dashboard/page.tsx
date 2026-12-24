@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import QuickBooksConnect from '@/components/settings/QuickBooksConnect'
 import GettingStartedChecklist from '@/components/dashboard/GettingStartedChecklist'
 import OverdueJobsAlert from '@/components/dashboard/OverdueJobsAlert'
+import AutopilotBriefing from '@/components/dashboard/AutopilotBriefing'
 import dynamic from 'next/dynamic'
 
 const RevenueChart = dynamic(() => import('@/components/dashboard/RevenueChart'), { ssr: false })
@@ -272,6 +273,9 @@ export default function DashboardPage() {
   return (
     <div className="p-4 sm:p-6 max-w-7xl mx-auto">
       <h1 className="text-2xl font-bold text-gray-900 mb-4 sm:mb-6">Dashboard</h1>
+
+      {/* Daily autopilot briefing — leads the dashboard: what Jenny did + what needs you */}
+      <AutopilotBriefing />
 
       {/* Getting Started Checklist */}
       <GettingStartedChecklist />

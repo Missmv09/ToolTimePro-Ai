@@ -424,9 +424,9 @@ export default function Home() {
                 <div className="bg-white/5 rounded-[10px] p-3.5">
                   <div className="text-[0.75rem] opacity-60 uppercase tracking-wide mb-3">{t('upcomingJobs')}</div>
                   {[
-                    { name: '🏠 Martinez Residence', type: t('lawnCare'), time: '9:00 AM', status: t('active'), statusColor: 'bg-[#00c853]' },
-                    { name: '🏢 Oak Valley HOA', type: t('landscaping'), time: '11:30 AM', status: t('next'), statusColor: 'bg-[#1FE3C4]' },
-                    { name: '🏊 Thompson Pool', type: t('poolService'), time: '2:00 PM', status: t('later'), statusColor: 'bg-[#1FE3C4]' },
+                    { name: '🔧 Garcia Residence', type: t('lawnCare'), time: '9:00 AM', status: t('active'), statusColor: 'bg-[#00c853]' },
+                    { name: '🌡️ Rivera Home', type: t('landscaping'), time: '11:30 AM', status: t('next'), statusColor: 'bg-[#1FE3C4]' },
+                    { name: '🎨 Lopez Interior', type: t('poolService'), time: '2:00 PM', status: t('later'), statusColor: 'bg-[#1FE3C4]' },
                   ].map((job, i) => (
                     <div key={i} className={`flex justify-between items-center py-2.5 ${i < 2 ? 'border-b border-white/10' : ''}`}>
                       <div>
