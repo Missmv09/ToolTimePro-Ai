@@ -364,10 +364,10 @@
   "compare": {
     "comparisonGuide": "Comparison Guide",
     "heroTitle": "How Task Iguana Compares",
-    "heroSubtitle": "The only platform that's AI-native + compliance-built + affordable + bilingual. See how we stack up against {count} major FSM platforms.",
+    "heroSubtitle": "The only platform that's autopilot-native + compliance-built + affordable + bilingual. See how we stack up against {count} major FSM platforms.",
     "noOtherPlatform": "No Other Platform Has All Four",
-    "aiNative": "AI-Native",
-    "aiNativeDesc": "Jenny AI auto-dispatches, follows up leads, tracks cash flow, and costs jobs — autonomously.",
+    "aiNative": "Runs on autopilot",
+    "aiNativeDesc": "Jenny auto-dispatches, follows up leads, tracks cash flow, and costs jobs — automatically.",
     "complianceBuilt": "Compliance-Built",
     "complianceBuiltDesc": "Shield Iguana covers worker classification, break tracking, and labor law across 5 states.",
     "affordable": "Affordable",

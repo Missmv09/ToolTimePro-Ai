@@ -364,10 +364,10 @@
   "compare": {
     "comparisonGuide": "Guía de Comparación",
     "heroTitle": "Cómo se Compara Task Iguana",
-    "heroSubtitle": "La única plataforma con IA nativa + cumplimiento integrado + asequible + bilingüe. Mira cómo nos comparamos con {count} plataformas FSM principales.",
+    "heroSubtitle": "La única plataforma con piloto automático nativo + cumplimiento integrado + asequible + bilingüe. Mira cómo nos comparamos con {count} plataformas FSM principales.",
     "noOtherPlatform": "Ninguna Otra Plataforma Tiene las Cuatro",
-    "aiNative": "IA Nativa",
-    "aiNativeDesc": "Jenny AI despacha automáticamente, da seguimiento a clientes, rastrea flujo de caja y costea trabajos — de forma autónoma.",
+    "aiNative": "Funciona en piloto automático",
+    "aiNativeDesc": "Jenny despacha automáticamente, da seguimiento a clientes, rastrea flujo de caja y costea trabajos — de forma automática.",
     "complianceBuilt": "Cumplimiento Integrado",
     "complianceBuiltDesc": "Shield Iguana cubre clasificación de trabajadores, seguimiento de descansos y leyes laborales en 5 estados.",
     "affordable": "Asequible",

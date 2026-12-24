@@ -12,7 +12,7 @@ const jennyFeatures = [
     name: 'Jenny Answers',
     icon: '📞',
     tagline: 'Never miss a call — or a text — again',
-    description: 'Your 24/7 AI receptionist that turns missed calls and texts into booked jobs — capturing leads, scheduling, and escalating emergencies, all on your own number while you focus on the job.',
+    description: 'Your 24/7 receptionist that turns missed calls and texts into booked jobs — capturing leads, scheduling, and escalating emergencies, all on your own number while you focus on the job.',
     capabilities: [
       'Answers every call and text instantly, even at 2 AM',
       'Texts customers back and books them by SMS',
@@ -34,7 +34,7 @@ const jennyFeatures = [
     capabilities: [
       'Voice-to-quote: just describe the job out loud',
       'Photo analysis: snap a pic, get a quote',
-      'AI-powered line item suggestions',
+      'Automatic line item suggestions',
       'Market rate pricing guidance',
       'E-signature ready quotes',
     ],
@@ -114,14 +114,14 @@ const jennyFeatures = [
 
 // Comparison with competitors
 const competitorComparison = [
-  { feature: 'AI Phone Receptionist', jenny: true, jobber: '$349+/mo extra', housecall: 'Paid add-on, English only' },
-  { feature: 'Two-Way SMS Inbox + AI Takeover', jenny: true, jobber: 'Limited', housecall: 'Inbox only, no AI' },
+  { feature: '24/7 Phone Receptionist', jenny: true, jobber: '$349+/mo extra', housecall: 'Paid add-on, English only' },
+  { feature: 'Two-Way SMS Inbox + Auto-Reply', jenny: true, jobber: 'Limited', housecall: 'Inbox only, no auto-reply' },
   { feature: 'Missed-Call Text-Back', jenny: true, jobber: false, housecall: false },
   { feature: 'Customer Win-Back Campaigns', jenny: true, jobber: false, housecall: 'Paid marketing add-on' },
-  { feature: 'AI Quote Generation', jenny: true, jobber: false, housecall: false },
-  { feature: 'AI Review Responses', jenny: true, jobber: false, housecall: false },
+  { feature: 'Instant Quote Generation', jenny: true, jobber: false, housecall: false },
+  { feature: 'Automatic Review Responses', jenny: true, jobber: false, housecall: false },
   { feature: '24/7 Lead Capture Chatbot', jenny: true, jobber: false, housecall: false },
-  { feature: 'AI Compliance Assistant', jenny: true, jobber: false, housecall: false },
+  { feature: 'Compliance Assistant', jenny: true, jobber: false, housecall: false },
   { feature: 'Voice-to-Quote', jenny: true, jobber: false, housecall: false },
   { feature: 'Photo Quote Analysis', jenny: true, jobber: false, housecall: false },
   { feature: 'Bilingual Support', jenny: true, jobber: 'Limited', housecall: false },
