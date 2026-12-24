@@ -248,6 +248,53 @@ const hasCreds = !!Cypress.env('E2E_EMAIL') && !!Cypress.env('E2E_PASSWORD');
       }
     );
   });
+
+  it('TC-BRIEF-01: the autopilot briefing renders on the dashboard', () => {
+    // The briefing is the dashboard's hero. Its hook reads jenny_action_log; if
+    // that query errors — e.g. the SELECT names a column the table is missing,
+    // which is exactly how the card silently vanished once — the component
+    // renders nothing. So asserting the card's own label is a real check: it is
+    // present only when the briefing actually loaded. 40s covers a cold
+    // serverless function plus the data round-trip.
+    cy.visit('/dashboard');
+    cy.get('body', { timeout: 40000 }).should(($b) => {
+      const t = $b.text();
+      if (/Your free trial has ended/i.test(t)) {
+        throw new Error('Dashboard blocked by TrialExpiredGate — mark the E2E company a beta tester.');
+      }
+      if (/Something went wrong on our end/i.test(t)) {
+        throw new Error('Dashboard rendered the error boundary instead of the briefing.');
+      }
+    });
+    // The card's label renders only when the briefing loaded (it returns null on
+    // a hook error). `.` matches the middle-dot in "Jenny · Autopilot".
+    cy.contains(/Jenny .*Autopilot/, { timeout: 40000 }).should('be.visible');
+    // And it reached one of its real states — a handled count or the calm
+    // "on watch" message — not an empty shell showing only the label.
+    cy.contains(/Jenny handled|Jenny.s on watch/, { timeout: 20000 }).should('be.visible');
+  });
+
+  it('TC-PB-01: the price book page renders with its controls', () => {
+    cy.visit('/dashboard/price-book');
+    cy.location('pathname', { timeout: 25000 })
+      .should('include', '/dashboard/price-book')
+      .and('not.include', '/auth/login');
+    // Not the expired-trial gate (sandbox data can trip it) or the error boundary.
+    cy.get('body', { timeout: 40000 }).should(($b) => {
+      const t = $b.text();
+      if (/Your free trial has ended/i.test(t)) {
+        throw new Error('Price book blocked by TrialExpiredGate — mark the E2E company a beta tester.');
+      }
+      if (/Something went wrong on our end/i.test(t)) {
+        throw new Error('Price book rendered the error boundary instead of the page.');
+      }
+    });
+    // The page's own heading proves the route rendered (not a shell/redirect).
+    cy.contains('h1', 'Price Book', { timeout: 25000 }).should('be.visible');
+    // A real control the owner always sees: the top "Add item" button, or the
+    // empty-state "Load starter list" — never neither.
+    cy.contains('button', /add item|load starter list/i, { timeout: 20000 }).should('be.visible');
+  });
 });
 
 // Logged-out auth behavior. Deliberately a separate describe: the suite above
