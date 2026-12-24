@@ -99,5 +99,5 @@ For companies with many services:
 ## Next Steps
 
 - [Create your first quote](Quotes-and-Estimates) using your service catalog
-- [Set up online booking](Getting-Started) to let customers self-schedule
+- [Set up online booking](Online-Booking) to let customers self-schedule
 - [Configure invoicing](Invoicing-and-Payments) for billing after job completion

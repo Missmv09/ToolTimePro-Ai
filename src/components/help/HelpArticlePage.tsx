@@ -10,7 +10,7 @@ export default function HelpArticlePage({ title, content, isHome = false }: { ti
           <Link href={isHome ? '/dashboard' : `${HELP_BASE}/`} className="font-bold text-[#1FE3C4] hover:underline">
             &larr; {isHome ? 'Back to dashboard' : 'Help Center'}
           </Link>
-          <h1 className="mt-4 text-3xl font-extrabold">{title}</h1>
+          <h1 className="mt-4 text-3xl font-extrabold !text-white">{title}</h1>
         </div>
       </header>
       <main className="mx-auto max-w-[900px] px-6 py-8">
