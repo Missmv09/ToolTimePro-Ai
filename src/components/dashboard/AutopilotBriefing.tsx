@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { useAutopilotBriefing } from '@/hooks/useAutopilotBriefing';
 
 function greeting(d = new Date()): string {
@@ -32,7 +32,10 @@ const CATEGORY_ACCENT: Record<string, string> = {
  */
 export default function AutopilotBriefing() {
   const { briefing, isLoading, error } = useAutopilotBriefing();
-  const hello = useMemo(() => greeting(), []);
+  // Compute the greeting only after mount, so it uses the viewer's local time
+  // (browser timezone) rather than the server's UTC clock during SSR.
+  const [hello, setHello] = useState('');
+  useEffect(() => setHello(greeting()), []);
 
   if (isLoading) {
     return (
@@ -58,7 +61,7 @@ export default function AutopilotBriefing() {
       </div>
 
       <h2 className="text-xl sm:text-2xl font-bold leading-tight text-white">
-        {hello}.{' '}
+        {hello ? <>{hello}.{' '}</> : null}
         {isEmpty ? (
           <>Jenny&rsquo;s on watch — <span className="text-white/75">nothing needed you today.</span></>
         ) : (
