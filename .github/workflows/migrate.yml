@@ -8,6 +8,14 @@ name: Run Supabase Migrations
 # migration reached production. `--remote` targets the linked project
 # explicitly; bump the pinned version deliberately, not by accident.
 #
+# `--include-all` applies files dated before the newest migration production
+# already has. Without it the push stops with "Found local migration files to be
+# inserted before the last migration", which failed the runs on Dec 24, 2026.
+# Migrations here are written to be safe to run late and more than once.
+#
+# If you apply something by hand, add a file with the version production
+# recorded (`supabase migration list`), or the next push refuses to run.
+#
 # Every run prints a dry run first (what WOULD be applied) so the log always
 # shows the list. Run it by hand from the Actions tab with "dry_run" ticked
 # to preview without changing anything.
@@ -56,8 +64,8 @@ jobs:
         run: supabase link --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
 
       - name: Dry run (migrations that would be applied)
-        run: supabase db push --remote --dry-run --yes
+        run: supabase db push --remote --include-all --dry-run --yes
 
       - name: Apply migrations
         if: github.event_name == 'push' || inputs.dry_run == false
-        run: supabase db push --remote --yes
+        run: supabase db push --remote --include-all --yes

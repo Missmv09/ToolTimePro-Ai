@@ -137,7 +137,7 @@ async function runJennyAgent({ supabase, companyId, company, settings, history =
   // callers usually pass only { name, business_type }.
   const { data: companyRow } = await supabase
     .from('companies')
-    .select('name, business_type, business_hours, timezone')
+    .select('name, business_type:industry, business_hours, timezone')
     .eq('id', companyId)
     .single();
   const companyName = company?.name || companyRow?.name;
