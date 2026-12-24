@@ -8,22 +8,22 @@ import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
 
 // Demo sync data
 const demoInvoices = [
-  { id: 'INV-1042', customer: 'Martinez Residence', amount: 285, status: 'synced', date: 'Jan 25, 2026', service: 'Lawn Care' },
-  { id: 'INV-1041', customer: 'Chen Property', amount: 450, status: 'synced', date: 'Jan 24, 2026', service: 'Hedge Trimming' },
-  { id: 'INV-1040', customer: 'Walsh Home', amount: 175, status: 'syncing', date: 'Jan 24, 2026', service: 'Sprinkler Repair' },
-  { id: 'INV-1039', customer: 'Thompson Estate', amount: 875, status: 'pending', date: 'Jan 23, 2026', service: 'Full Cleanup' },
-  { id: 'INV-1038', customer: 'Miller Property', amount: 320, status: 'pending', date: 'Jan 23, 2026', service: 'Tree Service' },
+  { id: 'INV-1042', customer: 'Maria Santos', amount: 285, status: 'syncing', date: 'Jan 7, 2027', service: 'Water Heater Repair' },
+  { id: 'INV-1041', customer: 'John Martinez', amount: 150, status: 'synced', date: 'Jan 6, 2027', service: 'Drain Cleaning' },
+  { id: 'INV-1040', customer: 'Sarah Chen', amount: 175, status: 'synced', date: 'Jan 5, 2027', service: 'Leak Repair' },
+  { id: 'INV-1038', customer: 'Robert Wilson', amount: 325, status: 'synced', date: 'Jan 4, 2027', service: 'Garbage Disposal Install' },
+  { id: 'INV-1039', customer: 'Emily Davis', amount: 165, status: 'synced', date: 'Dec 18, 2026', service: 'Toilet Repair' },
 ];
 
 const demoPayments = [
-  { id: 'PAY-892', invoice: 'INV-1042', customer: 'Martinez Residence', amount: 285, method: 'Card', status: 'synced' },
-  { id: 'PAY-891', invoice: 'INV-1041', customer: 'Chen Property', amount: 450, method: 'ACH', status: 'synced' },
-  { id: 'PAY-890', invoice: 'INV-1038', customer: 'Miller Property', amount: 320, method: 'Card', status: 'syncing' },
+  { id: 'PAY-892', invoice: 'INV-1041', customer: 'John Martinez', amount: 150, method: 'Card', status: 'syncing' },
+  { id: 'PAY-891', invoice: 'INV-1040', customer: 'Sarah Chen', amount: 175, method: 'Card', status: 'synced' },
+  { id: 'PAY-890', invoice: 'INV-1038', customer: 'Robert Wilson', amount: 325, method: 'Card', status: 'synced' },
 ];
 
 const syncStats = {
-  invoices: { total: 1247, synced: 1243, pending: 4 },
-  payments: { total: 892, synced: 889, pending: 3 },
+  invoices: { total: 1042, synced: 1041, pending: 1 },
+  payments: { total: 892, synced: 891, pending: 1 },
   customers: { total: 156, synced: 156, pending: 0 },
 };
 
@@ -403,7 +403,7 @@ export default function QuickBooksDemoPage() {
               {t('startFreeTrial')} →
             </Link>
             <Link
-              href="/dashboard/settings"
+              href="/pricing"
               className="border-2 border-white text-white px-8 py-4 rounded-xl font-bold hover:bg-white/10 transition-colors no-underline"
             >
               {t('goToSettings')}

@@ -10,33 +10,33 @@ import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
 const demoServices = [
   {
     id: '1',
-    name: 'Lawn Mowing & Edging',
-    description: 'Complete lawn care including mowing, edging, and cleanup',
-    default_price: 75,
+    name: 'Drain Cleaning',
+    description: 'Clear a slow or blocked sink, tub, or main drain',
+    default_price: 150,
     price_type: 'fixed',
     duration_minutes: 60,
   },
   {
     id: '2',
-    name: 'Full Landscaping Service',
-    description: 'Comprehensive landscaping including trimming, pruning, and bed maintenance',
-    default_price: 150,
+    name: 'Water Heater Repair',
+    description: 'Diagnose and repair a tank or tankless water heater',
+    default_price: 285,
     price_type: 'fixed',
-    duration_minutes: 120,
+    duration_minutes: 90,
   },
   {
     id: '3',
-    name: 'Sprinkler System Check',
-    description: 'Inspection and adjustment of irrigation systems',
-    default_price: 95,
+    name: 'Leak Repair',
+    description: 'Find and fix a leaking pipe, valve, or fitting',
+    default_price: 175,
     price_type: 'fixed',
-    duration_minutes: 45,
+    duration_minutes: 60,
   },
   {
     id: '4',
-    name: 'Tree Trimming',
-    description: 'Professional tree and shrub trimming',
-    default_price: 85,
+    name: 'General Plumbing',
+    description: 'Faucets, toilets, disposals, and other small jobs',
+    default_price: 125,
     price_type: 'hourly',
     duration_minutes: 90,
   },
@@ -198,7 +198,7 @@ export default function DemoBookingPage() {
               GS
             </div>
             <div>
-              <h1 className="font-bold text-[#0A0C11]">Green Scene Landscaping</h1>
+              <h1 className="font-bold text-[#0A0C11]">Blue Oak Plumbing</h1>
               <p className="text-sm text-[#5c5c70]">{t('onlineBooking')}</p>
             </div>
           </div>

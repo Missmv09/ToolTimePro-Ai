@@ -8,11 +8,11 @@ import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
 
 // Demo jobs for route optimization
 const demoJobs = [
-  { id: 1, customer: 'Martinez Residence', address: '1234 Oak St', time: '8:00 AM', duration: '1.5 hrs', lat: 34.0522, lng: -118.2437, service: 'Lawn Mowing', price: 85 },
-  { id: 2, customer: 'Chen Property', address: '567 Pine Ave', time: '10:00 AM', duration: '2 hrs', lat: 34.0622, lng: -118.2337, service: 'Hedge Trimming', price: 150 },
-  { id: 3, customer: 'Walsh Home', address: '890 Maple Dr', time: '12:30 PM', duration: '1 hr', lat: 34.0422, lng: -118.2137, service: 'Sprinkler Check', price: 75 },
-  { id: 4, customer: 'Thompson Estate', address: '234 Cedar Ln', time: '2:00 PM', duration: '3 hrs', lat: 34.0722, lng: -118.2537, service: 'Full Cleanup', price: 275 },
-  { id: 5, customer: 'Miller Residence', address: '456 Elm St', time: '5:30 PM', duration: '1.5 hrs', lat: 34.0322, lng: -118.1937, service: 'Tree Trimming', price: 180 },
+  { id: 1, customer: 'Maria Santos', address: '1234 Oak St', time: '8:00 AM', duration: '1.5 hrs', lat: 34.0522, lng: -118.2437, service: 'Water Heater Repair', price: 285 },
+  { id: 2, customer: 'Robert Chen', address: '567 Pine Ave', time: '10:00 AM', duration: '1 hr', lat: 34.0622, lng: -118.2337, service: 'Drain Cleaning', price: 150 },
+  { id: 3, customer: 'Jennifer Walsh', address: '890 Maple Dr', time: '12:30 PM', duration: '1 hr', lat: 34.0422, lng: -118.2137, service: 'Leak Repair', price: 175 },
+  { id: 4, customer: 'Mike Thompson', address: '234 Cedar Ln', time: '2:00 PM', duration: '3 hrs', lat: 34.0722, lng: -118.2537, service: 'Water Heater Installation', price: 1850 },
+  { id: 5, customer: 'Sarah Miller', address: '456 Elm St', time: '5:30 PM', duration: '1 hr', lat: 34.0322, lng: -118.1937, service: 'Toilet Repair', price: 165 },
 ];
 
 // Optimized order (simulated better route)

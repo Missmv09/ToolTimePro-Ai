@@ -8,10 +8,10 @@ import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
 
 // Demo data for calendar
 const demoJobs = [
-  { id: '1', title: 'Lawn Mowing', customer: 'John Martinez', time: '9:00 AM', duration: '1.5 hrs', status: 'confirmed', tech: 'Miguel R.' },
-  { id: '2', title: 'Landscaping Service', customer: 'Sarah Chen', time: '11:00 AM', duration: '2 hrs', status: 'confirmed', tech: 'Carlos M.' },
-  { id: '3', title: 'Sprinkler Repair', customer: 'Mike Thompson', time: '2:00 PM', duration: '1 hr', status: 'pending', tech: 'David L.' },
-  { id: '4', title: 'Tree Trimming', customer: 'Emily Davis', time: '4:00 PM', duration: '2 hrs', status: 'confirmed', tech: 'Miguel R.' },
+  { id: '1', title: 'Water Heater Repair', customer: 'Maria Santos', time: '9:00 AM', duration: '1.5 hrs', status: 'confirmed', tech: 'Miguel R.' },
+  { id: '2', title: 'Drain Cleaning', customer: 'Robert Chen', time: '10:00 AM', duration: '1 hr', status: 'confirmed', tech: 'Carlos M.' },
+  { id: '3', title: 'Burst Pipe Repair', customer: 'Steven Wright', time: '11:00 AM', duration: '1.5 hrs', status: 'pending', tech: 'David L.' },
+  { id: '4', title: 'Gas Line Repair', customer: 'Daniel Kim', time: '2:00 PM', duration: '2 hrs', status: 'confirmed', tech: 'Miguel R.' },
 ];
 
 const demoWeekJobs = [

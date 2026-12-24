@@ -9,22 +9,6 @@ import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
 // Industry options with default content
 const industryOptions = [
   {
-    id: 'landscaping',
-    name: 'Landscaping',
-    icon: '🌿',
-    heroImage: 'https://images.unsplash.com/photo-1558904541-efa843a96f01?w=1200&q=80',
-    defaultServices: ['Lawn Mowing', 'Tree Trimming', 'Hedge Shaping', 'Yard Cleanup', 'Irrigation Repair'],
-    defaultTagline: 'Beautiful Lawns, Happy Customers',
-  },
-  {
-    id: 'cleaning',
-    name: 'House Cleaning',
-    icon: '🧹',
-    heroImage: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=1200&q=80',
-    defaultServices: ['Deep Cleaning', 'Regular Cleaning', 'Move-In/Move-Out', 'Office Cleaning', 'Window Washing'],
-    defaultTagline: 'Spotless Homes, Every Time',
-  },
-  {
     id: 'plumbing',
     name: 'Plumbing',
     icon: '🔧',
@@ -41,6 +25,14 @@ const industryOptions = [
     defaultTagline: 'Powering Your Home Safely',
   },
   {
+    id: 'hvac',
+    name: 'HVAC',
+    icon: '❄️',
+    heroImage: 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=1200&q=80',
+    defaultServices: ['AC Repair', 'Furnace Service', 'Duct Cleaning', 'System Installation', 'Maintenance Plans'],
+    defaultTagline: 'Comfort in Every Season',
+  },
+  {
     id: 'painting',
     name: 'Painting',
     icon: '🎨',
@@ -49,20 +41,28 @@ const industryOptions = [
     defaultTagline: 'Color Your World Beautiful',
   },
   {
+    id: 'landscaping',
+    name: 'Landscaping',
+    icon: '🌿',
+    heroImage: 'https://images.unsplash.com/photo-1558904541-efa843a96f01?w=1200&q=80',
+    defaultServices: ['Lawn Mowing', 'Tree Trimming', 'Hedge Shaping', 'Yard Cleanup', 'Irrigation Repair'],
+    defaultTagline: 'Beautiful Lawns, Happy Customers',
+  },
+  {
+    id: 'cleaning',
+    name: 'House Cleaning',
+    icon: '🧹',
+    heroImage: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=1200&q=80',
+    defaultServices: ['Deep Cleaning', 'Regular Cleaning', 'Move-In/Move-Out', 'Office Cleaning', 'Window Washing'],
+    defaultTagline: 'Spotless Homes, Every Time',
+  },
+  {
     id: 'pool',
     name: 'Pool Service',
     icon: '🏊',
     heroImage: 'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?w=1200&q=80',
     defaultServices: ['Weekly Cleaning', 'Chemical Balancing', 'Filter Repair', 'Pump Service', 'Pool Opening/Closing'],
     defaultTagline: 'Crystal Clear Pools Year-Round',
-  },
-  {
-    id: 'hvac',
-    name: 'HVAC',
-    icon: '❄️',
-    heroImage: 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=1200&q=80',
-    defaultServices: ['AC Repair', 'Furnace Service', 'Duct Cleaning', 'System Installation', 'Maintenance Plans'],
-    defaultTagline: 'Comfort in Every Season',
   },
   {
     id: 'detailing',
@@ -647,7 +647,7 @@ export default function WebsiteDemoPage() {
               </div>
 
               <Link
-                href="/auth/register"
+                href="/auth/signup"
                 className="px-6 py-2 bg-gold-500 hover:bg-gold-600 text-navy-900 font-semibold rounded-lg transition-colors"
               >
                 {t('getThisWebsite')}
@@ -667,17 +667,17 @@ export default function WebsiteDemoPage() {
               </p>
               <div className="flex flex-wrap justify-center gap-4">
                 <Link
-                  href="/auth/register"
+                  href="/auth/signup"
                   className="px-8 py-3 bg-gold-500 hover:bg-gold-600 text-navy-900 font-semibold rounded-lg transition-colors"
                 >
                   {t('startFreeTrial')}
                 </Link>
-                <Link
-                  href="/#get-started"
+                <a
+                  href="mailto:support@taskiguana.com?subject=Task%20Iguana%20demo%20call"
                   className="px-8 py-3 border-2 border-white text-white hover:bg-white/10 font-semibold rounded-lg transition-colors"
                 >
                   {t('scheduleDemoCall')}
-                </Link>
+                </a>
               </div>
               <p className="text-white/60 text-sm mt-4">{t('ctaFootnote')}</p>
             </div>

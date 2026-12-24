@@ -5,8 +5,9 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { CORE_TRADES } from '@/lib/core-trades';
 
-// 50+ industries - more than any competitor
+// Every trade with its own page. The marketing site leads with CORE_TRADES.
 const industries = [
   // Outdoor & Property
   { name: 'Landscaping', icon: '🌳', slug: 'landscaping', category: 'Outdoor' },
@@ -91,6 +92,7 @@ export default function IndustriesPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const t = useTranslations('industries');
 
   const filteredIndustries = industries.filter(industry => {
@@ -98,6 +100,10 @@ export default function IndustriesPage() {
     const matchesCategory = selectedCategory === 'All' || industry.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
+  // The full list stays folded until someone opens, searches or filters it. The
+  // links are always in the HTML, so search engines still reach every trade.
+  const isFiltering = searchQuery !== '' || selectedCategory !== 'All';
+  const listOpen = showAll || isFiltering;
 
   return (
     <main className="min-h-screen bg-[#0A0C11]">
@@ -176,12 +182,6 @@ export default function IndustriesPage() {
             {t('heroSubtitle')}
           </p>
 
-          {/* Competitive callout */}
-          <div className="inline-flex items-center gap-3 bg-white/10 backdrop-blur-sm px-6 py-3 rounded-xl mb-8">
-            <span className="text-2xl font-bold text-[#1FE3C4]">{t('industriesCount')}</span>
-            <span className="text-white/90">{t('industriesCountLabel')}</span>
-          </div>
-
           <div className="flex flex-wrap justify-center gap-4">
             <Link
               href="/auth/signup"
@@ -199,33 +199,38 @@ export default function IndustriesPage() {
         </div>
       </section>
 
-      {/* Featured — the trades we lead with (hidden once the visitor searches/filters) */}
-      {searchQuery === '' && selectedCategory === 'All' && (
-        <section className="py-10 border-b border-white/10">
+      {/* The trades we lead with (hidden once the visitor searches or filters) */}
+      {!isFiltering && (
+        <section className="py-12 border-b border-white/10">
           <div className="max-w-[1200px] mx-auto px-6">
-            <h2 className="text-center text-sm font-semibold uppercase tracking-wide text-[#1FE3C4] mb-1">Built for your trade</h2>
-            <p className="text-center text-white/50 mb-6">Purpose-built for home-service pros — starting with these four.</p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {[
-                { name: 'Plumbing', icon: '🔧', slug: 'plumbing' },
-                { name: 'Electrical', icon: '⚡', slug: 'electrical' },
-                { name: 'HVAC', icon: '❄️', slug: 'hvac' },
-                { name: 'Painting', icon: '🎨', slug: 'painting' },
-              ].map((f) => (
+              {CORE_TRADES.map((trade) => (
                 <Link
-                  key={f.slug}
-                  href={`/industries/${f.slug}`}
-                  className="bg-gradient-to-br from-[#12151C] to-[#0e1524] rounded-2xl p-6 text-center border-2 border-[#1FE3C4]/30 hover:border-[#1FE3C4] hover:-translate-y-1 transition-all no-underline group"
+                  key={trade.slug}
+                  href={`/industries/${trade.slug}`}
+                  className="bg-gradient-to-br from-[#12151C] to-[#0e1524] rounded-2xl p-8 text-center border-2 border-[#1FE3C4]/30 hover:border-[#1FE3C4] hover:-translate-y-1 transition-all no-underline group"
                 >
-                  <div className="text-4xl mb-2">{f.icon}</div>
-                  <h3 className="text-base font-bold text-white group-hover:text-[#1FE3C4] transition-colors">{f.name}</h3>
+                  <div className="text-5xl mb-3">{trade.icon}</div>
+                  <h2 className="text-lg font-bold text-white group-hover:text-[#1FE3C4] transition-colors">{t(trade.labelKey)}</h2>
                 </Link>
               ))}
+            </div>
+            <div className="text-center mt-8">
+              <button
+                type="button"
+                onClick={() => setShowAll(!showAll)}
+                aria-expanded={showAll}
+                aria-controls="all-trades"
+                className="text-sm text-white/50 hover:text-[#1FE3C4] transition-colors bg-transparent border-none cursor-pointer"
+              >
+                {showAll ? t('hideAllTrades') : t('showAllTrades')} {showAll ? '↑' : '↓'}
+              </button>
             </div>
           </div>
         </section>
       )}
 
+      <div id="all-trades" className={listOpen ? '' : 'hidden'}>
       {/* Search & Filter */}
       <section className="py-8 bg-[#12151C] border-b">
         <div className="max-w-[1200px] mx-auto px-6">
@@ -237,7 +242,7 @@ export default function IndustriesPage() {
                 placeholder={t('searchPlaceholder')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-4 py-3 pl-10 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1FE3C4] focus:border-transparent"
+                className="w-full px-4 py-3 pl-10 bg-[#0A0C11] text-white placeholder:text-white/40 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1FE3C4] focus:border-transparent"
               />
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40">🔍</span>
             </div>
@@ -250,8 +255,8 @@ export default function IndustriesPage() {
                   onClick={() => setSelectedCategory(category)}
                   className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
                     selectedCategory === category
-                      ? 'bg-[#0A0C11] text-white'
-                      : 'bg-white/10 text-white/60 hover:bg-gray-200'
+                      ? 'bg-[#1FE3C4] text-[#0A0C11]'
+                      : 'bg-white/10 text-white/60 hover:bg-white/20'
                   }`}
                 >
                   {category}
@@ -295,6 +300,8 @@ export default function IndustriesPage() {
         </div>
       </section>
 
+      </div>
+
       {/* "Don't see yours?" CTA */}
       <section className="py-16 bg-gradient-to-r from-[#1FE3C4] to-[#1E7FE0]">
         <div className="max-w-[800px] mx-auto px-6 text-center">
@@ -312,7 +319,7 @@ export default function IndustriesPage() {
               {t('tryItFree')}
             </Link>
             <Link
-              href="/dashboard/smart-quote"
+              href="/demo/smart-quote"
               className="px-8 py-4 bg-[#12151C] text-white rounded-xl font-bold shadow-lg hover:bg-[#0A0C11] transition-all no-underline"
             >
               {t('seeHowQuoting')}

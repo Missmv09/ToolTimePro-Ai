@@ -21,29 +21,29 @@ import {
 type TabKey = 'home' | 'tracker' | 'invoices' | 'messages';
 
 const demoCustomer = { name: 'Maria Santos', firstName: 'Maria' };
-const demoCompany = { name: 'Green Scene Landscaping', phone: '(555) 123-4567' };
+const demoCompany = { name: 'Blue Oak Plumbing', phone: '(555) 123-4567' };
 
 const demoUpcoming = [
   {
     id: 'j1',
-    title: 'Weekly Lawn Care',
-    date: 'Thu, May 28',
+    title: 'Water Heater Repair',
+    date: 'Thu, Jan 7',
     time: '9:00 AM',
     status: 'in_progress' as const,
   },
   {
     id: 'j2',
-    title: 'Hedge Trimming + Cleanup',
-    date: 'Mon, Jun 1',
+    title: 'Annual Plumbing Inspection',
+    date: 'Mon, Jan 11',
     time: '11:00 AM',
     status: 'scheduled' as const,
   },
 ];
 
 const demoInvoices = [
-  { id: 'i1', number: '1042', total: 185.0, paid: 0, due: '2026-05-30', overdue: false },
-  { id: 'i2', number: '1038', total: 320.0, paid: 0, due: '2026-05-20', overdue: true },
-  { id: 'i3', number: '1035', total: 95.0, paid: 95.0, due: '2026-05-10', overdue: false },
+  { id: 'i1', number: '1042', total: 285.0, paid: 0, due: '2027-01-21', overdue: false },
+  { id: 'i2', number: '1024', total: 150.0, paid: 150.0, due: '2026-11-20', overdue: false },
+  { id: 'i3', number: '1011', total: 175.0, paid: 175.0, due: '2026-09-15', overdue: false },
 ];
 
 const demoTrackerStages = [
@@ -55,9 +55,9 @@ const demoTrackerStages = [
 ];
 
 const demoPhotos = [
-  { id: 'p1', label: 'Before — front lawn', color: 'from-amber-200 to-amber-400', emoji: '🌾' },
-  { id: 'p2', label: 'After — front lawn', color: 'from-green-300 to-green-500', emoji: '🌿' },
-  { id: 'p3', label: 'Edged walkway', color: 'from-emerald-200 to-emerald-400', emoji: '🚶' },
+  { id: 'p1', label: 'Before — corroded valve', color: 'from-amber-200 to-amber-400', emoji: '🔧' },
+  { id: 'p2', label: 'After — new gas valve', color: 'from-green-300 to-green-500', emoji: '✅' },
+  { id: 'p3', label: 'Water heater relit', color: 'from-emerald-200 to-emerald-400', emoji: '🔥' },
   { id: 'p4', label: 'Cleanup complete', color: 'from-teal-200 to-teal-400', emoji: '✨' },
 ];
 

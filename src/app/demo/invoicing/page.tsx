@@ -8,16 +8,16 @@ import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
 
 // Demo invoice data
 const demoInvoices = [
-  { id: 'INV-1042', customer: 'John Martinez', amount: 150, status: 'paid', date: '2026-01-20', service: 'Lawn Mowing' },
-  { id: 'INV-1041', customer: 'Sarah Chen', amount: 275, status: 'pending', date: '2026-01-19', service: 'Full Landscaping' },
-  { id: 'INV-1040', customer: 'Mike Thompson', amount: 95, status: 'paid', date: '2026-01-18', service: 'Sprinkler Check' },
-  { id: 'INV-1039', customer: 'Emily Davis', amount: 180, status: 'overdue', date: '2026-01-10', service: 'Tree Trimming' },
-  { id: 'INV-1038', customer: 'Robert Wilson', amount: 320, status: 'paid', date: '2026-01-08', service: 'Landscaping Package' },
+  { id: 'INV-1042', customer: 'Maria Santos', amount: 285, status: 'pending', date: '2027-01-07', service: 'Water Heater Repair' },
+  { id: 'INV-1041', customer: 'John Martinez', amount: 150, status: 'paid', date: '2027-01-06', service: 'Drain Cleaning' },
+  { id: 'INV-1040', customer: 'Sarah Chen', amount: 175, status: 'paid', date: '2027-01-05', service: 'Leak Repair' },
+  { id: 'INV-1039', customer: 'Emily Davis', amount: 165, status: 'overdue', date: '2026-12-18', service: 'Toilet Repair' },
+  { id: 'INV-1038', customer: 'Robert Wilson', amount: 325, status: 'paid', date: '2027-01-04', service: 'Garbage Disposal Install' },
 ];
 
 const demoStats = {
-  outstanding: 455,
-  paidThisMonth: 1245,
+  outstanding: 450,
+  paidThisMonth: 650,
   overdueCount: 1,
   avgPayTime: 3.2,
 };
@@ -257,8 +257,8 @@ export default function InvoicingDemoPage() {
               <h3 className="font-semibold mb-4 text-white">{t('acceptedPaymentMethods')}</h3>
               <div className="flex gap-3 mb-4">
                 <div className="bg-white/10 rounded-lg px-3 py-2 text-sm font-medium">💳 {t('creditCard')}</div>
-                <div className="bg-white/10 rounded-lg px-3 py-2 text-sm font-medium">🏦 {t('ach')}</div>
-                <div className="bg-white/10 rounded-lg px-3 py-2 text-sm font-medium">📱 {t('venmo')}</div>
+                <div className="bg-white/10 rounded-lg px-3 py-2 text-sm font-medium">📱 {t('ach')}</div>
+                <div className="bg-white/10 rounded-lg px-3 py-2 text-sm font-medium">💵 {t('venmo')}</div>
               </div>
               <p className="text-white/70 text-sm">
                 {t('paymentDesc')}
@@ -297,7 +297,7 @@ export default function InvoicingDemoPage() {
               {t('getStartedFree')}
             </Link>
             <Link
-              href="/dashboard/smart-quote"
+              href="/demo/smart-quote"
               className="px-8 py-4 border-2 border-white text-white rounded-xl font-semibold hover:bg-white/10 transition-colors no-underline"
             >
               {t('seeQuotingDemo')} →

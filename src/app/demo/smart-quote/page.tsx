@@ -79,13 +79,13 @@ export default function SmartQuoteDemo() {
   const [leadStatus, setLeadStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
   const businessTypes = [
-    { value: 'landscaping', label: t('businessTypeLandscaping') },
     { value: 'plumbing', label: t('businessTypePlumbing') },
-    { value: 'hvac', label: t('businessTypeHvac') },
     { value: 'electrical', label: t('businessTypeElectrical') },
+    { value: 'hvac', label: t('businessTypeHvac') },
+    { value: 'painting', label: t('businessTypePainting') },
+    { value: 'landscaping', label: t('businessTypeLandscaping') },
     { value: 'cleaning', label: t('businessTypeCleaning') },
     { value: 'handyman', label: t('businessTypeHandyman') },
-    { value: 'painting', label: t('businessTypePainting') },
     { value: 'pool', label: t('businessTypePool') },
     { value: 'other', label: t('businessTypeOther') },
   ];

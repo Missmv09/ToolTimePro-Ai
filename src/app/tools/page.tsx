@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import TradesMenu from '@/components/TradesMenu';
 import { Calculator, GitBranch, CheckSquare, FileText, ArrowRight, Shield, Sparkles } from 'lucide-react';
 
 const tools = [
@@ -88,75 +89,7 @@ export default function FreeToolsPage() {
               >
                 {t('industries')} <span className="text-xs">▼</span>
               </button>
-              {industriesOpen && (
-                <div className="absolute top-full left-0 mt-2 w-56 bg-[#12151C] rounded-lg shadow-xl border border-white/10 py-2 z-50 max-h-[70vh] overflow-y-auto">
-                  <Link href="/industries/landscaping" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🌳 Landscaping
-                  </Link>
-                  <Link href="/industries/lawn-care" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🌱 Lawn Care
-                  </Link>
-                  <Link href="/industries/pool-service" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🏊 Pool Service
-                  </Link>
-                  <Link href="/industries/plumbing" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🔧 Plumbing
-                  </Link>
-                  <Link href="/industries/electrical" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    ⚡ Electrical
-                  </Link>
-                  <Link href="/industries/hvac" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    ❄️ HVAC
-                  </Link>
-                  <Link href="/industries/painting" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🎨 Painting
-                  </Link>
-                  <Link href="/industries/cleaning" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🧹 Cleaning
-                  </Link>
-                  <Link href="/industries/roofing" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🏠 Roofing
-                  </Link>
-                  <Link href="/industries/pest-control" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🐜 Pest Control
-                  </Link>
-                  <Link href="/industries/auto-detailing" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🚗 Auto Detailing
-                  </Link>
-                  <Link href="/industries/pressure-washing" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    💦 Pressure Washing
-                  </Link>
-                  <Link href="/industries/flooring" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🪵 Flooring
-                  </Link>
-                  <Link href="/industries/handyman" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🛠️ Handyman
-                  </Link>
-                  <Link href="/industries/tree-service" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🌲 Tree Service
-                  </Link>
-                  <Link href="/industries/moving" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    📦 Moving
-                  </Link>
-                  <Link href="/industries/junk-removal" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🗑️ Junk Removal
-                  </Link>
-                  <Link href="/industries/appliance-repair" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🔌 Appliance Repair
-                  </Link>
-                  <Link href="/industries/garage-door" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🚪 Garage Door
-                  </Link>
-                  <Link href="/industries/window-cleaning" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🪟 Window Cleaning
-                  </Link>
-                  <div className="border-t border-white/10 mt-2 pt-2">
-                    <Link href="/industries" className="block px-4 py-2 text-sm text-[#1FE3C4] font-semibold hover:bg-[#0A0C11] no-underline">
-                      View All Industries →
-                    </Link>
-                  </div>
-                </div>
-              )}
+              {industriesOpen && <TradesMenu />}
             </div>
             <Link href="/pricing" className="text-white/70 font-medium text-[0.9375rem] hover:text-white transition-colors no-underline">
               {t('pricing')}

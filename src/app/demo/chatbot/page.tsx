@@ -7,21 +7,21 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
 
 const chatMessagesEn = [
-  { sender: 'customer', text: 'Hi, do you do pool cleaning?' },
-  { sender: 'bot', text: 'Yes! We offer weekly pool maintenance starting at $120/month. Would you like a free quote?' },
+  { sender: 'customer', text: 'Hi, do you fix water heaters?' },
+  { sender: 'bot', text: 'Yes! A water heater repair is $285. Would you like to set up a visit?' },
   { sender: 'customer', text: 'Sure, that sounds good' },
   { sender: 'bot', text: "Great! What's your name and the best number to reach you?" },
   { sender: 'customer', text: 'Mike, 555-123-4567' },
-  { sender: 'bot', text: 'Thanks Mike! One of our pool specialists will call you within 2 hours to schedule your free estimate. Anything else I can help with?' },
+  { sender: 'bot', text: 'Thanks Mike! One of our plumbers will call you within 2 hours to schedule your visit. Anything else I can help with?' },
 ];
 
 const chatMessagesEs = [
-  { sender: 'customer', text: 'Hola, hacen limpieza de piscinas?' },
-  { sender: 'bot', text: 'Si! Ofrecemos mantenimiento semanal de piscinas desde $120/mes. Le gustaria una cotizacion gratis?' },
+  { sender: 'customer', text: 'Hola, ¿reparan calentadores de agua?' },
+  { sender: 'bot', text: '¡Sí! La reparación de un calentador cuesta $285. ¿Le gustaría agendar una visita?' },
   { sender: 'customer', text: 'Claro, me parece bien' },
-  { sender: 'bot', text: 'Excelente! Cual es su nombre y el mejor numero para contactarlo?' },
+  { sender: 'bot', text: '¡Excelente! ¿Cuál es su nombre y el mejor número para contactarlo?' },
   { sender: 'customer', text: 'Miguel, 555-123-4567' },
-  { sender: 'bot', text: 'Gracias Miguel! Uno de nuestros especialistas en piscinas le llamara en las proximas 2 horas para agendar su estimado gratis. Hay algo mas en que pueda ayudarle?' },
+  { sender: 'bot', text: '¡Gracias, Miguel! Uno de nuestros plomeros le llamará en las próximas 2 horas para agendar su visita. ¿Hay algo más en que pueda ayudarle?' },
 ];
 
 export default function ChatbotDemoPage() {
@@ -115,7 +115,7 @@ export default function ChatbotDemoPage() {
                       <span className="text-lg">🤖</span>
                     </div>
                     <div>
-                      <div className="font-semibold">Pool Pro AI</div>
+                      <div className="font-semibold">Jenny at Blue Oak Plumbing</div>
                       <div className="text-xs text-green-400 flex items-center gap-1">
                         <span className="w-2 h-2 bg-green-400 rounded-full"></span>
                         {t('onlineNow')}
@@ -211,7 +211,7 @@ export default function ChatbotDemoPage() {
           </div>
         </div>
 
-        <DemoLeadCapture featureName="Jenny AI Chatbot" source="chatbot_demo" />
+        <DemoLeadCapture featureName="Jenny Lite" source="chatbot_demo" />
 
         {/* Bottom CTA Section */}
         <div className="mt-16 bg-gradient-to-r from-[#0A0C11] to-[#2d2d4a] rounded-2xl p-8 md:p-12 text-center text-white">
@@ -224,12 +224,12 @@ export default function ChatbotDemoPage() {
             >
               {t('startFreeTrial')}
             </Link>
-            <Link
-              href="/#get-started"
+            <a
+              href="mailto:support@taskiguana.com?subject=Task%20Iguana%20demo%20call"
               className="px-8 py-4 border-2 border-white text-white hover:bg-white/10 font-semibold rounded-lg transition-colors"
             >
               {t('scheduleDemoCall')}
-            </Link>
+            </a>
           </div>
           <p className="text-white/60 text-sm mt-6">{t('noCreditCard')}</p>
         </div>

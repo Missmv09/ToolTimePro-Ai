@@ -10,7 +10,7 @@ import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
 const demoUser = {
   name: 'Miguel Rodriguez',
   role: 'Field Technician',
-  company: 'Green Scene Landscaping',
+  company: 'Blue Oak Plumbing',
 };
 
 const demoJobs = [
@@ -18,39 +18,39 @@ const demoJobs = [
     id: '1',
     customer: 'Maria Santos',
     address: '1234 Oak Street, Los Angeles, CA',
-    service: 'Weekly Lawn Care',
+    service: 'Water Heater Repair',
     time: '9:00 AM - 10:30 AM',
     status: 'current',
-    notes: 'Gate code: 1234. Dog in backyard - friendly.',
-    price: '$85',
+    notes: 'Gate code: 1234. New gas valve is in the truck.',
+    price: '$285',
   },
   {
     id: '2',
-    customer: 'Robert Chen',
-    address: '567 Pine Ave, Pasadena, CA',
-    service: 'Hedge Trimming + Cleanup',
-    time: '11:00 AM - 1:00 PM',
+    customer: 'Amanda Foster',
+    address: '987 Redwood Ct, Culver City, CA',
+    service: 'Garbage Disposal Install',
+    time: '11:30 AM - 1:00 PM',
     status: 'upcoming',
-    notes: 'Use side gate. Customer will be home.',
-    price: '$150',
+    notes: 'Enter through side gate. Customer will be home.',
+    price: '$325',
   },
   {
     id: '3',
-    customer: 'Jennifer Walsh',
-    address: '890 Maple Dr, Glendale, CA',
-    service: 'Sprinkler Repair',
-    time: '2:00 PM - 3:00 PM',
+    customer: 'Daniel Kim',
+    address: '159 Magnolia Blvd, Toluca Lake, CA',
+    service: 'Gas Line Repair',
+    time: '2:00 PM - 4:00 PM',
     status: 'upcoming',
-    notes: 'Zone 3 not working. Parts in truck.',
-    price: '$120',
+    notes: 'Gas is off at the meter. Parts in truck.',
+    price: '$380',
   },
 ];
 
 const demoTimeLog = {
   clockedIn: true,
-  clockInTime: '8:47 AM',
-  hoursToday: 3.5,
-  breaksTaken: 1,
+  clockInTime: '8:30 AM',
+  hoursToday: 1.5,
+  breaksTaken: 0,
 };
 
 export default function WorkerDemoPage() {

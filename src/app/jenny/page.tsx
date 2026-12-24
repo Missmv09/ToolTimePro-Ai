@@ -19,7 +19,7 @@ const jennyFeatures = [
       'Captures name, phone, address, and service details',
       'Books appointments directly into your calendar',
       'Works on your own number — or a new one in seconds',
-      'Speaks English and Spanish fluently',
+      'Talks to customers in English or Spanish',
     ],
     stats: { value: '100%', label: 'Calls Answered' },
     demoLink: '/demo/phone-receptionist',
@@ -39,7 +39,7 @@ const jennyFeatures = [
       'E-signature ready quotes',
     ],
     stats: { value: '3x', label: 'Faster Quotes' },
-    demoLink: '/dashboard/smart-quote',
+    demoLink: '/demo/smart-quote',
     color: 'from-blue-500 to-indigo-600',
   },
   {
@@ -81,12 +81,12 @@ const jennyFeatures = [
     name: 'Jenny Compliance',
     icon: '⚖️',
     tagline: 'Stay legal, stay protected',
-    description: 'Get instant answers to California labor law questions. Jenny knows wage rules, break requirements, AB5 classification, and more.',
+    description: 'Get answers to labor law questions for CA, TX, FL, NY, and IL. Jenny knows wage rules, break requirements, worker classification, and more.',
     capabilities: [
-      'California labor law guidance',
+      'Labor law guidance for five states',
       'Wage and overtime calculations',
       'Meal and rest break compliance',
-      'Worker classification (AB5) help',
+      'Worker classification help, including AB5',
       'Final pay requirements',
     ],
     stats: { value: '100+', label: 'Compliance Topics' },
@@ -114,7 +114,7 @@ const jennyFeatures = [
 
 // Comparison with competitors
 const competitorComparison = [
-  { feature: '24/7 Phone Receptionist', jenny: true, jobber: '$349+/mo extra', housecall: 'Paid add-on, English only' },
+  { feature: '24/7 Phone Receptionist', jenny: true, jobber: '$99/mo extra', housecall: 'Paid add-on, English only' },
   { feature: 'Two-Way SMS Inbox + Auto-Reply', jenny: true, jobber: 'Limited', housecall: 'Inbox only, no auto-reply' },
   { feature: 'Missed-Call Text-Back', jenny: true, jobber: false, housecall: false },
   { feature: 'Customer Win-Back Campaigns', jenny: true, jobber: false, housecall: 'Paid marketing add-on' },
@@ -124,7 +124,7 @@ const competitorComparison = [
   { feature: 'Compliance Assistant', jenny: true, jobber: false, housecall: false },
   { feature: 'Voice-to-Quote', jenny: true, jobber: false, housecall: false },
   { feature: 'Photo Quote Analysis', jenny: true, jobber: false, housecall: false },
-  { feature: 'Bilingual Support', jenny: true, jobber: 'Limited', housecall: false },
+  { feature: 'English and Spanish', jenny: true, jobber: 'Limited', housecall: false },
 ];
 
 export default function JennyPage() {
@@ -235,7 +235,7 @@ export default function JennyPage() {
               <div className="text-gray-500 mt-1">{t('jennyLiteIncluded')}</div>
             </div>
             <div>
-              <div className="text-4xl font-bold text-[#0A0C11]">18x</div>
+              <div className="text-4xl font-bold text-[#0A0C11]">$49</div>
               <div className="text-gray-500 mt-1">{t('cheaperThanJobber')}</div>
             </div>
           </div>

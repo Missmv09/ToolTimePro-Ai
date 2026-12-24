@@ -27,7 +27,7 @@ const TIERS = [
       'Automatic quotes & reviews',
       'Federal compliance (Shield Iguana)',
       '1-page website',
-      'Spanish language support',
+      'App in English and Spanish',
       'Jenny Lite — Chat & Lead Capture',
       'Chat & email support',
     ],
@@ -45,7 +45,7 @@ const TIERS = [
       'Everything in Starter, plus:',
       'Worker App with GPS',
       'Time Tracking & Breaks',
-      'California state compliance rules',
+      'State compliance rules (CA, TX, FL, NY, IL)',
       '3-page website',
       'SMS notifications',
       'Review automation',
@@ -134,7 +134,7 @@ const ADDONS = [
     monthlyPrice: 19,
     annualPrice: 190,
     icon: '💬',
-    description: 'Website chat, lead capture, bilingual',
+    description: 'Website chat and lead capture, in English and Spanish',
     hasAnnual: true,
     isJenny: true,
     isCustomerFacing: true,
@@ -145,7 +145,7 @@ const ADDONS = [
     monthlyPrice: 49,
     annualPrice: 490,
     icon: '📞',
-    description: 'Phone, SMS, direct booking, bilingual voice',
+    description: 'Phone, SMS and direct booking, in English and Spanish',
     hasAnnual: true,
     highlight: true,
     isJenny: true,
@@ -517,7 +517,7 @@ export default function PricingPage() {
           </p>
         </section>
 
-        {/* Jenny AI Add-on */}
+        {/* Jenny add-on */}
         <section id="jenny-ai" className="section jenny-section">
           <div className="jenny-banner">
             <div className="jenny-banner-content">
@@ -815,6 +815,10 @@ export default function PricingPage() {
               <h4>{t('faq4Q')}</h4>
               <p>{t('faq4A')}</p>
             </div>
+            <div className="faq-item">
+              <h4>{t('faq5Q')}</h4>
+              <p>{t('faq5A')}</p>
+            </div>
           </div>
         </section>
       </main>
@@ -827,7 +831,7 @@ export default function PricingPage() {
         <div className="footer-links">
           <Link href="/terms">{t('terms')}</Link>
           <Link href="/privacy">{t('privacy')}</Link>
-          <Link href="/contact">{t('contact')}</Link>
+          <a href="mailto:support@taskiguana.com">{t('contact')}</a>
         </div>
       </footer>
 

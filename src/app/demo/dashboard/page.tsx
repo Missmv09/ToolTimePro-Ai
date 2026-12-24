@@ -8,50 +8,50 @@ import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
 
 // --- Demo Data ---
 const demoStats = {
-  jobsToday: 8,
-  revenue: 12480,
+  jobsToday: 12,
+  revenue: 2900,
   monthRevenue: 47650,
-  activeCrew: 5,
+  activeCrew: 8,
   newLeads: 12,
-  pendingQuotes: 6,
-  unpaidInvoices: 3,
+  pendingQuotes: 3,
+  unpaidInvoices: 2,
   avgRating: 4.9,
   reviewsThisMonth: 23,
 };
 
 const demoJobs = [
-  { id: '1', customer: 'Martinez Residence', service: 'Full lawn care + fertilizer', time: '9:00 AM', status: 'active', tech: 'Miguel R.', amount: 320 },
-  { id: '2', customer: 'Oak Valley HOA', service: 'Landscaping — Phase 2', time: '11:30 AM', status: 'en_route', tech: 'Carlos M.', amount: 1850 },
-  { id: '3', customer: 'Thompson Pool', service: 'Weekly pool service', time: '2:00 PM', status: 'scheduled', tech: 'David L.', amount: 175 },
-  { id: '4', customer: 'Chen Property', service: 'Tree trimming + removal', time: '4:00 PM', status: 'scheduled', tech: 'Miguel R.', amount: 680 },
+  { id: '1', customer: 'Maria Santos', service: 'Water Heater Repair', time: '9:00 AM', status: 'active', tech: 'Miguel R.', amount: 285 },
+  { id: '2', customer: 'Robert Chen', service: 'Drain Cleaning', time: '10:00 AM', status: 'en_route', tech: 'Carlos M.', amount: 150 },
+  { id: '3', customer: 'Steven Wright', service: 'Burst Pipe Repair', time: '11:00 AM', status: 'scheduled', tech: 'David L.', amount: 425 },
+  { id: '4', customer: 'Daniel Kim', service: 'Gas Line Repair', time: '2:00 PM', status: 'scheduled', tech: 'Miguel R.', amount: 380 },
 ];
 
 const demoLeads = [
-  { id: '1', name: 'Robert Wilson', service: 'Lawn care estimate', time: '10 min ago', source: 'Jenny AI', sourceIcon: '🤖' },
-  { id: '2', name: 'Amanda Foster', service: 'Landscaping quote', time: '1 hour ago', source: 'Website', sourceIcon: '🌐' },
-  { id: '3', name: 'James Lee', service: 'Sprinkler repair', time: '3 hours ago', source: 'Phone', sourceIcon: '📞' },
-  { id: '4', name: 'Lisa Park', service: 'Monthly maintenance', time: '5 hours ago', source: 'Referral', sourceIcon: '🤝' },
+  { id: '1', name: 'Robert Wilson', service: 'Water softener estimate', time: '10 min ago', source: 'Jenny', sourceIcon: '🎧' },
+  { id: '2', name: 'Nicole Adams', service: 'Bathroom repipe quote', time: '1 hour ago', source: 'Website', sourceIcon: '🌐' },
+  { id: '3', name: 'James Lee', service: 'Leak repair', time: '3 hours ago', source: 'Phone', sourceIcon: '📞' },
+  { id: '4', name: 'Lisa Park', service: 'Yearly maintenance plan', time: '5 hours ago', source: 'Chatbot', sourceIcon: '💬' },
 ];
 
 const demoCrew = [
-  { id: '1', name: 'Miguel R.', status: 'working', job: 'Martinez Residence', clockIn: '7:45 AM', breakCompliant: true },
-  { id: '2', name: 'Carlos M.', status: 'en_route', job: 'Oak Valley HOA', clockIn: '8:00 AM', breakCompliant: true },
-  { id: '3', name: 'David L.', status: 'available', job: null, clockIn: '7:30 AM', breakCompliant: true },
-  { id: '4', name: 'James K.', status: 'break', job: null, clockIn: '8:15 AM', breakCompliant: true },
-  { id: '5', name: 'Tony V.', status: 'working', job: 'Sunset Villas', clockIn: '7:50 AM', breakCompliant: false },
+  { id: '1', name: 'Miguel R.', status: 'working', job: 'Maria Santos', clockIn: '8:30 AM', breakCompliant: true },
+  { id: '2', name: 'Carlos M.', status: 'en_route', job: 'Robert Chen', clockIn: '9:15 AM', breakCompliant: true },
+  { id: '3', name: 'David L.', status: 'available', job: null, clockIn: '9:00 AM', breakCompliant: true },
+  { id: '4', name: 'James K.', status: 'working', job: 'Jennifer Walsh', clockIn: '9:00 AM', breakCompliant: true },
+  { id: '5', name: 'Ricardo S.', status: 'working', job: 'Kevin Park', clockIn: '7:30 AM', breakCompliant: false },
 ];
 
 const jennyActivity = [
-  { id: '1', action: 'Answered call', detail: 'Robert Wilson — booked lawn care estimate for Thursday', time: '10 min ago', icon: '📞' },
-  { id: '2', action: 'Sent quote', detail: 'Amanda Foster — $2,400 landscaping quote auto-generated', time: '1 hr ago', icon: '📝' },
-  { id: '3', action: 'Review request', detail: 'Martinez Residence — 5-star review collected on Google', time: '2 hrs ago', icon: '⭐' },
-  { id: '4', action: 'Lead captured', detail: 'Lisa Park found via chatbot — wants monthly maintenance', time: '5 hrs ago', icon: '💬' },
+  { id: '1', action: 'Answered call', detail: 'Robert Wilson — booked a water softener estimate for Friday', time: '10 min ago', icon: '📞' },
+  { id: '2', action: 'Drafted quote', detail: 'Nicole Adams — $2,400 bathroom repipe quote ready to send', time: '1 hr ago', icon: '📝' },
+  { id: '3', action: 'Review request', detail: 'John Martinez — 5-star review collected on Google', time: '2 hrs ago', icon: '⭐' },
+  { id: '4', action: 'Lead captured', detail: 'Lisa Park, by website chat — wants a yearly maintenance plan', time: '5 hrs ago', icon: '💬' },
 ];
 
 const recentQuotes = [
-  { id: '1', customer: 'Amanda Foster', service: 'Landscaping', amount: 2400, status: 'sent', date: 'Today' },
-  { id: '2', customer: 'Park Family', service: 'Patio install', amount: 4800, status: 'viewed', date: 'Yesterday' },
-  { id: '3', customer: 'Davis Corp', service: 'Commercial grounds', amount: 8500, status: 'signed', date: '2 days ago' },
+  { id: '1', customer: 'Nicole Adams', service: 'Bathroom repipe', amount: 2400, status: 'sent', date: 'Today' },
+  { id: '2', customer: 'Park Family', service: 'Tankless water heater', amount: 4800, status: 'viewed', date: 'Yesterday' },
+  { id: '3', customer: 'Davis Family', service: 'Whole-house repipe', amount: 8500, status: 'signed', date: '2 days ago' },
 ];
 
 const weeklyRevenue = [
@@ -65,7 +65,7 @@ const weeklyRevenue = [
 ];
 
 const complianceAlerts = [
-  { id: '1', type: 'warning', message: 'Tony V. — meal break overdue (5hr 12min without break)', action: 'Send reminder' },
+  { id: '1', type: 'warning', message: 'Ricardo S. — meal break due by 12:30 PM', action: 'Send reminder' },
   { id: '2', type: 'info', message: 'All worker classifications up to date', action: null },
   { id: '3', type: 'success', message: '3 final pay calculations auto-completed this month', action: null },
 ];
@@ -154,7 +154,7 @@ export default function DashboardDemoPage() {
           {/* Company */}
           <div className="px-6 py-3 bg-gray-50 border-b border-gray-200">
             <p className="text-xs text-gray-500">{t('company')}</p>
-            <p className="text-sm font-medium text-[#0A0C11]">Green Scene Landscaping</p>
+            <p className="text-sm font-medium text-[#0A0C11]">Blue Oak Plumbing</p>
             <p className="text-xs text-gray-400">{t('elitePlan')}</p>
           </div>
 
@@ -263,7 +263,7 @@ export default function DashboardDemoPage() {
             </div>
           </div>
 
-          {/* Stats Row 2 — AI & Reviews & Crew */}
+          {/* Stats Row 2 — Jenny, Reviews & Crew */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <div className="bg-gradient-to-br from-[#0A0C11] to-[#2d2d4a] rounded-xl p-5 text-white">
               <div className="flex items-center justify-between mb-2">
@@ -299,9 +299,9 @@ export default function DashboardDemoPage() {
             </div>
           </div>
 
-          {/* Row: Jenny AI + Revenue Chart */}
+          {/* Row: Jenny + Revenue Chart */}
           <div className="grid lg:grid-cols-2 gap-6 mb-6">
-            {/* Jenny AI Activity */}
+            {/* Jenny Activity */}
             <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
               <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-gradient-to-r from-[#0A0C11] to-[#2d2d4a]">
                 <div className="flex items-center gap-2">
@@ -397,7 +397,7 @@ export default function DashboardDemoPage() {
             <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
               <div className="p-4 border-b border-gray-200 flex items-center justify-between">
                 <h2 className="font-bold text-[#0A0C11]">{t('quotesPipeline')}</h2>
-                <Link href="/demo/invoicing" className="text-sm text-blue-600 font-medium no-underline hover:underline">{t('viewAll')} →</Link>
+                <Link href="/demo/smart-quote" className="text-sm text-blue-600 font-medium no-underline hover:underline">{t('viewAll')} →</Link>
               </div>
               <div className="divide-y divide-gray-100">
                 {recentQuotes.map((quote) => (
@@ -525,7 +525,7 @@ export default function DashboardDemoPage() {
                         {worker.breakCompliant ? (
                           <span className="text-xs text-green-600 font-medium">✓ {t('compliant')}</span>
                         ) : (
-                          <span className="text-xs text-red-600 font-medium">⚠ {t('breakOverdue')}</span>
+                          <span className="text-xs text-amber-600 font-medium">⏰ {t('breakOverdue')}</span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -545,7 +545,7 @@ export default function DashboardDemoPage() {
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
               {[
                 { icon: '🤖', label: t('featureAIPhone'), desc: t('featureAIPhoneDesc'), href: '/demo/phone-receptionist' },
-                { icon: '📝', label: t('featureSmartQuoting'), desc: t('featureSmartQuotingDesc'), href: '/demo/invoicing' },
+                { icon: '📝', label: t('featureSmartQuoting'), desc: t('featureSmartQuotingDesc'), href: '/demo/smart-quote' },
                 { icon: '💰', label: t('featureInvoicing'), desc: t('featureInvoicingDesc'), href: '/demo/invoicing' },
                 { icon: '🗺️', label: t('featureDispatch'), desc: t('featureDispatchDesc'), href: '/demo/dispatch' },
                 { icon: '🚗', label: t('featureRoutes'), desc: t('featureRoutesDesc'), href: '/demo/route-optimization' },
