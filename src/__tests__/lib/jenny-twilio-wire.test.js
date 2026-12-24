@@ -29,8 +29,8 @@ describe('wireNumberToCompany', () => {
     expect(incomingPhoneNumbers).toHaveBeenCalledWith('PN1');
     expect(update).toHaveBeenCalledWith(
       expect.objectContaining({
-        voiceUrl: 'https://www.taskiguana.com/api/jenny-pro/voice',
-        smsUrl: 'https://www.taskiguana.com/api/jenny-pro/sms-webhook',
+        voiceUrl: 'https://www.taskiguana.com/api/jenny-pro/voice/',
+        smsUrl: 'https://www.taskiguana.com/api/jenny-pro/sms-webhook/',
       })
     );
     expect(msCreate).toHaveBeenCalledWith({ phoneNumberSid: 'PN1' });

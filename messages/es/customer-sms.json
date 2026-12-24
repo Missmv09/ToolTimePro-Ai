@@ -67,6 +67,8 @@
     "rescheduled": {
       "withName": "Hola {name}, tu cita con {company} se cambió para el {date} a las {time}. Responde ALTO o STOP para darte de baja.",
       "noName": "Tu cita con {company} se cambió para el {date} a las {time}. Responde ALTO o STOP para darte de baja."
-    }
+    },
+    "invoiceAutoReminder": "Hola {name}, te saluda {company}. Te recordamos que la factura {invoice} tiene un saldo pendiente de {amount}. Puedes verla y pagarla aquí: {link}. Responde ALTO o STOP para darte de baja.",
+    "invoiceAutoReminderWithPhone": "Hola {name}, te saluda {company}. Te recordamos que la factura {invoice} tiene un saldo pendiente de {amount}. Puedes verla y pagarla aquí: {link}. ¿Preguntas? Llama o escribe al {phone}. Responde ALTO o STOP para darte de baja."
   }
 }

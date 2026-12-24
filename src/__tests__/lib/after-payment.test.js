@@ -408,6 +408,7 @@ describe('chargeCardOnFile', () => {
       off_session: true,
       confirm: true,
       transfer_data: { destination: 'acct_1' },
+      application_fee_amount: 610,
       metadata: expect.objectContaining({ type: 'invoice_payment', invoice_id: 'inv-1', source: 'card_on_file' }),
     }));
     expect(sb.calls.find((c) => c.table === 'payments' && c.op === 'insert').payload).toMatchObject({ payment_method: 'card_on_file', stripe_payment_id: 'pi_cof', card_last4: '4242' });

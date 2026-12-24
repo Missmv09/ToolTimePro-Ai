@@ -14,6 +14,7 @@ import {
 import { notifyOperatorInApp, notifyOperatorSMS } from '@/lib/jenny-notify';
 import { resolveCompanyByNumber } from '@/lib/jenny-company';
 import { getUpcomingBookings, isDuplicate, rescheduleBooking, cancelBooking } from '@/lib/jenny-bookings';
+import { draftQuoteForBooking } from '@/lib/jenny-draft-quote';
 import { isHumanTakeoverActive } from '@/lib/jenny-inbox';
 import { findQuoteInPlay, handleQuoteReply } from '@/lib/quote-reply';
 
@@ -99,7 +100,7 @@ function fmtTime(timeStr) {
  *     notifies the operator
  *
  * Configure as the Twilio number's incoming-message webhook:
- *   POST https://yourdomain.com/api/jenny-pro/sms-webhook
+ *   POST https://yourdomain.com/api/jenny-pro/sms-webhook/  (keep the ending slash: next.config trailingSlash)
  */
 export async function POST(request) {
   try {
@@ -484,6 +485,23 @@ export async function POST(request) {
             link: '/dashboard/dispatch',
           }),
         ]);
+        // Draft (never send) a quote from the company's price list for the owner to review.
+        await draftQuoteForBooking(supabase, {
+          companyId,
+          customerId: bookingRes.booking.customerId,
+          customerName: b.customerName,
+          serviceName: b.serviceName,
+          scheduledDate: bookingRes.booking.date,
+          channel: 'sms',
+          // The customer's saved language, else what they have been texting in.
+          lang:
+            (quoteCustomer && quoteCustomer.preferred_language) ||
+            detectCustomerLanguage(
+              [...history.filter((h) => h.role === 'user').map((h) => h.content), body].join(' ')
+            ) ||
+            undefined,
+          operatorLanguage: opLang,
+        });
         await logOutbound(result.reply);
         return twiml(result.reply);
       }

@@ -18,9 +18,9 @@
 async function wireNumberToCompany({ client, supabase, companyId, phoneNumberSid, phoneNumber, baseUrl, messagingServiceSid }) {
   // 1. Point the number's webhooks at Jenny.
   await client.incomingPhoneNumbers(phoneNumberSid).update({
-    voiceUrl: `${baseUrl}/api/jenny-pro/voice`,
+    voiceUrl: `${baseUrl}/api/jenny-pro/voice/`,
     voiceMethod: 'POST',
-    smsUrl: `${baseUrl}/api/jenny-pro/sms-webhook`,
+    smsUrl: `${baseUrl}/api/jenny-pro/sms-webhook/`,
     smsMethod: 'POST',
   });
 

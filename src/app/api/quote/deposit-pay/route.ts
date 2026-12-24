@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { getStripe } from '@/lib/stripe'
+import { processingFeeCents } from '@/lib/processing-fee'
 
 export const dynamic = 'force-dynamic'
 
@@ -94,6 +95,8 @@ export async function POST(request: Request) {
         transfer_data: {
           destination: company.stripe_connect_account_id,
         },
+        // Contractor bears Stripe's standard card fee (see processing-fee.ts).
+        application_fee_amount: processingFeeCents(depositCents),
       },
       success_url: `${baseUrl}/quote/${quoteId}?deposit_paid=true&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl}/quote/${quoteId}`,

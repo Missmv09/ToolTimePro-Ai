@@ -21,7 +21,7 @@ export async function GET() {
  *   - If there's no owner number, the AI receptionist answers directly.
  *
  * Configure as the Twilio number's "A Call Comes In" webhook:
- *   POST https://yourdomain.com/api/jenny-pro/voice
+ *   POST https://yourdomain.com/api/jenny-pro/voice/  (keep the ending slash: next.config trailingSlash)
  */
 export async function POST(request) {
   try {
@@ -49,7 +49,7 @@ export async function POST(request) {
         ? 'Un momento, le conectamos con nuestro equipo.'
         : 'One moment while we connect you with our team.';
       const dial =
-        `<Dial timeout="18" action="/api/jenny-pro/voice/after-dial" method="POST">` +
+        `<Dial timeout="18" action="/api/jenny-pro/voice/after-dial/" method="POST">` +
         `<Number>${settings.escalation_phone}</Number>` +
         `</Dial>`;
       // A tenant's custom greeting is spoken before the transfer attempt.
@@ -60,7 +60,7 @@ export async function POST(request) {
     // No owner number — go straight to the AI receptionist.
     return voiceResponse(
       buildSay(greeting, lang) +
-        `<Redirect method="POST">/api/jenny-pro/voice/gather</Redirect>`
+        `<Redirect method="POST">/api/jenny-pro/voice/gather/</Redirect>`
     );
   } catch (error) {
     console.error('[Jenny Voice] Error:', error);

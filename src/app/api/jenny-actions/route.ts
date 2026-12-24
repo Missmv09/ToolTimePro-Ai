@@ -8,6 +8,7 @@ import { sendSMS } from '@/lib/twilio';
 import { resolveCustomerLanguage } from '@/lib/languages';
 import { translate } from '@/lib/customer-i18n';
 import { localizedSmsTemplate, fillTemplate, type CustomerTemplateKey } from '@/lib/customer-sms';
+import { sendInvoiceAutoReminders } from '@/lib/invoice-reminder';
 import { authenticateRequest } from '@/lib/server-auth';
 import { DEFAULT_ACTION_CONFIGS } from '@/types/jenny-actions';
 import {
@@ -543,12 +544,19 @@ async function runCashFlowAlerts(
 
   const { data: overdueInvoices } = await supabase
     .from('invoices')
-    .select('id, invoice_number, total, amount_paid, due_date, customer_id, customer:customers(name, phone, email)')
+    .select('id, invoice_number, total, amount_paid, due_date, customer_id, customer:customers(id, name, phone, email, sms_consent, preferred_language)')
     .eq('company_id', companyId)
     .in('status', ['sent', 'viewed', 'partial'])
     .lt('due_date', thresholdDate);
 
   if (!overdueInvoices || overdueInvoices.length === 0) return 0;
+
+  // "Auto-send payment reminders" switch: text customers who agreed to texts.
+  // Runs before the owner-alert dedupe below so a reminder is never skipped
+  // just because the owner was already alerted about that invoice today.
+  if (config.auto_send_reminder === true) {
+    acted += await sendInvoiceAutoReminders({ supabase, companyId, config, invoices: overdueInvoices, now });
+  }
 
   // Check if we already alerted about these invoices today
   const today = now.toISOString().split('T')[0];
@@ -569,7 +577,7 @@ async function runCashFlowAlerts(
     return true;
   });
 
-  if (newOverdue.length === 0) return 0;
+  if (newOverdue.length === 0) return acted;
 
   // Create summary alert
   await logAction(supabase, {
@@ -780,7 +788,7 @@ async function runReviewRequests(
 
   const { data: completedJobs } = await supabase
     .from('jobs')
-    .select('id, title, customer_id, updated_at, customer:customers(id, name, phone, email, sms_consent)')
+    .select('id, title, customer_id, updated_at, customer:customers(id, name, phone, email, sms_consent, preferred_language)')
     .eq('company_id', companyId)
     .eq('status', 'completed')
     .gte('updated_at', sevenDaysAgo.toISOString())

@@ -67,6 +67,8 @@
     "rescheduled": {
       "withName": "Hi {name}, your appointment with {company} has been rescheduled to {date} at {time}. Reply STOP to opt out.",
       "noName": "Your appointment with {company} has been rescheduled to {date} at {time}. Reply STOP to opt out."
-    }
+    },
+    "invoiceAutoReminder": "Hi {name}, it's {company}. Friendly reminder that invoice {invoice} has {amount} still open. You can view and pay it here: {link}. Reply STOP to opt out.",
+    "invoiceAutoReminderWithPhone": "Hi {name}, it's {company}. Friendly reminder that invoice {invoice} has {amount} still open. You can view and pay it here: {link}. Questions? Call or text {phone}. Reply STOP to opt out."
   }
 }

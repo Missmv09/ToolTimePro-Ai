@@ -80,8 +80,12 @@ On the Twilio phone number, set the webhooks:
 
 | Trigger | Webhook (POST) |
 | --- | --- |
-| **A Message Comes In** | `https://<domain>/api/jenny-pro/sms-webhook` |
-| **A Call Comes In** | `https://<domain>/api/jenny-pro/voice` |
+| **A Message Comes In** | `https://<domain>/api/jenny-pro/sms-webhook/` |
+| **A Call Comes In** | `https://<domain>/api/jenny-pro/voice/` |
+
+Keep the ending slash on both. `next.config.js` sets `trailingSlash: true`, so a
+slash-less URL is redirected, and Twilio follows that redirect as a GET: callers
+hear the health-check line instead of Jenny, and texts get no reply.
 
 The voice sub-routes (`/voice/after-dial`, `/voice/gather`) are invoked by
 Twilio automatically via the TwiML returned by `/voice`.
@@ -148,8 +152,8 @@ right business. Resolution order (`src/lib/jenny-company.js`):
 Phone Number**, click **"Get my Jenny number."** This calls
 `POST /api/jenny-pro/provision-number`, which:
 1. buys a US local number (optionally near a requested area code),
-2. sets its voice + SMS webhooks to `/api/jenny-pro/voice` and
-   `/api/jenny-pro/sms-webhook`,
+2. sets its voice + SMS webhooks to `/api/jenny-pro/voice/` and
+   `/api/jenny-pro/sms-webhook/`,
 3. attaches it to the A2P Messaging Service (`TWILIO_MESSAGING_SERVICE_SID`) for
    SMS deliverability, and
 4. saves the number → company mapping.
@@ -158,7 +162,7 @@ It's idempotent (one active number per company). The contractor never touches
 the Twilio console.
 
 > Because numbers are added to the Messaging Service, set the Messaging
-> Service's **inbound** webhook to `/api/jenny-pro/sms-webhook` once, at the
+> Service's **inbound** webhook to `/api/jenny-pro/sms-webhook/` once, at the
 > account level — Jenny routes by the `To` number, so all tenants share that one
 > inbound setting.
 
