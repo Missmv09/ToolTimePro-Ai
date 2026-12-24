@@ -14,7 +14,9 @@ import { draftQuoteForBooking } from '@/lib/jenny-draft-quote';
 
 export const dynamic = 'force-dynamic';
 
-const GATHER_URL = '/api/jenny-pro/voice/gather';
+// Ending slash matters: next.config sets trailingSlash, and Twilio follows the
+// redirect for a slash-less URL as a GET, which drops the caller's speech.
+const GATHER_URL = '/api/jenny-pro/voice/gather/';
 
 /**
  * Conversational voice receptionist (speech).

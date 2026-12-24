@@ -91,7 +91,7 @@ function fmtTime(timeStr) {
  *     notifies the operator
  *
  * Configure as the Twilio number's incoming-message webhook:
- *   POST https://yourdomain.com/api/jenny-pro/sms-webhook
+ *   POST https://yourdomain.com/api/jenny-pro/sms-webhook/  (keep the ending slash: next.config trailingSlash)
  */
 export async function POST(request) {
   try {
