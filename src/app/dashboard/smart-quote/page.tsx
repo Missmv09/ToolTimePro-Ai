@@ -13,6 +13,7 @@ import { detectStateFromAddress, resolveDefaultTaxRate, parseTaxRate } from '@/l
 import { DISCOUNT_TYPES, calcDiscountAmount, type DiscountType } from '@/lib/quote-discount';
 import { usePriceBook } from '@/hooks/usePriceBook';
 import { priceBookItemToLine } from '@/lib/price-book';
+import { resolveCustomerLanguage } from '@/lib/languages';
 
 // Types
 interface LineItem {
@@ -34,6 +35,7 @@ interface Customer {
   address: string | null;
   state: string | null;
   sms_consent?: boolean;
+  preferred_language?: string | null;
 }
 
 interface QuoteOption {
@@ -210,7 +212,7 @@ export default function SmartQuotingPage() {
       const fetchCustomers = async () => {
         const { data: customersData } = await supabase
           .from('customers')
-          .select('id, name, phone, email, address, state, sms_consent')
+          .select('id, name, phone, email, address, state, sms_consent, preferred_language')
           .eq('company_id', companyId)
           .order('name');
 
@@ -518,7 +520,8 @@ export default function SmartQuotingPage() {
   const addPriceBookItem = (priceBookItemId: string) => {
     const pbItem = priceBookItems.find((i) => i.id === priceBookItemId);
     if (!pbItem) return;
-    const line = priceBookItemToLine(pbItem);
+    // Name the line in the selected customer's language (Spanish name when set).
+    const line = priceBookItemToLine(pbItem, 1, resolveCustomerLanguage(selectedCustomer, company));
     setLineItems(prev => [...prev, { id: generateId(), ...line }]);
   };
 

@@ -91,6 +91,20 @@ describe('draftQuoteForBooking', () => {
     expect(itemInsert.payload).toMatchObject({ quote_id: 'q-1', service_id: 'svc-mow', quantity: 1, unit_price: 65, total_price: 65 });
   });
 
+  it('names the quote and line in Spanish for a Spanish customer when the service has a Spanish name', async () => {
+    const services = SERVICES.map((sv) => (sv.id === 'svc-mow' ? { ...sv, name_es: 'Corte de césped' } : sv));
+    const sb = supabase({ services });
+    await draftQuoteForBooking(sb, { ...args, lang: 'es' });
+    expect(sb.calls.find((c) => c.table === 'quotes' && c.op === 'insert').payload.title).toBe('Corte de césped');
+    expect(sb.calls.find((c) => c.table === 'quote_items' && c.op === 'insert').payload.description).toBe('Corte de césped');
+  });
+
+  it('falls back to the English name when the Spanish one is blank', async () => {
+    const sb = supabase();
+    await draftQuoteForBooking(sb, { ...args, lang: 'es' });
+    expect(sb.calls.find((c) => c.table === 'quotes' && c.op === 'insert').payload.title).toBe('Lawn Mowing');
+  });
+
   it('never marks the quote as sent', async () => {
     const sb = supabase();
     await draftQuoteForBooking(sb, args);

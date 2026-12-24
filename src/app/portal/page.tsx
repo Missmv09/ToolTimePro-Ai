@@ -13,7 +13,8 @@ import {
   ArrowRight,
   MapPin,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { localeFor } from '@/lib/languages';
 
 interface DashboardData {
   customer: { name: string; email: string } | null;
@@ -27,6 +28,10 @@ export default function PortalDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const t = useTranslations('portal.home');
+  // Dates and money in the customer's locale (en-US / es-US).
+  const intlLocale = localeFor(useLocale());
+  const money = (amount: number | null | undefined, digits = 2) =>
+    new Intl.NumberFormat(intlLocale, { style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(Number(amount) || 0);
 
   useEffect(() => {
     const token = localStorage.getItem('portal_token');
@@ -79,7 +84,7 @@ export default function PortalDashboard() {
         <div className={`bg-white rounded-xl p-4 text-center shadow-sm ${hasOverdue ? 'ring-2 ring-red-200' : ''}`}>
           <DollarSign className={`w-5 h-5 mx-auto mb-1 ${hasOverdue ? 'text-red-500' : 'text-green-500'}`} />
           <p className={`text-2xl font-bold ${hasOverdue ? 'text-red-600' : 'text-gray-900'}`}>
-            ${totalOwed.toFixed(0)}
+            {money(totalOwed, 0)}
           </p>
           <p className="text-xs text-gray-500">{hasOverdue ? t('overdue') : t('balance')}</p>
         </div>
@@ -102,7 +107,7 @@ export default function PortalDashboard() {
               <div className="flex-1">
                 <p className="font-medium text-gray-900">{job.title}</p>
                 <p className="text-sm text-gray-500">
-                  {new Date(job.scheduled_date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                  {new Date(job.scheduled_date + 'T00:00:00').toLocaleDateString(intlLocale, { weekday: 'short', month: 'short', day: 'numeric' })}
                   {job.scheduled_time_start && ` at ${formatTime12(job.scheduled_time_start)}`}
                 </p>
               </div>
@@ -139,13 +144,13 @@ export default function PortalDashboard() {
                   <div>
                     <p className="font-medium text-gray-900">{t('invoiceNumber', { number: inv.invoice_number })}</p>
                     <p className="text-xs text-gray-500">
-                      {inv.due_date ? t('dueDate', { date: new Date(inv.due_date + 'T00:00:00').toLocaleDateString() }) : t('noDueDate')}
+                      {inv.due_date ? t('dueDate', { date: new Date(inv.due_date + 'T00:00:00').toLocaleDateString(intlLocale) }) : t('noDueDate')}
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
                   <p className={`font-semibold ${isOverdue ? 'text-red-600' : 'text-gray-900'}`}>
-                    ${balance.toFixed(2)}
+                    {money(balance)}
                   </p>
                   <Link href={`/invoice/${inv.id}`} className="text-xs text-blue-600 font-medium">
                     {t('payNow')}
@@ -168,7 +173,7 @@ export default function PortalDashboard() {
                 <p className="text-xs text-gray-500 capitalize">{quote.status}</p>
               </div>
               <div className="text-right">
-                <p className="font-semibold text-gray-900">${quote.total.toFixed(2)}</p>
+                <p className="font-semibold text-gray-900">{money(quote.total)}</p>
                 <Link href={`/quote/${quote.id}`} className="text-xs text-blue-600 font-medium">
                   {t('view')}
                 </Link>

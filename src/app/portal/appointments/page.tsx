@@ -12,7 +12,8 @@ import {
   X,
   Send,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { localeFor } from '@/lib/languages';
 
 interface Job {
   id: string;
@@ -47,6 +48,10 @@ export default function PortalAppointments() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const t = useTranslations('portal.appointments');
+  // Dates and money in the customer's locale (en-US / es-US).
+  const intlLocale = localeFor(useLocale());
+  const money = (amount: number | null | undefined, digits = 2) =>
+    new Intl.NumberFormat(intlLocale, { style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(Number(amount) || 0);
 
   useEffect(() => {
     const token = localStorage.getItem('portal_token');
@@ -137,7 +142,7 @@ export default function PortalAppointments() {
                 <div className="mt-3 space-y-1.5">
                   <div className="flex items-center gap-2 text-sm text-gray-600">
                     <Calendar className="w-4 h-4 text-gray-400" />
-                    {new Date(job.scheduled_date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
+                    {new Date(job.scheduled_date + 'T00:00:00').toLocaleDateString(intlLocale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}
                   </div>
                   {job.scheduled_time_start && (
                     <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -161,7 +166,7 @@ export default function PortalAppointments() {
                       {job.reschedule_requested_date && (
                         <p className="text-amber-700">
                           {t('reschedulePendingDate', {
-                            date: new Date(job.reschedule_requested_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+                            date: new Date(job.reschedule_requested_date + 'T00:00:00').toLocaleDateString(intlLocale, { month: 'long', day: 'numeric', year: 'numeric' }),
                           })}
                         </p>
                       )}
@@ -192,12 +197,12 @@ export default function PortalAppointments() {
                 <div>
                   <p className="font-medium text-gray-800 text-sm">{job.title}</p>
                   <p className="text-xs text-gray-400">
-                    {new Date(job.scheduled_date + 'T00:00:00').toLocaleDateString()}
+                    {new Date(job.scheduled_date + 'T00:00:00').toLocaleDateString(intlLocale)}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
                   {job.total_amount && (
-                    <span className="text-sm text-gray-500">${job.total_amount.toFixed(2)}</span>
+                    <span className="text-sm text-gray-500">{money(job.total_amount)}</span>
                   )}
                   <CheckCircle className="w-4 h-4 text-green-500" />
                 </div>
@@ -227,7 +232,7 @@ export default function PortalAppointments() {
                 </div>
 
                 <p className="text-sm text-gray-500 mb-4">
-                  {t('rescheduleDescription')} <strong>{rescheduleJob.title}</strong> ({t('rescheduleCurrently', { date: new Date(rescheduleJob.scheduled_date + 'T00:00:00').toLocaleDateString() })}).
+                  {t('rescheduleDescription')} <strong>{rescheduleJob.title}</strong> ({t('rescheduleCurrently', { date: new Date(rescheduleJob.scheduled_date + 'T00:00:00').toLocaleDateString(intlLocale) })}).
                 </p>
 
                 <div className="space-y-3">

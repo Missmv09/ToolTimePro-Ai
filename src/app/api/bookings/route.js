@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import Twilio from 'twilio';
 import { createBooking } from '@/lib/booking-core';
+import { resolveCustomerLanguage, normalizeLanguage, localeFor } from '@/lib/languages';
+import { translate, formatTime } from '@/lib/customer-i18n';
 
 // Lazy initialization for Twilio
 let twilioClient = null;
@@ -26,7 +28,7 @@ function formatPhone(phone) {
 }
 
 // Send SMS (gracefully fails if Twilio not configured)
-async function sendConfirmationSMS({ to, customerName, serviceName, date, time, companyName }) {
+async function sendConfirmationSMS({ to, customerName, serviceName, date, time, companyName, lang = 'en' }) {
   try {
     const client = getTwilioClient();
     const messagingServiceSid = process.env.TWILIO_MESSAGING_SERVICE_SID;
@@ -37,23 +39,23 @@ async function sendConfirmationSMS({ to, customerName, serviceName, date, time, 
       return { sent: false, reason: 'not_configured' };
     }
 
-    // Format date for display
-    const dateObj = new Date(date + 'T00:00:00');
-    const formattedDate = dateObj.toLocaleDateString('en-US', {
+    // Date and time in the customer's locale ("Thu, Mar 5" / "jue, 5 de mar").
+    const formattedDate = new Date(date + 'T00:00:00Z').toLocaleDateString(localeFor(lang), {
       weekday: 'short',
       month: 'short',
       day: 'numeric',
+      timeZone: 'UTC',
     });
-
-    // Format time for display
-    const [hours, minutes] = time.split(':');
-    const hour = parseInt(hours);
-    const ampm = hour >= 12 ? 'PM' : 'AM';
-    const displayHour = hour % 12 || 12;
-    const formattedTime = `${displayHour}:${minutes} ${ampm}`;
+    const formattedTime = formatTime(String(time).slice(0, 5), lang);
 
     const smsParams = {
-      body: `Hi ${customerName}! Your ${serviceName} appointment with ${companyName} is confirmed for ${formattedDate} at ${formattedTime}. We'll see you then!`,
+      body: translate(lang, 'customerSms.bookingConfirmed', {
+        name: customerName,
+        service: serviceName,
+        company: companyName,
+        date: formattedDate,
+        time: formattedTime,
+      }),
       to: formatPhone(to),
     };
 
@@ -117,7 +119,24 @@ export async function POST(request) {
     // Only send SMS if customer consented
     let smsResult = { sent: false, reason: 'no_consent' };
     if (smsConsent) {
+      // The customer's language: theirs on file (createBooking may have just
+      // set it from the booking page), else the page's, else the company's.
+      let lang = normalizeLanguage(body.preferredLanguage) || 'en';
+      try {
+        const { data: cust } = await supabase
+          .from('customers')
+          .select('preferred_language, company:companies(preferred_language)')
+          .eq('id', result.customerId)
+          .maybeSingle();
+        if (cust) {
+          const company = Array.isArray(cust.company) ? cust.company[0] : cust.company;
+          lang = normalizeLanguage(cust.preferred_language) || normalizeLanguage(body.preferredLanguage) || resolveCustomerLanguage(null, company);
+        }
+      } catch {
+        // language lookup is best-effort
+      }
       smsResult = await sendConfirmationSMS({
+        lang,
         to: customerPhone,
         customerName,
         serviceName: booking.service,

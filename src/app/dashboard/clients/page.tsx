@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
+import CustomerLanguageSelect from '@/components/customers/CustomerLanguageSelect'
+import { defaultLanguageForCompany, resolveCustomerLanguage } from '@/lib/languages'
 
 interface Customer {
   id: string
@@ -16,6 +18,7 @@ interface Customer {
   state: string
   zip: string
   notes: string
+  preferred_language?: string | null
   source: string
   created_at: string
   jobs?: { id: string; status: string }[]
@@ -266,7 +269,12 @@ function CustomerModal({ customer, companyId, onClose, onSave }: {
   onClose: () => void
   onSave: () => void
 }) {
+  const { company } = useAuth()
+  const [languageTouched, setLanguageTouched] = useState(false)
   const [formData, setFormData] = useState({
+    preferred_language: customer
+      ? resolveCustomerLanguage(customer, company)
+      : defaultLanguageForCompany(company),
     name: customer?.name || '',
     email: customer?.email || '',
     phone: customer?.phone || '',
@@ -317,7 +325,10 @@ function CustomerModal({ customer, companyId, onClose, onSave }: {
 
     setSaving(true)
 
-    const data = { ...formData, company_id: companyId }
+    // Keep a never-set language unset on edit unless it was changed (see customers page).
+    const { preferred_language, ...rest } = formData
+    const keepLanguageUnset = !!customer && !customer.preferred_language && !languageTouched
+    const data = { ...rest, ...(keepLanguageUnset ? {} : { preferred_language }), company_id: companyId }
 
     if (customer) {
       const { error } = await supabase.from('customers').update(data).eq('id', customer.id)
@@ -420,6 +431,15 @@ function CustomerModal({ customer, companyId, onClose, onSave }: {
               />
             </div>
           </div>
+
+          <CustomerLanguageSelect
+            id="client-preferred-language"
+            value={formData.preferred_language}
+            onChange={(code) => {
+              setLanguageTouched(true)
+              setFormData({ ...formData, preferred_language: code })
+            }}
+          />
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>

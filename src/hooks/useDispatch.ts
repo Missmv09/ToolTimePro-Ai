@@ -305,6 +305,8 @@ export function useDispatch(): UseDispatchReturn {
             customerName: job.customer.name || 'Customer',
             companyName: company?.name || 'Our team',
             estimatedArrival: '15-20 minutes',
+            // Lets the server word it in the customer's language.
+            estimatedArrivalMinutes: '15-20',
           },
           companyId: company?.id,
           customerId: job.customer.id,

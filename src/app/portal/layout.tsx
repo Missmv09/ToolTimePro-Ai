@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Calendar, FileText, Home, LogOut, Truck, Camera, MessageSquare, FolderOpen, Clock, Lock, X, Settings } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 interface PortalSession {
@@ -22,6 +22,7 @@ function PortalLayoutInner({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations('portal.layout');
+  const locale = useLocale();
 
   // Pro-only routes
   const PRO_ROUTES = ['/portal/tracker', '/portal/photos', '/portal/messages', '/portal/documents', '/portal/history'];
@@ -53,6 +54,18 @@ function PortalLayoutInner({ children }: { children: React.ReactNode }) {
         if (urlToken) {
           window.history.replaceState({}, '', pathname);
         }
+        // Open the portal in the customer's language once per sign-in (each
+        // magic link is a new token). After that the language toggle wins.
+        const lang: string | undefined = profileData.language;
+        const appliedFor = localStorage.getItem('portal_lang_applied_for');
+        if (lang && appliedFor !== token.slice(-12)) {
+          localStorage.setItem('portal_lang_applied_for', token.slice(-12));
+          if (lang !== locale) {
+            document.cookie = `NEXT_LOCALE=${lang};path=/;max-age=31536000`;
+            window.location.reload();
+            return;
+          }
+        }
         setSession({
           token,
           customerName: profileData.customer?.name || 'Customer',
@@ -68,7 +81,7 @@ function PortalLayoutInner({ children }: { children: React.ReactNode }) {
         }
         setLoading(false);
       });
-  }, [pathname, router, searchParams]);
+  }, [pathname, router, searchParams, locale]);
 
   // Redirect from pro routes if not subscribed
   useEffect(() => {

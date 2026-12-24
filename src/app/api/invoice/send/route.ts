@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { sendInvoiceEmail } from '@/lib/email';
+import { documentIdFrom, languageForDocument } from '@/lib/document-language';
 
 export async function POST(request: Request) {
   try {
@@ -38,6 +39,8 @@ export async function POST(request: Request) {
       notes,
       invoiceLink,
       companyName,
+      invoiceId,
+      lang: requestedLang,
     } = body;
 
     if (!to) {
@@ -47,6 +50,14 @@ export async function POST(request: Request) {
     if (!invoiceLink) {
       return NextResponse.json({ error: 'Invoice link required' }, { status: 400 });
     }
+
+    // The customer's preferred language (else the company's, else English).
+    const lang = await languageForDocument(
+      supabase,
+      'invoice',
+      documentIdFrom(invoiceId, invoiceLink, 'invoice'),
+      requestedLang,
+    );
 
     const data = await sendInvoiceEmail({
       to,
@@ -62,6 +73,7 @@ export async function POST(request: Request) {
       notes,
       invoiceLink,
       companyName,
+      lang,
     });
 
     return NextResponse.json({ success: true, messageId: data?.id });

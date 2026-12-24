@@ -61,9 +61,9 @@ const STRINGS = {
       `Hi ${name}! Your ${service} appointment with ${company} is confirmed for ${date} at ${time}. Reply STOP to opt out.`,
   },
   es: {
-    optOutConfirm: 'Te has dado de baja y ya no recibirás mensajes. Responde START para volver a suscribirte.',
+    optOutConfirm: 'Te has dado de baja y ya no recibirás mensajes. Responde ALTA o START para volver a suscribirte.',
     optInConfirm: 'Estás suscrito de nuevo. ¿Cómo podemos ayudarte hoy?',
-    help: 'Este es un asistente automático. Responde STOP para darte de baja. Si es urgente, por favor llámanos directamente.',
+    help: 'Este es un asistente automático. Responde ALTO o STOP para darte de baja. Si es urgente, por favor llámanos directamente.',
     emergencyReply: 'Esto parece urgente — te estoy comunicando con nuestro equipo ahora mismo. Alguien te llamará en breve. Si es una emergencia de vida o muerte, llama al 911.',
     fallback: '¡Gracias por tu mensaje! Alguien de nuestro equipo te responderá muy pronto.',
     missedCallText: (company) =>
@@ -85,23 +85,100 @@ function t(lang) {
   return STRINGS[lang === 'es' ? 'es' : 'en'];
 }
 
-// Inbound keyword compliance (Twilio Advanced Opt-Out also handles these, but
-// we recognize them so Jenny never tries to "book" an opt-out message).
-const STOP_WORDS = ['stop', 'stopall', 'unsubscribe', 'cancel', 'end', 'quit', 'baja', 'parar'];
-const START_WORDS = ['start', 'unstop', 'yes', 'alta'];
-const HELP_WORDS = ['help', 'info', 'ayuda'];
+// Inbound keyword compliance (A2P 10DLC). Spanish keywords sit beside the
+// English ones so ALTO / AYUDA work like STOP / HELP.
+//
+// Twilio Advanced Opt-Out only acts on its own (English) keyword list: for
+// those it sends the confirmation and blocks further sends itself, so we stay
+// silent. For the Spanish ones Twilio does nothing, so WE must confirm the
+// opt-out and record it (customers.sms_consent = false).
+const TWILIO_STOP_WORDS = ['stop', 'stopall', 'unsubscribe', 'cancel', 'end', 'quit', 'revoke', 'optout'];
+const SPANISH_STOP_WORDS = ['alto', 'baja', 'parar', 'para', 'detener', 'cancelar', 'darmedebaja', 'nomas', 'nomasmensajes'];
+const SPANISH_START_WORDS = ['alta', 'iniciar', 'reanudar', 'suscribir'];
+const SPANISH_HELP_WORDS = ['ayuda', 'informacion'];
+const STOP_WORDS = [...TWILIO_STOP_WORDS, ...SPANISH_STOP_WORDS];
+const START_WORDS = ['start', 'unstop', 'yes', ...SPANISH_START_WORDS];
+const HELP_WORDS = ['help', 'info', ...SPANISH_HELP_WORDS];
+
+// Fold accents so "AYÚDA" / "INFORMACIÓN" / "NO MÁS" match.
+function keywordOf(text) {
+  return (text || '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z]/g, '');
+}
 
 function classifyKeyword(text) {
-  const word = (text || '').trim().toLowerCase().replace(/[^a-z]/g, '');
+  const word = keywordOf(text);
   if (STOP_WORDS.includes(word)) return 'stop';
   if (START_WORDS.includes(word)) return 'start';
   if (HELP_WORDS.includes(word)) return 'help';
   return null;
 }
 
+/** 'es' when the keyword itself is Spanish (ALTO, AYUDA…), else null. */
+function keywordLanguage(text) {
+  const word = keywordOf(text);
+  return [...SPANISH_STOP_WORDS, ...SPANISH_START_WORDS, ...SPANISH_HELP_WORDS].includes(word) ? 'es' : null;
+}
+
+/** True when Twilio's Advanced Opt-Out already handled (and replied to) this STOP. */
+function isCarrierHandledStop(text) {
+  return TWILIO_STOP_WORDS.includes(keywordOf(text));
+}
+
+/**
+ * The customer's language from what they wrote, or null when the text is too
+ * short to tell ("ok", "7pm", "👍"). Used to remember a customer's language,
+ * so it is stricter than detectLanguage(): only a clear Spanish signal, or a
+ * real English sentence (3+ words, no Spanish signal), counts.
+ * @param {string} text
+ * @returns {'es' | 'en' | null}
+ */
+function detectCustomerLanguage(text) {
+  if (!text || classifyKeyword(text)) return null;
+  if (detectLanguage(text) === 'es') return 'es';
+  const words = text.toLowerCase().match(/[a-z]{2,}/g) || [];
+  return words.length >= 3 ? 'en' : null;
+}
+
+/**
+ * Save a detected language on the customer, but only if they have none yet —
+ * a language someone chose on the customer form is never overwritten.
+ * Never throws: remembering a language must not break a reply.
+ * @returns {Promise<boolean>} whether a language was saved
+ */
+async function rememberCustomerLanguage(supabase, customerId, lang) {
+  const { normalizeLanguage } = require('./languages');
+  const code = normalizeLanguage(lang);
+  if (!supabase || !customerId || !code) return false;
+  try {
+    const { data, error } = await supabase
+      .from('customers')
+      .update({ preferred_language: code })
+      .eq('id', customerId)
+      .is('preferred_language', null)
+      .select('id');
+    if (error) {
+      console.error('[jenny-language] could not save customer language:', error.message);
+      return false;
+    }
+    return Array.isArray(data) && data.length > 0;
+  } catch (err) {
+    console.error('[jenny-language] could not save customer language:', err);
+    return false;
+  }
+}
+
 module.exports = {
   detectLanguage,
   resolveReplyLanguage,
   classifyKeyword,
+  isCarrierHandledStop,
+  keywordLanguage,
+  detectCustomerLanguage,
+  rememberCustomerLanguage,
   t,
 };

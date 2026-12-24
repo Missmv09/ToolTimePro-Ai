@@ -13,6 +13,8 @@
 
 const DRAFT_VALID_DAYS = 30;
 
+const { localizedField } = require('./languages');
+
 function normalize(name) {
   return String(name || '')
     .toLowerCase()
@@ -66,13 +68,16 @@ function addDays(date, days) {
  */
 async function draftQuoteForBooking(supabase, args) {
   const { companyId, customerId, customerName, serviceName, scheduledDate, channel } = args;
+  // The customer's language: the quote title and line item are what the
+  // customer reads, so a Spanish customer gets the service's Spanish name.
+  const lang = args.lang || 'en';
   const now = args.now || new Date();
   try {
     if (!companyId || !customerId || !serviceName) return { drafted: false, reason: 'missing_fields' };
 
     const { data: services, error: servicesError } = await supabase
       .from('services')
-      .select('id, name, default_price, price_type')
+      .select('id, name, name_es, default_price, price_type')
       .eq('company_id', companyId)
       .eq('is_active', true);
     if (servicesError) {
@@ -96,7 +101,7 @@ async function draftQuoteForBooking(supabase, args) {
       .insert({
         company_id: companyId,
         customer_id: customerId,
-        title: service.name,
+        title: localizedField(service, 'name', lang),
         subtotal: price,
         total: price,
         status: 'draft',
@@ -113,7 +118,7 @@ async function draftQuoteForBooking(supabase, args) {
     const { error: itemError } = await supabase.from('quote_items').insert({
       quote_id: quote.id,
       service_id: service.id,
-      description: service.name,
+      description: localizedField(service, 'name', lang),
       quantity: 1,
       unit_price: price,
       total_price: price,

@@ -12,6 +12,8 @@ model User {
   email     String  @unique
   name      String?
   role      Role    @default(OWNER)
+  // Allowed values: LANGUAGE_CODES in src/lib/languages.js (CHECK constraint in the DB).
+  preferredLanguage String @default("en") @map("preferred_language")
   orgId     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -36,6 +38,9 @@ model Client {
   phone     String?
   address   String?
   notes     String?
+  // Allowed values: LANGUAGE_CODES in src/lib/languages.js (CHECK constraint in the DB).
+  // Null = not chosen: the app uses the company's language, then "en".
+  preferredLanguage String? @map("preferred_language")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   org       Org      @relation(fields: [orgId], references: [id])

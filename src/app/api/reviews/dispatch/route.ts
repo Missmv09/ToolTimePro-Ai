@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { authorizeCronRequest } from '@/lib/cron-auth'
 import { sendSMS, SMS_TEMPLATES } from '@/lib/twilio'
+import { resolveCustomerLanguage } from '@/lib/languages'
+import { translate } from '@/lib/customer-i18n'
 import { sendReviewRequestEmail } from '@/lib/email'
 import { scheduleReviewRequest, BASE_URL } from '@/lib/after-payment'
 
@@ -147,13 +149,14 @@ interface CompanyInfo {
   google: string
   yelp: string
   enabled: boolean
+  preferred_language: string | null
 }
 
 async function loadCompany(supabase: SB, companyId: string, cache: Map<string, CompanyInfo | null>): Promise<CompanyInfo | null> {
   if (cache.has(companyId)) return cache.get(companyId) || null
 
   const [{ data: company }, { data: settings }, { data: config }] = await Promise.all([
-    supabase.from('companies').select('id, name, google_review_link, yelp_review_link').eq('id', companyId).single(),
+    supabase.from('companies').select('id, name, google_review_link, yelp_review_link, preferred_language').eq('id', companyId).single(),
     supabase.from('jenny_pro_settings').select('review_followup_enabled').eq('company_id', companyId).maybeSingle(),
     supabase.from('jenny_action_configs').select('config').eq('company_id', companyId).eq('action_type', 'review_request').maybeSingle(),
   ])
@@ -165,7 +168,8 @@ async function loadCompany(supabase: SB, companyId: string, cache: Map<string, C
   const cfg = (config?.config || {}) as { google_review_link?: string; yelp_review_link?: string }
   const info: CompanyInfo = {
     id: company.id,
-    name: company.name || 'Our team',
+    name: company.name || '',
+    preferred_language: company.preferred_language || null,
     google: cfg.google_review_link || company.google_review_link || '',
     yelp: cfg.yelp_review_link || company.yelp_review_link || '',
     enabled: !(settings && settings.review_followup_enabled === false),
@@ -211,10 +215,13 @@ async function sendOne(supabase: SB, req: PendingRequest, cache: Map<string, Com
   // Re-read the customer at send time: consent or contact details may have
   // changed in the 1–2h since the request was queued.
   const { data: customer } = req.customer_id
-    ? await supabase.from('customers').select('name, phone, email, sms_consent').eq('id', req.customer_id).single()
+    ? await supabase.from('customers').select('name, phone, email, sms_consent, preferred_language').eq('id', req.customer_id).single()
     : { data: null }
 
-  const name = customer?.name || req.customer_name || 'there'
+  // In the customer's language (customer → company → English).
+  const lang = resolveCustomerLanguage(customer, company)
+  const name = customer?.name || req.customer_name || translate(lang, 'customerSms.fallback.name')
+  const companyName = company.name || translate(lang, 'customerSms.fallback.team')
   const canSms = !!(customer?.phone && customer.sms_consent)
   const canEmail = !!customer?.email
   if (!canSms && !canEmail) {
@@ -234,7 +241,7 @@ async function sendOne(supabase: SB, req: PendingRequest, cache: Map<string, Com
   if (canSms) {
     const r = await sendSMS({
       to: customer!.phone as string,
-      body: SMS_TEMPLATES.reviewRequest({ customerName: name, companyName: company.name, reviewLink: trackingUrl || undefined, platformLabel: platformLabel || undefined }),
+      body: SMS_TEMPLATES.reviewRequest({ customerName: name, companyName, reviewLink: trackingUrl || undefined, platformLabel: platformLabel || undefined, lang }),
     })
     ok = r.success
     errMsg = r.error || null
@@ -245,10 +252,11 @@ async function sendOne(supabase: SB, req: PendingRequest, cache: Map<string, Com
       await sendReviewRequestEmail({
         to: customer!.email as string,
         customerName: name,
-        companyName: company.name,
+        companyName,
         reviewLink: trackingUrl || null,
         platformLabel: platformLabel || null,
         bookingLink,
+        lang,
       })
       ok = true
       errMsg = null

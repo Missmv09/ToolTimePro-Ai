@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { resolveCustomerLanguage } from '@/lib/languages';
 import { createClient } from '@supabase/supabase-js';
 import { sendPortalMagicLinkEmail } from '@/lib/email';
 
@@ -158,17 +159,22 @@ export async function GET(request: NextRequest) {
   if (action === 'profile') {
     const { data: customer } = await supabase
       .from('customers')
-      .select('id, name, email, phone, address, city, state, zip')
+      .select('id, name, email, phone, address, city, state, zip, preferred_language')
       .eq('id', session.customer_id)
       .single();
 
     const { data: company } = await supabase
       .from('companies')
-      .select('name, phone, email')
+      .select('name, phone, email, preferred_language')
       .eq('id', session.company_id)
       .single();
 
-    return NextResponse.json({ customer, company });
+    // The language the portal should open in (customer → company → 'en').
+    // The portal layout applies it once per session; the visitor can still
+    // switch with the language toggle afterwards.
+    const language = resolveCustomerLanguage(customer, company);
+
+    return NextResponse.json({ customer, company, language });
   }
 
   // Fetch upcoming appointments (jobs)
@@ -571,7 +577,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Find customer by email
-    const query = supabase.from('customers').select('id, name, email, company_id').eq('email', email.toLowerCase().trim());
+    const query = supabase.from('customers').select('id, name, email, company_id, preferred_language').eq('email', email.toLowerCase().trim());
     if (companyId) query.eq('company_id', companyId);
 
     const { data: customers } = await query;
@@ -625,9 +631,9 @@ export async function POST(request: NextRequest) {
     const portalBase = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://www.taskiguana.com';
     const portalUrl = `${portalBase}/portal?token=${rawToken}`;
 
-    // Get company name for email
+    // Company name (and language, the fallback for the customer's) for the email
     const { data: company } = await supabase
-      .from('companies').select('name').eq('id', customer.company_id).single();
+      .from('companies').select('name, preferred_language').eq('id', customer.company_id).single();
 
     // Send magic link email via Resend
     console.log(`[Portal] Magic link for ${email}: ${portalUrl}`);
@@ -636,6 +642,7 @@ export async function POST(request: NextRequest) {
         to: email,
         portalUrl,
         companyName: company?.name || 'your service provider',
+        lang: resolveCustomerLanguage(customer, company),
       });
     } catch (emailErr) {
       console.error('[Portal] Failed to send magic link email:', emailErr);

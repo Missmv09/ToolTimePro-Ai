@@ -2,6 +2,14 @@ import { Resend } from 'resend';
 import type { ToolResultEmail } from './growth-tool-results';
 import { digestHeadline, type WeeklyDigest } from './jenny-digest';
 import type { CrewDigest } from './crew-insights';
+import { translate, formatMoney, formatDate } from './customer-i18n';
+
+// Customer-facing emails go out in the customer's language. Callers pass
+// `lang` (from resolveCustomerLanguage(customer, company) in ./languages);
+// omitted, they send English. Words live in messages/<lang>/customer-email.json.
+type EmailLang = string | null | undefined;
+const et = (lang: EmailLang, key: string, vars?: Record<string, unknown>): string =>
+  translate(lang || 'en', `customerEmail.${key}`, vars);
 
 let resend: Resend | null = null;
 
@@ -55,7 +63,7 @@ function formatPlanName(plan: string): string {
 }
 
 // Shared branded email wrapper
-function emailLayout(content: string): string {
+function emailLayout(content: string, lang?: EmailLang): string {
   return `
     <div style="background-color: #f3f4f6; padding: 40px 0;">
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
@@ -72,11 +80,11 @@ function emailLayout(content: string): string {
         <!-- Footer -->
         <div style="background: #f9fafb; padding: 24px 40px; border-top: 1px solid #e5e7eb; text-align: center;">
           <p style="margin: 0 0 8px 0; color: #9ca3af; font-size: 13px;">
-            Questions? Email us at
+            ${et(lang, 'common.footerQuestions')}
             <a href="mailto:support@taskiguana.com" style="color: #2E9BFF; text-decoration: none;">support@taskiguana.com</a>
           </p>
           <p style="margin: 0; color: #d1d5db; font-size: 12px;">
-            Task Iguana &middot; Job management for field service teams
+            Task Iguana &middot; ${et(lang, 'common.footerTagline')}
           </p>
         </div>
       </div>
@@ -572,6 +580,99 @@ export async function sendTeamMemberWelcomeEmail({
   return data;
 }
 
+// Line items + totals shared by the invoice and quote emails.
+type EmailLineItem = { description: string; quantity: number; unit_price: number; total?: number; total_price?: number };
+
+function lineItemsTable(items: EmailLineItem[] | undefined, money: (n?: number | null) => string, lang: EmailLang): string {
+  if (!items || items.length === 0) return '';
+  const th = (align: string) =>
+    `style="padding: 10px 12px; text-align: ${align}; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb;"`;
+  const td = (align: string) =>
+    `style="padding: 10px 12px; border-bottom: 1px solid #e5e7eb; color: #374151; font-size: 14px;${align === 'left' ? '' : ` text-align: ${align};`}"`;
+  const rows = items.map((item) => {
+    const lineTotal = item.total ?? item.total_price ?? (Number(item.quantity) || 0) * (Number(item.unit_price) || 0);
+    return `
+      <tr>
+        <td ${td('left')}>${item.description}</td>
+        <td ${td('center')}>${item.quantity}</td>
+        <td ${td('right')}>${money(item.unit_price)}</td>
+        <td ${td('right')}>${money(lineTotal)}</td>
+      </tr>
+    `;
+  }).join('');
+  return `
+      <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin: 24px 0; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
+        <thead>
+          <tr style="background: #f9fafb;">
+            <th ${th('left')}>${et(lang, 'common.description')}</th>
+            <th ${th('center')}>${et(lang, 'common.qty')}</th>
+            <th ${th('right')}>${et(lang, 'common.rate')}</th>
+            <th ${th('right')}>${et(lang, 'common.amount')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows}
+        </tbody>
+      </table>
+    `;
+}
+
+function totalsTable(
+  { subtotal, discountAmount, taxAmount, taxRate, total, totalLabel }:
+  { subtotal?: number; discountAmount?: number; taxAmount?: number; taxRate?: number; total: number; totalLabel: string },
+  money: (n?: number | null) => string,
+  lang: EmailLang,
+): string {
+  if (subtotal === undefined || subtotal === total) return '';
+  return `
+      <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin: 0 0 24px 0;">
+        <tr>
+          <td style="padding: 6px 0; color: #6b7280; font-size: 14px;">${et(lang, 'common.subtotal')}</td>
+          <td style="padding: 6px 0; color: #374151; font-size: 14px; text-align: right;">${money(subtotal)}</td>
+        </tr>
+        ${discountAmount && discountAmount > 0 ? `
+        <tr>
+          <td style="padding: 6px 0; color: #16a34a; font-size: 14px;">${et(lang, 'common.discount')}</td>
+          <td style="padding: 6px 0; color: #16a34a; font-size: 14px; text-align: right;">-${money(discountAmount)}</td>
+        </tr>` : ''}
+        ${taxAmount && taxAmount > 0 ? `
+        <tr>
+          <td style="padding: 6px 0; color: #6b7280; font-size: 14px;">${taxRate ? et(lang, 'common.taxWithRate', { rate: taxRate }) : et(lang, 'common.tax')}</td>
+          <td style="padding: 6px 0; color: #374151; font-size: 14px; text-align: right;">${money(taxAmount)}</td>
+        </tr>` : ''}
+        <tr>
+          <td style="padding: 10px 0 6px 0; color: #111827; font-size: 16px; font-weight: 700; border-top: 2px solid #e5e7eb;">${totalLabel}</td>
+          <td style="padding: 10px 0 6px 0; color: #111827; font-size: 16px; font-weight: 700; text-align: right; border-top: 2px solid #e5e7eb;">${money(total)}</td>
+        </tr>
+      </table>
+    `;
+}
+
+function summaryRow(label: string, value: string, bold = false): string {
+  return `
+          <tr>
+            <td style="padding: 4px 0; color: #374151; font-size: 14px;"><strong>${label}</strong></td>
+            <td style="padding: 4px 0; color: #374151; font-size: 14px; text-align: right;${bold ? ' font-weight: 700;' : ''}">${value}</td>
+          </tr>`;
+}
+
+function notesBlock(notes: string | undefined, lang: EmailLang): string {
+  if (!notes) return '';
+  return `
+      <div style="background: #eff6ff; border-radius: 8px; padding: 16px; margin: 24px 0; border-left: 4px solid #3b82f6;">
+        <p style="margin: 0 0 4px 0; color: #1e40af; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">${et(lang, 'common.notes')}</p>
+        <p style="margin: 0; color: #374151; font-size: 14px; line-height: 1.6; white-space: pre-line;">${notes}</p>
+      </div>`;
+}
+
+function linkFallback(link: string, lang: EmailLang): string {
+  return `
+      <p style="color: #9ca3af; font-size: 13px; margin: 24px 0 0 0;">
+        ${et(lang, 'common.buttonFallback')}<br />
+        <a href="${link}" style="color: #3b82f6; word-break: break-all; font-size: 12px;">${link}</a>
+      </p>`;
+}
+
 // ============================================
 // Invoice Email (sent to customer with full context)
 // ============================================
@@ -590,6 +691,7 @@ export async function sendInvoiceEmail({
   notes,
   invoiceLink,
   companyName,
+  lang,
 }: {
   to: string;
   customerName: string;
@@ -606,111 +708,45 @@ export async function sendInvoiceEmail({
   notes?: string;
   invoiceLink: string;
   companyName?: string;
+  /** Customer's language ('en' | 'es'); English when omitted. */
+  lang?: string | null;
 }) {
   // Defensive: coerce to a number so a missing/undefined amount formats as
   // $0.00 instead of throwing (a formatting glitch must never abort the send).
-  const formatCurrency = (amount?: number | null) =>
-    `$${(Number(amount) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const formatCurrency = (amount?: number | null) => formatMoney(amount, lang || 'en');
 
   const formattedTotal = formatCurrency(total);
-  const formattedDueDate = dueDate
-    ? new Date(dueDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-    : null;
+  const formattedDueDate = dueDate ? formatDate(dueDate, lang || 'en') || null : null;
 
-  // Build line items table if items are available
-  let lineItemsHtml = '';
-  if (items && items.length > 0) {
-    const rows = items.map(item => {
-      const lineTotal = item.total ?? item.total_price ?? (Number(item.quantity) || 0) * (Number(item.unit_price) || 0);
-      return `
-      <tr>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #e5e7eb; color: #374151; font-size: 14px;">${item.description}</td>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #e5e7eb; color: #374151; font-size: 14px; text-align: center;">${item.quantity}</td>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #e5e7eb; color: #374151; font-size: 14px; text-align: right;">${formatCurrency(item.unit_price)}</td>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #e5e7eb; color: #374151; font-size: 14px; text-align: right;">${formatCurrency(lineTotal)}</td>
-      </tr>
-    `;
-    }).join('');
-
-    lineItemsHtml = `
-      <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin: 24px 0; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
-        <thead>
-          <tr style="background: #f9fafb;">
-            <th style="padding: 10px 12px; text-align: left; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb;">Description</th>
-            <th style="padding: 10px 12px; text-align: center; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb;">Qty</th>
-            <th style="padding: 10px 12px; text-align: right; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb;">Rate</th>
-            <th style="padding: 10px 12px; text-align: right; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb;">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows}
-        </tbody>
-      </table>
-    `;
-  }
-
-  // Build totals breakdown
-  let totalsHtml = '';
-  if (subtotal !== undefined && subtotal !== total) {
-    totalsHtml = `
-      <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin: 0 0 24px 0;">
-        <tr>
-          <td style="padding: 6px 0; color: #6b7280; font-size: 14px;">Subtotal</td>
-          <td style="padding: 6px 0; color: #374151; font-size: 14px; text-align: right;">${formatCurrency(subtotal)}</td>
-        </tr>
-        ${discountAmount && discountAmount > 0 ? `
-        <tr>
-          <td style="padding: 6px 0; color: #16a34a; font-size: 14px;">Discount</td>
-          <td style="padding: 6px 0; color: #16a34a; font-size: 14px; text-align: right;">-${formatCurrency(discountAmount)}</td>
-        </tr>` : ''}
-        ${taxAmount && taxAmount > 0 ? `
-        <tr>
-          <td style="padding: 6px 0; color: #6b7280; font-size: 14px;">Tax${taxRate ? ` (${taxRate}%)` : ''}</td>
-          <td style="padding: 6px 0; color: #374151; font-size: 14px; text-align: right;">${formatCurrency(taxAmount)}</td>
-        </tr>` : ''}
-        <tr>
-          <td style="padding: 10px 0 6px 0; color: #111827; font-size: 16px; font-weight: 700; border-top: 2px solid #e5e7eb;">Total Due</td>
-          <td style="padding: 10px 0 6px 0; color: #111827; font-size: 16px; font-weight: 700; text-align: right; border-top: 2px solid #e5e7eb;">${formattedTotal}</td>
-        </tr>
-      </table>
-    `;
-  }
+  const lineItemsHtml = lineItemsTable(items, formatCurrency, lang);
+  const totalsHtml = totalsTable(
+    { subtotal, discountAmount, taxAmount, taxRate, total, totalLabel: et(lang, 'invoice.totalDue') },
+    formatCurrency,
+    lang,
+  );
 
   const senderLabel = companyName || 'Task Iguana';
+  const subjectVars = { number: invoiceNumber, company: senderLabel, total: formattedTotal, date: formattedDueDate };
 
   const { data, error } = await getResend().emails.send({
     from: FROM_EMAIL,
     to,
-    subject: `Invoice ${invoiceNumber} from ${senderLabel} - ${formattedTotal}${formattedDueDate ? ` due by ${formattedDueDate}` : ''}`,
+    subject: formattedDueDate ? et(lang, 'invoice.subjectWithDue', subjectVars) : et(lang, 'invoice.subject', subjectVars),
     html: emailLayout(`
-      <h2 style="color: #111827; margin: 0 0 8px 0; font-size: 22px;">Hi ${customerName},</h2>
+      <h2 style="color: #111827; margin: 0 0 8px 0; font-size: 22px;">${et(lang, 'common.greeting', { name: customerName })}</h2>
       <p style="color: #6b7280; font-size: 15px; margin: 0 0 24px 0;">
-        ${senderLabel} has sent you an invoice.
+        ${et(lang, 'invoice.intro', { company: senderLabel })}
       </p>
 
       <div style="background: #f9fafb; border-radius: 8px; padding: 16px; margin: 20px 0;">
         <table cellpadding="0" cellspacing="0" border="0" width="100%">
           <tr>
-            <td style="color: #6b7280; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding-bottom: 8px;" colspan="2">Invoice Summary</td>
+            <td style="color: #6b7280; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding-bottom: 8px;" colspan="2">${et(lang, 'invoice.summary')}</td>
           </tr>
-          <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;"><strong>Invoice:</strong></td>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px; text-align: right;">${invoiceNumber}</td>
-          </tr>
-          <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;"><strong>Amount:</strong></td>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px; text-align: right; font-weight: 700;">${formattedTotal}</td>
-          </tr>
-          ${formattedDueDate ? `
-          <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;"><strong>Due Date:</strong></td>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px; text-align: right;">${formattedDueDate}</td>
-          </tr>` : ''}
-          ${companyName ? `
-          <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;"><strong>From:</strong></td>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px; text-align: right;">${companyName}</td>
-          </tr>` : ''}
+          ${summaryRow(et(lang, 'invoice.invoiceLabel'), invoiceNumber)}
+          ${summaryRow(et(lang, 'invoice.amountLabel'), formattedTotal, true)}
+          ${formattedDueDate ? summaryRow(et(lang, 'invoice.dueDateLabel'), formattedDueDate) : ''}
+          ${companyName ? summaryRow(et(lang, 'invoice.fromLabel'), companyName) : ''}
         </table>
       </div>
 
@@ -718,19 +754,12 @@ export async function sendInvoiceEmail({
 
       ${totalsHtml}
 
-      ${notes ? `
-      <div style="background: #eff6ff; border-radius: 8px; padding: 16px; margin: 24px 0; border-left: 4px solid #3b82f6;">
-        <p style="margin: 0 0 4px 0; color: #1e40af; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Notes</p>
-        <p style="margin: 0; color: #374151; font-size: 14px; line-height: 1.6; white-space: pre-line;">${notes}</p>
-      </div>` : ''}
+      ${notesBlock(notes, lang)}
 
-      ${ctaButton('View & Pay Invoice', invoiceLink, '#3b82f6')}
+      ${ctaButton(et(lang, 'invoice.cta'), invoiceLink, '#3b82f6')}
 
-      <p style="color: #9ca3af; font-size: 13px; margin: 24px 0 0 0;">
-        If the button doesn't work, paste this link into your browser:<br />
-        <a href="${invoiceLink}" style="color: #3b82f6; word-break: break-all; font-size: 12px;">${invoiceLink}</a>
-      </p>
-    `),
+      ${linkFallback(invoiceLink, lang)}
+    `, lang),
   });
 
   if (error) throw new Error(`Failed to send email: ${error.message}`);
@@ -755,6 +784,7 @@ export async function sendQuoteEmail({
   notes,
   quoteLink,
   companyName,
+  lang,
 }: {
   to: string;
   customerName: string;
@@ -769,106 +799,41 @@ export async function sendQuoteEmail({
   notes?: string;
   quoteLink: string;
   companyName?: string;
+  /** Customer's language ('en' | 'es'); English when omitted. */
+  lang?: string | null;
 }) {
-  const formattedTotal = `$${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  const formattedValidUntil = validUntil
-    ? new Date(validUntil).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-    : null;
+  const formatCurrency = (amount?: number | null) => formatMoney(amount, lang || 'en');
+  const formattedTotal = formatCurrency(total);
+  const formattedValidUntil = validUntil ? formatDate(validUntil, lang || 'en') || null : null;
 
-  const formatCurrency = (amount: number) =>
-    `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
-  // Build line items table if items are available
-  let lineItemsHtml = '';
-  if (items && items.length > 0) {
-    const rows = items.map(item => `
-      <tr>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #e5e7eb; color: #374151; font-size: 14px;">${item.description}</td>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #e5e7eb; color: #374151; font-size: 14px; text-align: center;">${item.quantity}</td>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #e5e7eb; color: #374151; font-size: 14px; text-align: right;">${formatCurrency(item.unit_price)}</td>
-        <td style="padding: 10px 12px; border-bottom: 1px solid #e5e7eb; color: #374151; font-size: 14px; text-align: right;">${formatCurrency(item.total)}</td>
-      </tr>
-    `).join('');
-
-    lineItemsHtml = `
-      <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin: 24px 0; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
-        <thead>
-          <tr style="background: #f9fafb;">
-            <th style="padding: 10px 12px; text-align: left; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb;">Description</th>
-            <th style="padding: 10px 12px; text-align: center; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb;">Qty</th>
-            <th style="padding: 10px 12px; text-align: right; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb;">Rate</th>
-            <th style="padding: 10px 12px; text-align: right; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb;">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows}
-        </tbody>
-      </table>
-    `;
-  }
-
-  // Build totals breakdown
-  let totalsHtml = '';
-  if (subtotal !== undefined && subtotal !== total) {
-    totalsHtml = `
-      <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin: 0 0 24px 0;">
-        <tr>
-          <td style="padding: 6px 0; color: #6b7280; font-size: 14px;">Subtotal</td>
-          <td style="padding: 6px 0; color: #374151; font-size: 14px; text-align: right;">${formatCurrency(subtotal)}</td>
-        </tr>
-        ${discountAmount && discountAmount > 0 ? `
-        <tr>
-          <td style="padding: 6px 0; color: #16a34a; font-size: 14px;">Discount</td>
-          <td style="padding: 6px 0; color: #16a34a; font-size: 14px; text-align: right;">-${formatCurrency(discountAmount)}</td>
-        </tr>` : ''}
-        ${taxAmount && taxAmount > 0 ? `
-        <tr>
-          <td style="padding: 6px 0; color: #6b7280; font-size: 14px;">Tax${taxRate ? ` (${taxRate}%)` : ''}</td>
-          <td style="padding: 6px 0; color: #374151; font-size: 14px; text-align: right;">${formatCurrency(taxAmount)}</td>
-        </tr>` : ''}
-        <tr>
-          <td style="padding: 10px 0 6px 0; color: #111827; font-size: 16px; font-weight: 700; border-top: 2px solid #e5e7eb;">Total</td>
-          <td style="padding: 10px 0 6px 0; color: #111827; font-size: 16px; font-weight: 700; text-align: right; border-top: 2px solid #e5e7eb;">${formattedTotal}</td>
-        </tr>
-      </table>
-    `;
-  }
+  const lineItemsHtml = lineItemsTable(items, formatCurrency, lang);
+  const totalsHtml = totalsTable(
+    { subtotal, discountAmount, taxAmount, taxRate, total, totalLabel: et(lang, 'common.total') },
+    formatCurrency,
+    lang,
+  );
 
   const senderLabel = companyName || 'Task Iguana';
 
   const { data, error } = await getResend().emails.send({
     from: FROM_EMAIL,
     to,
-    subject: `Quote ${quoteNumber} from ${senderLabel} - ${formattedTotal}`,
+    subject: et(lang, 'quote.subject', { number: quoteNumber, company: senderLabel, total: formattedTotal }),
     html: emailLayout(`
-      <h2 style="color: #111827; margin: 0 0 8px 0; font-size: 22px;">Hi ${customerName},</h2>
+      <h2 style="color: #111827; margin: 0 0 8px 0; font-size: 22px;">${et(lang, 'common.greeting', { name: customerName })}</h2>
       <p style="color: #6b7280; font-size: 15px; margin: 0 0 24px 0;">
-        ${senderLabel} has sent you a quote for your review.
+        ${et(lang, 'quote.intro', { company: senderLabel })}
       </p>
 
       <div style="background: #f9fafb; border-radius: 8px; padding: 16px; margin: 20px 0;">
         <table cellpadding="0" cellspacing="0" border="0" width="100%">
           <tr>
-            <td style="color: #6b7280; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding-bottom: 8px;" colspan="2">Quote Summary</td>
+            <td style="color: #6b7280; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding-bottom: 8px;" colspan="2">${et(lang, 'quote.summary')}</td>
           </tr>
-          <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;"><strong>Quote:</strong></td>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px; text-align: right;">${quoteNumber}</td>
-          </tr>
-          <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;"><strong>Amount:</strong></td>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px; text-align: right; font-weight: 700;">${formattedTotal}</td>
-          </tr>
-          ${formattedValidUntil ? `
-          <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;"><strong>Valid Until:</strong></td>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px; text-align: right;">${formattedValidUntil}</td>
-          </tr>` : ''}
-          ${companyName ? `
-          <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;"><strong>From:</strong></td>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px; text-align: right;">${companyName}</td>
-          </tr>` : ''}
+          ${summaryRow(et(lang, 'quote.quoteLabel'), quoteNumber)}
+          ${summaryRow(et(lang, 'quote.amountLabel'), formattedTotal, true)}
+          ${formattedValidUntil ? summaryRow(et(lang, 'quote.validUntilLabel'), formattedValidUntil) : ''}
+          ${companyName ? summaryRow(et(lang, 'quote.fromLabel'), companyName) : ''}
         </table>
       </div>
 
@@ -876,19 +841,12 @@ export async function sendQuoteEmail({
 
       ${totalsHtml}
 
-      ${notes ? `
-      <div style="background: #eff6ff; border-radius: 8px; padding: 16px; margin: 24px 0; border-left: 4px solid #3b82f6;">
-        <p style="margin: 0 0 4px 0; color: #1e40af; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">Notes</p>
-        <p style="margin: 0; color: #374151; font-size: 14px; line-height: 1.6; white-space: pre-line;">${notes}</p>
-      </div>` : ''}
+      ${notesBlock(notes, lang)}
 
-      ${ctaButton('View & Approve Quote', quoteLink, '#22c55e')}
+      ${ctaButton(et(lang, 'quote.cta'), quoteLink, '#22c55e')}
 
-      <p style="color: #9ca3af; font-size: 13px; margin: 24px 0 0 0;">
-        If the button doesn't work, paste this link into your browser:<br />
-        <a href="${quoteLink}" style="color: #3b82f6; word-break: break-all; font-size: 12px;">${quoteLink}</a>
-      </p>
-    `),
+      ${linkFallback(quoteLink, lang)}
+    `, lang),
   });
 
   if (error) throw new Error(`Failed to send email: ${error.message}`);
@@ -1032,6 +990,7 @@ export async function sendQuoteReminderEmail({
   companyName,
   companyPhone,
   reminderNumber = 1,
+  lang,
 }: {
   to: string;
   customerName: string;
@@ -1042,55 +1001,54 @@ export async function sendQuoteReminderEmail({
   companyName?: string;
   companyPhone?: string;
   reminderNumber?: number;
+  /** Customer's language ('en' | 'es'); English when omitted. */
+  lang?: string | null;
 }) {
-  const formattedTotal = `$${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  const formattedValidUntil = validUntil
-    ? new Date(`${validUntil}T00:00:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-    : null;
-  const from = companyName || 'Our team';
+  const formattedTotal = formatMoney(total, lang || 'en');
+  const formattedValidUntil = validUntil ? formatDate(validUntil, lang || 'en') || null : null;
+  const from = companyName || et(lang, 'common.ourTeam');
   const opener = reminderNumber > 1
-    ? `We wanted to check in one more time about your quote from ${from}.`
-    : `Just a friendly check-in on the quote ${from} sent you.`;
+    ? et(lang, 'quoteReminder.openerRepeat', { company: from })
+    : et(lang, 'quoteReminder.openerFirst', { company: from });
 
   const { data, error } = await getResend().emails.send({
     from: FROM_EMAIL,
     to,
-    subject: `Checking in on your ${formattedTotal} quote from ${from}`,
+    subject: et(lang, 'quoteReminder.subject', { total: formattedTotal, company: from }),
     html: emailLayout(`
-      <h2 style="color: #111827; margin: 0 0 8px 0; font-size: 22px;">Hi ${customerName},</h2>
+      <h2 style="color: #111827; margin: 0 0 8px 0; font-size: 22px;">${et(lang, 'common.greeting', { name: customerName })}</h2>
       <p style="color: #4b5563; font-size: 16px; line-height: 1.6; margin: 0 0 24px 0;">
-        ${opener} It is ready whenever you are, and you can approve it right from your phone.
+        ${opener} ${et(lang, 'quoteReminder.body')}
       </p>
 
       <div style="background: #f9fafb; border-radius: 8px; padding: 20px; margin: 24px 0;">
         <table style="width: 100%; border-collapse: collapse;">
           <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;"><strong>Quote #:</strong></td>
+            <td style="padding: 4px 0; color: #374151; font-size: 14px;"><strong>${et(lang, 'quoteReminder.quoteNumberLabel')}</strong></td>
             <td style="padding: 4px 0; color: #374151; font-size: 14px; text-align: right;">${quoteNumber}</td>
           </tr>
           <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;"><strong>Total:</strong></td>
+            <td style="padding: 4px 0; color: #374151; font-size: 14px;"><strong>${et(lang, 'quoteReminder.totalLabel')}</strong></td>
             <td style="padding: 4px 0; color: #111827; font-size: 16px; font-weight: 700; text-align: right;">${formattedTotal}</td>
           </tr>
           ${formattedValidUntil ? `
           <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;"><strong>Valid Until:</strong></td>
+            <td style="padding: 4px 0; color: #374151; font-size: 14px;"><strong>${et(lang, 'quoteReminder.validUntilLabel')}</strong></td>
             <td style="padding: 4px 0; color: #374151; font-size: 14px; text-align: right;">${formattedValidUntil}</td>
           </tr>` : ''}
         </table>
       </div>
 
-      ${ctaButton('View & Approve Quote', quoteLink, '#22c55e')}
+      ${ctaButton(et(lang, 'quoteReminder.cta'), quoteLink, '#22c55e')}
 
       <p style="color: #4b5563; font-size: 15px; line-height: 1.6; margin: 24px 0 0 0;">
-        Have questions or want to change something? Just reply to this email${companyPhone ? ` or call ${from} at ${companyPhone}` : ''}.
+        ${companyPhone
+          ? et(lang, 'quoteReminder.questionsWithPhone', { company: from, phone: companyPhone })
+          : et(lang, 'quoteReminder.questions')}
       </p>
 
-      <p style="color: #9ca3af; font-size: 13px; margin: 24px 0 0 0;">
-        If the button doesn't work, paste this link into your browser:<br />
-        <a href="${quoteLink}" style="color: #3b82f6; word-break: break-all; font-size: 12px;">${quoteLink}</a>
-      </p>
-    `),
+      ${linkFallback(quoteLink, lang)}
+    `, lang),
   });
 
   if (error) throw new Error(`Failed to send email: ${error.message}`);
@@ -1180,6 +1138,7 @@ export async function sendQuoteAcceptedEmail({
   total,
   companyName,
   companyPhone,
+  lang,
 }: {
   to: string;
   customerName: string;
@@ -1187,48 +1146,53 @@ export async function sendQuoteAcceptedEmail({
   total: number;
   companyName: string;
   companyPhone?: string;
+  /** Customer's language ('en' | 'es'); English when omitted. */
+  lang?: string | null;
 }) {
-  const formattedTotal = `$${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const formattedTotal = formatMoney(total, lang || 'en');
+  const phoneLink = companyPhone
+    ? `<a href="tel:${companyPhone}" style="color: #3b82f6; font-weight: 600;">${companyPhone}</a>`
+    : '';
 
   const { data, error } = await getResend().emails.send({
     from: FROM_EMAIL,
     to,
-    subject: `Quote ${quoteNumber} Confirmed - Thank you!`,
+    subject: et(lang, 'quoteAccepted.subject', { number: quoteNumber }),
     html: emailLayout(`
       <div style="text-align: center; margin-bottom: 24px;">
         <div style="font-size: 48px; margin-bottom: 8px;">&#10003;</div>
-        <h2 style="color: #16a34a; margin: 0 0 8px 0; font-size: 24px;">Quote Accepted!</h2>
+        <h2 style="color: #16a34a; margin: 0 0 8px 0; font-size: 24px;">${et(lang, 'quoteAccepted.heading')}</h2>
       </div>
 
       <p style="color: #4b5563; font-size: 16px; line-height: 1.6;">
-        Hi ${customerName}, thank you for accepting the quote! This email confirms your approval.
+        ${et(lang, 'quoteAccepted.body', { name: customerName })}
       </p>
 
       <div style="background: #f0fdf4; border-radius: 8px; padding: 20px; margin: 24px 0; border-left: 4px solid #22c55e;">
         <table cellpadding="0" cellspacing="0" border="0" width="100%">
           <tr>
-            <td style="padding: 4px 0; color: #6b7280; font-size: 14px;">Quote #</td>
+            <td style="padding: 4px 0; color: #6b7280; font-size: 14px;">${et(lang, 'quoteAccepted.quoteNumberLabel')}</td>
             <td style="padding: 4px 0; color: #111827; font-size: 14px; font-weight: 600; text-align: right;">${quoteNumber}</td>
           </tr>
           <tr>
-            <td style="padding: 4px 0; color: #6b7280; font-size: 14px;">From</td>
+            <td style="padding: 4px 0; color: #6b7280; font-size: 14px;">${et(lang, 'quoteAccepted.fromLabel')}</td>
             <td style="padding: 4px 0; color: #111827; font-size: 14px; font-weight: 600; text-align: right;">${companyName}</td>
           </tr>
           <tr>
-            <td style="padding: 8px 0 4px 0; color: #6b7280; font-size: 14px; border-top: 1px solid #bbf7d0;">Total</td>
+            <td style="padding: 8px 0 4px 0; color: #6b7280; font-size: 14px; border-top: 1px solid #bbf7d0;">${et(lang, 'quoteAccepted.totalLabel')}</td>
             <td style="padding: 8px 0 4px 0; color: #111827; font-size: 20px; font-weight: 700; text-align: right; border-top: 1px solid #bbf7d0;">${formattedTotal}</td>
           </tr>
         </table>
       </div>
 
       <p style="color: #4b5563; font-size: 15px; line-height: 1.6;">
-        We'll be in touch shortly to schedule your service.${companyPhone ? ` If you have any questions, call us at <a href="tel:${companyPhone}" style="color: #3b82f6; font-weight: 600;">${companyPhone}</a>.` : ''}
+        ${et(lang, 'quoteAccepted.nextSteps')}${companyPhone ? ` ${et(lang, 'quoteAccepted.callUs', { phone: phoneLink })}` : ''}
       </p>
 
       <p style="color: #9ca3af; font-size: 13px; text-align: center; margin-top: 24px;">
-        Please keep this email for your records.
+        ${et(lang, 'quoteAccepted.keepForRecords')}
       </p>
-    `),
+    `, lang),
   });
 
   if (error) throw new Error(`Failed to send email: ${error.message}`);
@@ -1312,34 +1276,34 @@ export async function sendPortalMagicLinkEmail({
   to,
   portalUrl,
   companyName,
+  lang,
 }: {
   to: string;
   portalUrl: string;
   companyName: string;
+  /** Customer's language ('en' | 'es'); English when omitted. */
+  lang?: string | null;
 }) {
   const { data, error } = await getResend().emails.send({
     from: FROM_EMAIL,
     to,
-    subject: `Your ${companyName} customer portal login link`,
+    subject: et(lang, 'portalLink.subject', { company: companyName }),
     html: emailLayout(`
-      <h2 style="color: #111827; margin: 0 0 8px 0; font-size: 22px;">Your Portal Login Link</h2>
+      <h2 style="color: #111827; margin: 0 0 8px 0; font-size: 22px;">${et(lang, 'portalLink.heading')}</h2>
       <p style="color: #6b7280; font-size: 15px; margin: 0 0 24px 0;">
-        You requested access to the <strong>${companyName}</strong> customer portal. Click the button below to log in.
+        ${et(lang, 'portalLink.intro', { company: `<strong>${companyName}</strong>` })}
       </p>
 
-      ${ctaButton('Open Customer Portal', portalUrl)}
+      ${ctaButton(et(lang, 'portalLink.cta'), portalUrl)}
 
       <div style="background: #fefce8; border-radius: 8px; padding: 16px; margin: 24px 0; border-left: 4px solid #eab308;">
         <p style="margin: 0; color: #854d0e; font-size: 14px;">
-          This link expires in 24 hours. If you didn't request this, you can safely ignore this email.
+          ${et(lang, 'portalLink.expiry')}
         </p>
       </div>
 
-      <p style="color: #9ca3af; font-size: 13px; margin: 24px 0 0 0;">
-        If the button doesn't work, paste this link into your browser:<br />
-        <a href="${portalUrl}" style="color: #3b82f6; word-break: break-all; font-size: 12px;">${portalUrl}</a>
-      </p>
-    `),
+      ${linkFallback(portalUrl, lang)}
+    `, lang),
   });
 
   if (error) throw new Error(`Failed to send portal magic link email: ${error.message}`);
@@ -1677,6 +1641,7 @@ export async function sendPaymentReceiptEmail({
   bookingLink,
   cardSaved = false,
   cardLast4,
+  lang,
 }: {
   to: string;
   customerName: string;
@@ -1696,17 +1661,20 @@ export async function sendPaymentReceiptEmail({
   bookingLink?: string | null;
   cardSaved?: boolean;
   cardLast4?: string | null;
+  /** Customer's language ('en' | 'es'); English when omitted. */
+  lang?: string | null;
 }) {
-  const formatCurrency = (amount?: number | null) =>
-    `$${(Number(amount) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const formatCurrency = (amount?: number | null) => formatMoney(amount, lang || 'en');
   const escape = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const r = (key: string, vars?: Record<string, unknown>) => et(lang, `receipt.${key}`, vars);
 
-  const firstName = (customerName || 'there').split(' ')[0];
-  const paidDate = new Date(paidAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const firstName = (customerName || et(lang, 'common.there')).split(' ')[0];
+  const paidDate = formatDate(paidAt, lang || 'en');
   const isDeposit = kind === 'deposit' || balanceDue > 0;
+  const subjectVars = { amount: formatCurrency(amountPaid), company: companyName, balance: formatCurrency(balanceDue) };
   const subject = isDeposit
-    ? `${kind === 'deposit' ? 'Deposit' : 'Payment'} received - ${formatCurrency(amountPaid)} to ${companyName} (${formatCurrency(balanceDue)} remaining)`
-    : `Receipt from ${companyName} - ${formatCurrency(amountPaid)} paid`;
+    ? r(kind === 'deposit' ? 'subjectDeposit' : 'subjectPartial', subjectVars)
+    : r('subjectPaid', subjectVars);
 
   const lineItemsHtml =
     items && items.length > 0
@@ -1714,9 +1682,9 @@ export async function sendPaymentReceiptEmail({
       <table cellpadding="0" cellspacing="0" border="0" width="100%" style="margin: 20px 0; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
         <thead>
           <tr style="background: #f9fafb;">
-            <th style="padding: 10px 12px; text-align: left; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb;">Item</th>
-            <th style="padding: 10px 12px; text-align: center; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb;">Qty</th>
-            <th style="padding: 10px 12px; text-align: right; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb;">Amount</th>
+            <th style="padding: 10px 12px; text-align: left; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb;">${et(lang, 'common.item')}</th>
+            <th style="padding: 10px 12px; text-align: center; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb;">${et(lang, 'common.qty')}</th>
+            <th style="padding: 10px 12px; text-align: right; color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb;">${et(lang, 'common.amount')}</th>
           </tr>
         </thead>
         <tbody>
@@ -1735,27 +1703,45 @@ export async function sendPaymentReceiptEmail({
       </table>`
       : '';
 
+  const emailLink = companyEmail
+    ? `<a href="mailto:${escape(companyEmail)}" style="color: #2E9BFF; text-decoration: none;">${escape(companyEmail)}</a>`
+    : '';
+  const phoneLink = companyPhone
+    ? `<a href="tel:${escape(companyPhone)}" style="color: #2E9BFF; text-decoration: none;">${escape(companyPhone)}</a>`
+    : '';
+
   const nextStepsHtml = `
       <div style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; margin: 28px 0 8px 0;">
-        <p style="margin: 0 0 12px 0; color: #111827; font-weight: 700; font-size: 15px;">What's next</p>
+        <p style="margin: 0 0 12px 0; color: #111827; font-weight: 700; font-size: 15px;">${r('whatsNext')}</p>
         ${bookingLink ? `
         <p style="margin: 0 0 10px 0; color: #374151; font-size: 14px; line-height: 1.6;">
-          <strong>Need us again?</strong> Book your next visit online in under a minute:<br />
-          <a href="${bookingLink}" style="color: #2E9BFF; text-decoration: none; font-weight: 600;">Book your next service &rarr;</a>
+          <strong>${r('needUsAgain')}</strong> ${r('bookOnline')}<br />
+          <a href="${bookingLink}" style="color: #2E9BFF; text-decoration: none; font-weight: 600;">${r('bookLink')}</a>
         </p>` : ''}
         ${companyPhone ? `
         <p style="margin: 0 0 10px 0; color: #374151; font-size: 14px; line-height: 1.6;">
-          <strong>Questions about this receipt?</strong> Call or text ${escape(companyName)} at
-          <a href="tel:${escape(companyPhone)}" style="color: #2E9BFF; text-decoration: none;">${escape(companyPhone)}</a>${companyEmail ? ` or email <a href="mailto:${escape(companyEmail)}" style="color: #2E9BFF; text-decoration: none;">${escape(companyEmail)}</a>` : ''}.
+          <strong>${r('questions')}</strong> ${r('callOrText', { company: escape(companyName), phone: phoneLink })}${companyEmail ? ` ${r('orEmail', { email: emailLink })}` : ''}.
         </p>` : companyEmail ? `
         <p style="margin: 0 0 10px 0; color: #374151; font-size: 14px; line-height: 1.6;">
-          <strong>Questions about this receipt?</strong> Email <a href="mailto:${escape(companyEmail)}" style="color: #2E9BFF; text-decoration: none;">${escape(companyEmail)}</a>.
+          <strong>${r('questions')}</strong> ${r('emailUs', { email: emailLink })}
         </p>` : ''}
         ${cardSaved ? `
         <p style="margin: 0; color: #6b7280; font-size: 13px; line-height: 1.6;">
-          Your card${cardLast4 ? ` ending in ${escape(cardLast4)}` : ''} is saved for future services with ${escape(companyName)}. Contact them any time to remove it.
+          ${cardLast4
+            ? r('cardSavedLast4', { last4: escape(cardLast4), company: escape(companyName) })
+            : r('cardSaved', { company: escape(companyName) })}
         </p>` : ''}
       </div>`;
+
+  const row = (label: string, value: string, opts: { valueStyle?: string; labelStyle?: string; top?: boolean } = {}) => {
+    const pad = opts.top ? 'padding: 10px 0 4px 0;' : 'padding: 4px 0;';
+    const border = opts.top ? ' border-top: 1px solid #e5e7eb;' : '';
+    return `
+          <tr>
+            <td style="${pad} ${opts.labelStyle || 'color: #374151; font-size: 14px;'}${border}">${label}</td>
+            <td style="${pad} ${opts.valueStyle || 'color: #374151; font-size: 14px;'} text-align: right;${border}">${value}</td>
+          </tr>`;
+  };
 
   const { data, error } = await getResend().emails.send({
     from: FROM_EMAIL,
@@ -1766,60 +1752,43 @@ export async function sendPaymentReceiptEmail({
         <div style="display: inline-block; width: 56px; height: 56px; line-height: 56px; border-radius: 50%; background: #dcfce7; color: #16a34a; font-size: 28px; font-weight: 700;">&#10003;</div>
       </div>
       <h2 style="color: #111827; margin: 0 0 8px 0; font-size: 22px; text-align: center;">
-        ${kind === 'deposit' ? 'Deposit received' : 'Payment received'} &mdash; thank you, ${escape(firstName)}!
+        ${r(kind === 'deposit' ? 'headingDeposit' : 'headingPayment', { name: escape(firstName) })}
       </h2>
       <p style="color: #6b7280; font-size: 15px; margin: 0 0 24px 0; text-align: center;">
-        This is your receipt from <strong>${escape(companyName)}</strong>.
+        ${r('intro', { company: `<strong>${escape(companyName)}</strong>` })}
       </p>
 
       <div style="background: #f9fafb; border-radius: 8px; padding: 16px 20px; margin: 20px 0;">
         <table cellpadding="0" cellspacing="0" border="0" width="100%">
-          <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;">Amount paid</td>
-            <td style="padding: 4px 0; color: #111827; font-size: 18px; text-align: right; font-weight: 700;">${formatCurrency(amountPaid)}</td>
-          </tr>
-          <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;">Date</td>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px; text-align: right;">${paidDate}</td>
-          </tr>
-          <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;">Paid with</td>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px; text-align: right;">${escape(paymentLabel)}</td>
-          </tr>
-          <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;">Invoice</td>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px; text-align: right;">${escape(invoiceNumber)}</td>
-          </tr>
-          ${isDeposit ? `
-          <tr>
-            <td style="padding: 10px 0 4px 0; color: #374151; font-size: 14px; border-top: 1px solid #e5e7eb;">Invoice total</td>
-            <td style="padding: 10px 0 4px 0; color: #374151; font-size: 14px; text-align: right; border-top: 1px solid #e5e7eb;">${formatCurrency(total)}</td>
-          </tr>
-          <tr>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px;">Paid to date</td>
-            <td style="padding: 4px 0; color: #374151; font-size: 14px; text-align: right;">${formatCurrency(amountPaidToDate)}</td>
-          </tr>
-          <tr>
-            <td style="padding: 4px 0; color: #b45309; font-size: 14px; font-weight: 600;">Balance due${kind === 'deposit' ? ' on completion' : ''}</td>
-            <td style="padding: 4px 0; color: #b45309; font-size: 14px; text-align: right; font-weight: 700;">${formatCurrency(balanceDue)}</td>
-          </tr>` : `
-          <tr>
-            <td style="padding: 10px 0 4px 0; color: #16a34a; font-size: 14px; font-weight: 600; border-top: 1px solid #e5e7eb;">Balance</td>
-            <td style="padding: 10px 0 4px 0; color: #16a34a; font-size: 14px; text-align: right; font-weight: 700; border-top: 1px solid #e5e7eb;">Paid in full</td>
-          </tr>`}
+          ${row(r('amountPaid'), formatCurrency(amountPaid), { valueStyle: 'color: #111827; font-size: 18px; font-weight: 700;' })}
+          ${row(r('date'), paidDate)}
+          ${row(r('paidWith'), escape(paymentLabel))}
+          ${row(r('invoice'), escape(invoiceNumber))}
+          ${isDeposit
+            ? row(r('invoiceTotal'), formatCurrency(total), { top: true }) +
+              row(r('paidToDate'), formatCurrency(amountPaidToDate)) +
+              row(r(kind === 'deposit' ? 'balanceDueOnCompletion' : 'balanceDue'), formatCurrency(balanceDue), {
+                labelStyle: 'color: #b45309; font-size: 14px; font-weight: 600;',
+                valueStyle: 'color: #b45309; font-size: 14px; font-weight: 700;',
+              })
+            : row(r('balance'), r('paidInFull'), {
+                top: true,
+                labelStyle: 'color: #16a34a; font-size: 14px; font-weight: 600;',
+                valueStyle: 'color: #16a34a; font-size: 14px; font-weight: 700;',
+              })}
         </table>
       </div>
 
       ${lineItemsHtml}
 
-      ${ctaButton(isDeposit ? 'View invoice' : 'View receipt', invoiceLink, '#16a34a')}
+      ${ctaButton(r(isDeposit ? 'ctaInvoice' : 'ctaReceipt'), invoiceLink, '#16a34a')}
 
       ${nextStepsHtml}
 
       <p style="color: #9ca3af; font-size: 12px; margin: 24px 0 0 0;">
-        Keep this email for your records. Sent on behalf of ${escape(companyName)} via Task Iguana.
+        ${r('footer', { company: escape(companyName) })}
       </p>
-    `),
+    `, lang),
   });
 
   if (error) throw new Error(`Failed to send email: ${error.message}`);
@@ -1837,6 +1806,7 @@ export async function sendReviewRequestEmail({
   reviewLink,
   platformLabel,
   bookingLink,
+  lang,
 }: {
   to: string;
   customerName: string;
@@ -1845,34 +1815,38 @@ export async function sendReviewRequestEmail({
   reviewLink?: string | null;
   platformLabel?: string | null;
   bookingLink?: string | null;
+  /** Customer's language ('en' | 'es'); English when omitted. */
+  lang?: string | null;
 }) {
   const escape = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const firstName = (customerName || 'there').split(' ')[0];
+  const r = (key: string, vars?: Record<string, unknown>) => et(lang, `review.${key}`, vars);
+  const firstName = (customerName || et(lang, 'common.there')).split(' ')[0];
+  const platform = platformLabel ? escape(platformLabel) : '';
 
   const { data, error } = await getResend().emails.send({
     from: FROM_EMAIL,
     to,
-    subject: `How did we do, ${firstName}?`,
+    subject: r('subject', { name: firstName }),
     html: emailLayout(`
-      <h2 style="color: #111827; margin: 0 0 8px 0; font-size: 22px;">Thanks for choosing ${escape(companyName)}, ${escape(firstName)}!</h2>
+      <h2 style="color: #111827; margin: 0 0 8px 0; font-size: 22px;">${r('heading', { company: escape(companyName), name: escape(firstName) })}</h2>
       <p style="color: #4b5563; font-size: 16px; line-height: 1.6; margin: 0 0 8px 0;">
-        We hope everything went smoothly. ${reviewLink
-          ? `If you have a minute, a quick ${platformLabel ? `${escape(platformLabel)} ` : ''}review helps other homeowners find us and means a lot to our small team.`
-          : 'If you have a minute, reply to this email and let us know how we did. Your feedback goes straight to the team.'}
+        ${r('intro')} ${reviewLink
+          ? platform ? r('withPlatform', { platform }) : r('withLink')
+          : r('noLink')}
       </p>
 
-      ${reviewLink ? ctaButton(`Leave a ${platformLabel ? `${escape(platformLabel)} ` : ''}review`, reviewLink, '#f59e0b') : ''}
+      ${reviewLink ? ctaButton(platform ? r('ctaPlatform', { platform }) : r('cta'), reviewLink, '#f59e0b') : ''}
 
       ${reviewLink ? `
       <p style="color: #6b7280; font-size: 14px; line-height: 1.6; margin: 0 0 16px 0; text-align: center;">
-        Not happy with something? Please tell us first &mdash; reply to this email and we'll make it right.
+        ${r('unhappy')}
       </p>` : ''}
 
       ${bookingLink ? `
       <p style="color: #6b7280; font-size: 14px; line-height: 1.6; margin: 24px 0 0 0; text-align: center;">
-        Need us again? <a href="${bookingLink}" style="color: #2E9BFF; text-decoration: none; font-weight: 600;">Book your next service</a>
+        ${r('needUsAgain')} <a href="${bookingLink}" style="color: #2E9BFF; text-decoration: none; font-weight: 600;">${r('book')}</a>
       </p>` : ''}
-    `),
+    `, lang),
   });
 
   if (error) throw new Error(`Failed to send email: ${error.message}`);

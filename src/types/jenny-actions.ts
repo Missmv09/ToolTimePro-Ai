@@ -96,6 +96,7 @@ export interface LeadFollowUpConfig {
   messages: {
     day: number;
     sms_template: string;
+    sms_template_es?: string; // Optional Spanish wording; blank = built-in Spanish
     email_subject: string;
     email_body: string;
   }[];
@@ -177,6 +178,7 @@ export interface QuoteFollowUpConfig {
   channel: 'sms' | 'email' | 'both'; // SMS only ever goes to opted-in customers
   max_per_run: number; // Cap per cron run so a backlog trickles out
   sms_template: string; // {customer_name} {company_name} {total} {quote_link} {phone}
+  sms_template_es?: string; // Optional Spanish wording for Spanish customers; blank = built-in Spanish
 }
 
 // Contractor Payment Config
@@ -198,6 +200,7 @@ export interface CustomerReactivationConfig {
   cooldown_days: number; // Never text the same customer twice within this window
   max_per_run: number; // Cap per cron run so a big backlog trickles out
   sms_template: string; // {customer_name} {company_name} {last_service} {phone}
+  sms_template_es?: string; // Optional Spanish wording for Spanish customers; blank = built-in Spanish
 }
 
 // Default configs for new companies

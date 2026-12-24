@@ -131,4 +131,19 @@ describe('handleQuoteReply', () => {
     expect(r.reply).toMatch(/Excelente/);
     expect(r.ownerTitle).toMatch(/aceptada/);
   });
+
+  it("answers in the customer's saved language even when the text reads as English", async () => {
+    const r = await handleQuoteReply({
+      supabase: sb as never, companyId: 'co', companyName: 'Acme',
+      customer: { ...customer, preferred_language: 'es' }, quote, body: 'ok', lang: 'en', now: NOW,
+    });
+    expect(r.intent).toBe('accept');
+    expect(r.reply).toBe('¡Excelente, gracias Jane! Acme se comunicará pronto para agendar el trabajo.');
+    // The owner's notification still follows the conversation language.
+    expect(r.ownerTitle).toBe('Quote accepted by text');
+  });
+
+  it('does not leave a dangling space when a Spanish customer has no name', () => {
+    expect(quoteReplyStrings('es', 'Acme', null).accepted).toBe('¡Excelente, gracias! Acme se comunicará pronto para agendar el trabajo.');
+  });
 });

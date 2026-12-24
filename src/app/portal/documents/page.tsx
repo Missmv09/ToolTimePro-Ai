@@ -11,7 +11,8 @@ import {
   File,
   Calendar,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { localeFor } from '@/lib/languages';
 
 interface Document {
   id: string;
@@ -37,6 +38,8 @@ export default function PortalDocuments() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<string>('all');
   const t = useTranslations('portal.documents');
+  // Dates in the customer's locale (en-US / es-US).
+  const intlLocale = localeFor(useLocale());
 
   const DOC_TYPE_CONFIG: Record<string, { label: string; icon: typeof FileText; color: string }> = {
     contract: { label: t('typeContract'), icon: FileCheck, color: 'text-blue-600 bg-blue-50' },
@@ -128,7 +131,7 @@ export default function PortalDocuments() {
                         </span>
                         <span className="text-xs text-gray-400 flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
-                          {new Date(doc.created_at).toLocaleDateString()}
+                          {new Date(doc.created_at).toLocaleDateString(intlLocale)}
                         </span>
                         {doc.file_size && (
                           <span className="text-xs text-gray-400">{formatFileSize(doc.file_size)}</span>

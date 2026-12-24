@@ -1,7 +1,16 @@
 import { createClient } from '@supabase/supabase-js';
 import { runJennyAgent } from '@/lib/jenny-sms-agent';
 import { createBooking } from '@/lib/booking-core';
-import { classifyKeyword, detectLanguage, resolveReplyLanguage, t } from '@/lib/jenny-language';
+import {
+  classifyKeyword,
+  detectCustomerLanguage,
+  detectLanguage,
+  isCarrierHandledStop,
+  keywordLanguage,
+  rememberCustomerLanguage,
+  resolveReplyLanguage,
+  t,
+} from '@/lib/jenny-language';
 import { notifyOperatorInApp, notifyOperatorSMS } from '@/lib/jenny-notify';
 import { resolveCompanyByNumber } from '@/lib/jenny-company';
 import { getUpcomingBookings, isDuplicate, rescheduleBooking, cancelBooking } from '@/lib/jenny-bookings';
@@ -57,7 +66,7 @@ async function findCustomerByPhone(supabase, companyId, from) {
   if (cleanPhone.length < 7) return null;
   const { data } = await supabase
     .from('customers')
-    .select('id, name')
+    .select('id, name, preferred_language')
     .eq('company_id', companyId)
     .or(`phone.ilike.%${cleanPhone}%`)
     .limit(1)
@@ -147,7 +156,7 @@ export async function POST(request) {
       const cleanPhone = from.replace(/\D/g, '').slice(-10);
       const { data: customer } = await supabase
         .from('customers')
-        .select('id, name')
+        .select('id, name, preferred_language')
         .eq('company_id', companyId)
         .or(`phone.ilike.%${cleanPhone}%`)
         .limit(1)
@@ -202,17 +211,22 @@ export async function POST(request) {
 
     // ── Opt-out / opt-in / help keywords (compliance) ──────────────────────
     const keyword = classifyKeyword(body);
-    const kwLang = resolveReplyLanguage(detectLanguage(body), settings?.language);
+    // A Spanish keyword (ALTO, AYUDA) gets a Spanish answer.
+    const kwLang = keywordLanguage(body) || resolveReplyLanguage(detectLanguage(body), settings?.language);
     if (keyword === 'stop') {
-      // Mark the customer opted out; Twilio also blocks further sends.
+      // Mark the customer opted out; every customer text checks sms_consent.
       const cleanPhone = from.replace(/\D/g, '').slice(-10);
       await supabase
         .from('customers')
         .update({ sms_consent: false })
         .eq('company_id', companyId)
         .ilike('phone', `%${cleanPhone}%`);
-      // Twilio auto-responds to STOP; return empty to avoid a double reply.
-      return twiml(null);
+      // Twilio auto-responds to (and blocks after) its own English keywords;
+      // return empty then to avoid a double reply. It ignores ALTO and the
+      // other Spanish words, so confirm those ourselves.
+      if (isCarrierHandledStop(body)) return twiml(null);
+      await logOutbound(t(kwLang).optOutConfirm);
+      return twiml(t(kwLang).optOutConfirm);
     }
     if (keyword === 'help') {
       await logOutbound(t(kwLang).help);
@@ -226,6 +240,13 @@ export async function POST(request) {
     // owner as a question. Runs even during a human takeover so a "yes" is
     // never missed, but stays silent then so Jenny does not talk over the owner.
     const quoteCustomer = knownCustomer || (await findCustomerByPhone(supabase, companyId, from));
+
+    // Remember the language they text in, if no one has set one for them yet
+    // (the customer form's choice always wins).
+    if (quoteCustomer && !quoteCustomer.preferred_language) {
+      await rememberCustomerLanguage(supabase, quoteCustomer.id, detectCustomerLanguage(body));
+    }
+
     if (quoteCustomer) {
       const quoteInPlay = await findQuoteInPlay(supabase, companyId, quoteCustomer.id);
       if (quoteInPlay) {
@@ -427,6 +448,10 @@ export async function POST(request) {
         notes: `${b.notes || ''} (booked via Jenny AI SMS)`.trim(),
         smsConsent: true, // they texted us first — they initiated the conversation
         source: 'jenny_sms',
+        // The language they have been texting in (only fills an empty one).
+        preferredLanguage: detectCustomerLanguage(
+          [...history.filter((h) => h.role === 'user').map((h) => h.content), body].join(' ')
+        ),
         autoAdvance: true,
       });
 
@@ -468,6 +493,13 @@ export async function POST(request) {
           serviceName: b.serviceName,
           scheduledDate: bookingRes.booking.date,
           channel: 'sms',
+          // The customer's saved language, else what they have been texting in.
+          lang:
+            (quoteCustomer && quoteCustomer.preferred_language) ||
+            detectCustomerLanguage(
+              [...history.filter((h) => h.role === 'user').map((h) => h.content), body].join(' ')
+            ) ||
+            undefined,
           operatorLanguage: opLang,
         });
         await logOutbound(result.reply);

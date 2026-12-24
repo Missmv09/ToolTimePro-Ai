@@ -11,6 +11,8 @@ interface Service {
   id: string
   name: string
   description: string | null
+  name_es?: string | null
+  description_es?: string | null
   default_price: number | null
   duration_minutes: number
   is_active: boolean
@@ -27,6 +29,8 @@ export default function ServicesPage() {
   const [formData, setFormData] = useState({
     name: '',
     description: '',
+    name_es: '',
+    description_es: '',
     price: '',
     duration_minutes: 60,
     is_active: true,
@@ -77,6 +81,8 @@ export default function ServicesPage() {
       setFormData({
         name: service.name,
         description: service.description || '',
+        name_es: service.name_es || '',
+        description_es: service.description_es || '',
         price: service.default_price?.toString() || '',
         duration_minutes: service.duration_minutes || 60,
         is_active: service.is_active,
@@ -87,6 +93,8 @@ export default function ServicesPage() {
       setFormData({
         name: '',
         description: '',
+        name_es: '',
+        description_es: '',
         price: '',
         duration_minutes: 60,
         is_active: true,
@@ -110,6 +118,13 @@ export default function ServicesPage() {
       company_id: companyId,
       name: formData.name,
       description: formData.description || null,
+      // Optional Spanish text; blank means "use the English name/description".
+      // Only sent when filled in or already set, so saving still works before
+      // the language migration is applied.
+      ...(formData.name_es.trim() || editingService?.name_es ? { name_es: formData.name_es.trim() || null } : {}),
+      ...(formData.description_es.trim() || editingService?.description_es
+        ? { description_es: formData.description_es.trim() || null }
+        : {}),
       default_price: formData.price ? parseFloat(formData.price) : null,
       duration_minutes: formData.duration_minutes,
       is_active: formData.is_active,
@@ -379,6 +394,33 @@ export default function ServicesPage() {
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   placeholder="What's included in this service?"
                 />
+              </div>
+
+              <div className="rounded-lg border border-gray-200 p-3 space-y-3">
+                <p className="text-xs text-gray-500">
+                  Español (optional) — shown to Spanish-speaking customers. Leave blank to use the English text.
+                </p>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Name in Spanish / Nombre en español</label>
+                  <input
+                    type="text"
+                    lang="es"
+                    value={formData.name_es}
+                    onChange={(e) => setFormData({ ...formData, name_es: e.target.value })}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    placeholder="e.g. Corte de césped"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Description in Spanish / Descripción en español</label>
+                  <textarea
+                    lang="es"
+                    value={formData.description_es}
+                    onChange={(e) => setFormData({ ...formData, description_es: e.target.value })}
+                    rows={2}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">

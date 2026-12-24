@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import Twilio from 'twilio';
+import { resolveCustomerLanguage } from '@/lib/languages';
+import { translate } from '@/lib/customer-i18n';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,7 +54,7 @@ function buildSmsParams(to, body) {
 }
 
 // Send review request SMS
-async function sendReviewSMS({ to, customerName, companyName, reviewLink }) {
+async function sendReviewSMS({ to, customerName, companyName, reviewLink, lang = 'en' }) {
   try {
     const client = getTwilioClient();
     const messagingServiceSid = process.env.TWILIO_MESSAGING_SERVICE_SID;
@@ -63,7 +65,7 @@ async function sendReviewSMS({ to, customerName, companyName, reviewLink }) {
     }
 
     const message = await client.messages.create(
-      buildSmsParams(to, `Hi ${customerName}! Thanks for choosing ${companyName}. We'd love to hear about your experience! Please leave us a review: ${reviewLink}`)
+      buildSmsParams(to, translate(lang, 'customerSms.reviewAsk.withLink', { name: customerName, company: companyName, link: reviewLink }))
     );
 
     return { sent: true, messageId: message.sid };
@@ -92,12 +94,24 @@ export async function POST(request) {
 
     const { data: company } = await supabase
       .from('companies')
-      .select('name, google_review_link, yelp_review_link')
+      .select('name, google_review_link, yelp_review_link, preferred_language')
       .eq('id', companyId)
       .single();
 
+    // The customer's language (customer → company → English).
+    let customerRow = null;
+    try {
+      const { data } = await supabase
+        .from('customers')
+        .select('preferred_language')
+        .eq('id', customerId)
+        .maybeSingle();
+      customerRow = data || null;
+    } catch (_e) { /* language is best-effort */ }
+    const lang = resolveCustomerLanguage(customerRow, company);
+
     if (company) {
-      companyName = company.name;
+      companyName = company.name || companyName;
 
       if (!finalReviewLink) {
         const googleLink = company.google_review_link || '';
@@ -186,8 +200,8 @@ export async function POST(request) {
     let smsResult = { sent: false, reason: 'no_phone' };
     if (customerPhone) {
       const messageText = finalReviewLink
-        ? `Hi ${customerName}! Thanks for choosing ${companyName}. We'd love to hear about your experience! Please leave us a review: ${finalReviewLink}`
-        : `Hi ${customerName}! Thanks for choosing ${companyName}. We hope you're satisfied with our service. Your feedback means the world to us!`;
+        ? translate(lang, 'customerSms.reviewAsk.withLink', { name: customerName, company: companyName, link: finalReviewLink })
+        : translate(lang, 'customerSms.reviewAsk.noLink', { name: customerName, company: companyName });
 
       const client = getTwilioClient();
       const messagingServiceSid = process.env.TWILIO_MESSAGING_SERVICE_SID;

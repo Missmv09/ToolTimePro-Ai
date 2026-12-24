@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { sendSMS } from '@/lib/twilio'
+import { resolveCustomerLanguage } from '@/lib/languages'
+import { translate } from '@/lib/customer-i18n'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,8 +37,8 @@ export async function POST(request: NextRequest) {
       .from('jobs')
       .select(`
         id, company_id, tracking_token,
-        company:companies(name),
-        customer:customers(name, phone)
+        company:companies(name, preferred_language),
+        customer:customers(name, phone, preferred_language)
       `)
       .eq('id', jobId)
       .single()
@@ -58,12 +60,14 @@ export async function POST(request: NextRequest) {
 
     const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/$/, '')
     const link = `${baseUrl}/track/${job.tracking_token}`
-    const companyName = company?.name || 'Your service provider'
-    const hello = customer.name ? `Hi ${customer.name.split(' ')[0]}! ` : ''
+    // In the customer's language (customer → company → English).
+    const lang = resolveCustomerLanguage(customer, company)
+    const companyName = company?.name || translate(lang, 'customerSms.onMyWay.fallbackCompany')
+    const hello = customer.name ? translate(lang, 'customerSms.onMyWay.hello', { name: customer.name.split(' ')[0] }) + ' ' : ''
 
     const result = await sendSMS({
       to: customer.phone,
-      body: `${hello}${companyName} is on the way. Track your technician's arrival here: ${link}`,
+      body: `${hello}${translate(lang, 'customerSms.onMyWay.body', { company: companyName, link })}`,
     })
 
     if (!result.success) {

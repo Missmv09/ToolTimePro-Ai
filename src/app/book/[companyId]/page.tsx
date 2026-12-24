@@ -7,7 +7,8 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { normalizeBusinessHours } from '@/lib/business-hours';
 import type { Service, Company } from '@/types/database';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { localeFor, localizedField } from '@/lib/languages';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 // Types for the booking flow
@@ -97,19 +98,17 @@ function toBookingHours(raw: unknown): BusinessHours | null {
   return out;
 }
 
-// Format time for display
-function formatTime(time: string): string {
+// Format a wall-clock "HH:MM" for display in the visitor's locale.
+function formatTime(time: string, intlLocale: string = 'en-US'): string {
   const [hours, minutes] = time.split(':');
-  const hour = parseInt(hours);
-  const ampm = hour >= 12 ? 'PM' : 'AM';
-  const displayHour = hour % 12 || 12;
-  return `${displayHour}:${minutes} ${ampm}`;
+  const d = new Date(Date.UTC(1970, 0, 1, parseInt(hours, 10), parseInt(minutes || '0', 10)));
+  return d.toLocaleTimeString(intlLocale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
 }
 
-// Format date for display
-function formatDate(dateStr: string): string {
+// Format date for display in the visitor's locale
+function formatDate(dateStr: string, intlLocale: string = 'en-US'): string {
   const date = new Date(dateStr + 'T00:00:00');
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(intlLocale, {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -151,6 +150,13 @@ export default function BookingPage() {
   const params = useParams();
   const companyId = params.companyId as string;
   const t = useTranslations('misc.booking');
+  // Services show their Spanish name/description to a Spanish visitor (falling
+  // back to English when blank), and the booking records that language on
+  // the customer.
+  const locale = useLocale();
+  const intlLocale = localeFor(locale);
+  const money = (amount: number | null | undefined) =>
+    new Intl.NumberFormat(intlLocale, { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(amount) || 0);
 
   const [company, setCompany] = useState<Company | null>(null);
   const [services, setServices] = useState<Service[]>([]);
@@ -314,6 +320,7 @@ export default function BookingPage() {
           scheduledTimeStart: booking.time,
           durationMinutes: booking.service.duration_minutes,
           customerName: booking.customerName,
+          preferredLanguage: locale,
           customerEmail: booking.customerEmail,
           customerPhone: booking.customerPhone,
           customerAddress: booking.customerAddress,
@@ -479,10 +486,10 @@ export default function BookingPage() {
                     <div className="flex justify-between items-start">
                       <div>
                         <h3 className="font-bold text-[#0A0C11] text-lg mb-1 group-hover:text-[#1FE3C4]">
-                          {service.name}
+                          {localizedField(service, 'name', locale)}
                         </h3>
                         {service.description && (
-                          <p className="text-[#5c5c70] text-sm mb-2">{service.description}</p>
+                          <p className="text-[#5c5c70] text-sm mb-2">{localizedField(service, 'description', locale)}</p>
                         )}
                         <div className="flex items-center gap-4 text-sm text-[#8e8e9f]">
                           <span>⏱ {service.duration_minutes} min</span>
@@ -491,7 +498,7 @@ export default function BookingPage() {
                       <div className="text-right">
                         {service.default_price && (
                           <div className="text-xl font-bold text-[#0A0C11]">
-                            ${service.default_price}
+                            {money(service.default_price)}
                             {service.price_type === 'hourly' && (
                               <span className="text-sm font-normal text-[#5c5c70]">/hr</span>
                             )}
@@ -522,7 +529,7 @@ export default function BookingPage() {
 
             <h2 className="text-2xl font-bold text-[#0A0C11] mb-2">{t('selectDateTime')}</h2>
             <p className="text-[#5c5c70] mb-6">
-              {t('selectDateTimeSubtitle', { service: booking.service?.name || '' })}
+              {t('selectDateTimeSubtitle', { service: localizedField(booking.service, 'name', locale) })}
             </p>
 
             {/* Date Selection */}
@@ -531,9 +538,9 @@ export default function BookingPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {availableDates.map((date) => {
                   const d = new Date(date + 'T00:00:00');
-                  const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+                  const dayName = d.toLocaleDateString(intlLocale, { weekday: 'short' });
                   const dayNum = d.getDate();
-                  const month = d.toLocaleDateString('en-US', { month: 'short' });
+                  const month = d.toLocaleDateString(intlLocale, { month: 'short' });
                   const isSelected = booking.date === date;
 
                   return (
@@ -577,7 +584,7 @@ export default function BookingPage() {
                               : 'border-gray-200 bg-white hover:border-[#1FE3C4] text-[#0A0C11]'
                         }`}
                       >
-                        {formatTime(time)}
+                        {formatTime(time, intlLocale)}
                       </button>
                     );
                   })}
@@ -781,14 +788,14 @@ export default function BookingPage() {
                 <h3 className="text-sm font-medium text-[#5c5c70] mb-2">{t('serviceLabel')}</h3>
                 <div className="flex justify-between items-center">
                   <div>
-                    <p className="font-bold text-[#0A0C11] text-lg">{booking.service?.name}</p>
+                    <p className="font-bold text-[#0A0C11] text-lg">{localizedField(booking.service, 'name', locale)}</p>
                     <p className="text-sm text-[#5c5c70]">
                       {booking.service?.duration_minutes} {t('minutes')}
                     </p>
                   </div>
                   {booking.service?.default_price && (
                     <p className="text-xl font-bold text-[#0A0C11]">
-                      ${booking.service.default_price}
+                      {money(booking.service.default_price)}
                     </p>
                   )}
                 </div>
@@ -797,8 +804,8 @@ export default function BookingPage() {
               {/* Date & Time */}
               <div className="p-6 border-b border-gray-200">
                 <h3 className="text-sm font-medium text-[#5c5c70] mb-2">{t('dateTimeLabel')}</h3>
-                <p className="font-bold text-[#0A0C11]">{formatDate(booking.date)}</p>
-                <p className="text-[#5c5c70]">{formatTime(booking.time)}</p>
+                <p className="font-bold text-[#0A0C11]">{formatDate(booking.date, intlLocale)}</p>
+                <p className="text-[#5c5c70]">{formatTime(booking.time, intlLocale)}</p>
               </div>
 
               {/* Customer Info */}
@@ -866,12 +873,12 @@ export default function BookingPage() {
               <div className="text-left">
                 <div className="mb-4">
                   <p className="text-sm text-[#5c5c70]">{t('service')}</p>
-                  <p className="font-bold text-[#0A0C11]">{booking.service?.name}</p>
+                  <p className="font-bold text-[#0A0C11]">{localizedField(booking.service, 'name', locale)}</p>
                 </div>
                 <div className="mb-4">
                   <p className="text-sm text-[#5c5c70]">{t('dateTimeSuccess')}</p>
                   <p className="font-bold text-[#0A0C11]">
-                    {formatDate(booking.date)} at {formatTime(booking.time)}
+                    {t('dateAtTime', { date: formatDate(booking.date, intlLocale), time: formatTime(booking.time, intlLocale) })}
                   </p>
                 </div>
                 <div>

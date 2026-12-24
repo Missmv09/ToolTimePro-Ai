@@ -6,6 +6,7 @@
 // - TWILIO_MESSAGING_SERVICE_SID (preferred — routes through verified A2P 10DLC campaign)
 
 import Twilio from 'twilio';
+import { translate, formatMoney } from './customer-i18n';
 
 // Lazy initialization to prevent build-time errors
 let twilioClient: ReturnType<typeof Twilio> | null = null;
@@ -101,6 +102,16 @@ export async function sendSMS(options: SendSMSOptions): Promise<SMSResult> {
 }
 
 // SMS Templates
+//
+// Customer texts go out in the customer's language: pass `lang` (from
+// resolveCustomerLanguage(customer, company)). Words live in
+// messages/<lang>/customer-sms.json; money is formatted for the same locale.
+// Omitting `lang` sends English, as before.
+type Lang = { lang?: string | null };
+
+const sms = (lang: string | null | undefined, key: string, vars: Record<string, unknown>) =>
+  translate(lang || 'en', `customerSms.${key}`, vars);
+
 export const SMS_TEMPLATES = {
   bookingConfirmation: (data: {
     customerName: string;
@@ -108,7 +119,9 @@ export const SMS_TEMPLATES = {
     date: string;
     time: string;
     companyName: string;
-  }) => `Hi ${data.customerName}! Your ${data.serviceName} appointment with ${data.companyName} is confirmed for ${data.date} at ${data.time}. Reply STOP to opt out.`,
+  } & Lang) => sms(data.lang, 'bookingConfirmation', {
+    name: data.customerName, service: data.serviceName, company: data.companyName, date: data.date, time: data.time,
+  }),
 
   bookingReminder: (data: {
     customerName: string;
@@ -116,16 +129,19 @@ export const SMS_TEMPLATES = {
     date: string;
     time: string;
     companyName: string;
-  }) => `Reminder: Your ${data.serviceName} appointment with ${data.companyName} is tomorrow (${data.date}) at ${data.time}. See you then!`,
+  } & Lang) => sms(data.lang, 'bookingReminder', {
+    name: data.customerName, service: data.serviceName, company: data.companyName, date: data.date, time: data.time,
+  }),
 
   jobComplete: (data: {
     customerName: string;
     companyName: string;
     reviewLink?: string;
-  }) => data.reviewLink
-    ? `Hi ${data.customerName}! Thanks for choosing ${data.companyName}. We'd love your feedback: ${data.reviewLink}`
-    : `Hi ${data.customerName}! Thanks for choosing ${data.companyName}. We hope you're satisfied with our service!`,
+  } & Lang) => data.reviewLink
+    ? sms(data.lang, 'jobCompleteWithLink', { name: data.customerName, company: data.companyName, link: data.reviewLink })
+    : sms(data.lang, 'jobComplete', { name: data.customerName, company: data.companyName }),
 
+  // Staff-facing: stays English.
   workerAssignment: (data: {
     workerName: string;
     customerName: string;
@@ -139,7 +155,10 @@ export const SMS_TEMPLATES = {
     amount: number;
     invoiceNumber: string;
     receiptLink: string;
-  }) => `Hi ${data.customerName}! ${data.companyName} received your payment of $${data.amount.toFixed(2)} for invoice ${data.invoiceNumber}. Thank you! Receipt: ${data.receiptLink}`,
+  } & Lang) => sms(data.lang, 'paymentReceipt', {
+    name: data.customerName, company: data.companyName, amount: formatMoney(data.amount, data.lang || 'en'),
+    invoice: data.invoiceNumber, link: data.receiptLink,
+  }),
 
   depositReceipt: (data: {
     customerName: string;
@@ -148,20 +167,25 @@ export const SMS_TEMPLATES = {
     balanceDue: number;
     invoiceNumber: string;
     receiptLink: string;
-  }) => `Hi ${data.customerName}! ${data.companyName} received your $${data.amount.toFixed(2)} payment for invoice ${data.invoiceNumber}. Remaining balance: $${data.balanceDue.toFixed(2)}. Receipt: ${data.receiptLink}`,
+  } & Lang) => sms(data.lang, 'depositReceipt', {
+    name: data.customerName, company: data.companyName, amount: formatMoney(data.amount, data.lang || 'en'),
+    balance: formatMoney(data.balanceDue, data.lang || 'en'), invoice: data.invoiceNumber, link: data.receiptLink,
+  }),
 
   reviewRequest: (data: {
     customerName: string;
     companyName: string;
     reviewLink?: string;
     platformLabel?: string;
-  }) => data.reviewLink
-    ? `Hi ${data.customerName}! Thanks for choosing ${data.companyName}. Would you take a minute to leave us a ${data.platformLabel ? `${data.platformLabel} ` : ''}review? ${data.reviewLink}`
-    : `Hi ${data.customerName}! Thanks for choosing ${data.companyName}. We hope everything went great - reply to this text to let us know how we did!`,
+  } & Lang) => data.reviewLink
+    ? data.platformLabel
+      ? sms(data.lang, 'reviewRequestWithPlatform', { name: data.customerName, company: data.companyName, platform: data.platformLabel, link: data.reviewLink })
+      : sms(data.lang, 'reviewRequestWithLink', { name: data.customerName, company: data.companyName, link: data.reviewLink })
+    : sms(data.lang, 'reviewRequest', { name: data.customerName, company: data.companyName }),
 
   runningLate: (data: {
     customerName: string;
     companyName: string;
     estimatedArrival: string;
-  }) => `Hi ${data.customerName}, ${data.companyName} here. Our team is running a bit late - estimated arrival: ${data.estimatedArrival}. We apologize for any inconvenience.`,
+  } & Lang) => sms(data.lang, 'runningLate', { name: data.customerName, company: data.companyName, eta: data.estimatedArrival }),
 };

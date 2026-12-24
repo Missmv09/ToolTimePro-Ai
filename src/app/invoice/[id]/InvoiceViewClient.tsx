@@ -3,7 +3,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { Company, Customer } from '@/types/database';
 import { computeBalanceDue } from '@/lib/totals';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { localeFor } from '@/lib/languages';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 interface InvoiceItem {
@@ -74,6 +75,13 @@ interface InvoiceWithDetails {
 
 export default function InvoiceViewClient({ params }: { params: { id: string } }) {
   const t = useTranslations('misc.invoice');
+  const locale = useLocale();
+  const intlLocale = localeFor(locale);
+  // Money in the customer's locale (en-US / es-US).
+  const money = (amount: number | null | undefined) =>
+    new Intl.NumberFormat(intlLocale, { style: 'currency', currency: 'USD' }).format(Number(amount) || 0);
+  const methodLabel = (method: string, fallback: string) =>
+    ['check', 'cash', 'other', 'card'].includes(method) ? t(`method.${method}`) : fallback;
   const [invoice, setInvoice] = useState<InvoiceWithDetails | null>(null);
   const [items, setItems] = useState<InvoiceItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -164,22 +172,22 @@ export default function InvoiceViewClient({ params }: { params: { id: string } }
       if (res.ok && data.url) {
         window.location.href = data.url;
       } else {
-        setPayError(data.error || 'Failed to start payment');
+        setPayError(data.error || t('paymentStartFailed'));
         setPaying(false);
       }
     } catch {
-      setPayError('Failed to connect to payment service');
+      setPayError(t('paymentConnectFailed'));
       setPaying(false);
     }
   };
 
   const formatDate = (dateStr: string | null) => {
-    if (!dateStr) return 'N/A';
+    if (!dateStr) return t('notAvailable');
     // due_date is a DATE column ('YYYY-MM-DD'); new Date() parses it as UTC
     // midnight and renders a day early in timezones behind UTC. Append a local
     // time for date-only strings; leave full timestamps (created_at) untouched.
     const d = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? new Date(dateStr + 'T00:00:00') : new Date(dateStr);
-    return d.toLocaleDateString('en-US', {
+    return d.toLocaleDateString(intlLocale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -228,11 +236,11 @@ export default function InvoiceViewClient({ params }: { params: { id: string } }
   const customerFirstName = (invoice.customer?.name || '').split(' ')[0];
   const receiptContact = invoice.customer?.email || invoice.customer?.phone || null;
   const paidWithLabel = latestPayment?.card_last4
-    ? `${latestPayment.card_brand ? latestPayment.card_brand.charAt(0).toUpperCase() + latestPayment.card_brand.slice(1) : 'Card'} •••• ${latestPayment.card_last4}`
+    ? `${latestPayment.card_brand ? latestPayment.card_brand.charAt(0).toUpperCase() + latestPayment.card_brand.slice(1) : t('method.card')} •••• ${latestPayment.card_last4}`
     : latestPayment?.payment_method === 'stripe' || latestPayment?.payment_method === 'card_on_file'
-    ? 'Card'
+    ? t('method.card')
     : latestPayment?.payment_method
-    ? latestPayment.payment_method.charAt(0).toUpperCase() + latestPayment.payment_method.slice(1)
+    ? methodLabel(latestPayment.payment_method, latestPayment.payment_method.charAt(0).toUpperCase() + latestPayment.payment_method.slice(1))
     : null;
 
   return (
@@ -245,7 +253,7 @@ export default function InvoiceViewClient({ params }: { params: { id: string } }
               {invoice.company?.logo_url ? (
                 <img src={invoice.company.logo_url} alt={invoice.company.name} className="h-12" />
               ) : (
-                <h1 className="text-2xl font-bold text-gray-800">{invoice.company?.name || 'Company'}</h1>
+                <h1 className="text-2xl font-bold text-gray-800">{invoice.company?.name || t('companyFallback')}</h1>
               )}
               {invoice.company?.phone && (
                 <p className="text-sm text-gray-500 mt-1">{invoice.company.phone}</p>
@@ -255,7 +263,7 @@ export default function InvoiceViewClient({ params }: { params: { id: string } }
               )}
             </div>
             <div className="text-right">
-              <LanguageSwitcher />
+              <LanguageSwitcher useQueryParam />
               <div className="text-sm text-gray-500 mt-2">{t('invoiceNumber')}{invoice.invoice_number || invoice.id.slice(0, 8)}</div>
               <div className={`inline-block px-3 py-1 rounded-full text-sm font-medium mt-1 ${
                 invoice.status === 'paid'
@@ -312,7 +320,7 @@ export default function InvoiceViewClient({ params }: { params: { id: string } }
               </div>
               <dl className="grid grid-cols-2 gap-y-1 text-sm">
                 <dt className="text-gray-500">{t('amountPaid')}</dt>
-                <dd className="text-right font-semibold text-gray-800">${(invoice.amount_paid || invoice.total || 0).toFixed(2)}</dd>
+                <dd className="text-right font-semibold text-gray-800">{money(invoice.amount_paid || invoice.total)}</dd>
                 <dt className="text-gray-500">{t('paidOn')}</dt>
                 <dd className="text-right text-gray-800">{formatDate(latestPayment?.paid_at || invoice.paid_at || invoice.created_at)}</dd>
                 {paidWithLabel && (
@@ -339,7 +347,7 @@ export default function InvoiceViewClient({ params }: { params: { id: string } }
             <div className="text-4xl mb-2">&#10003;</div>
             <h2 className="text-xl font-bold text-green-700">{t('depositReceived')}</h2>
             <p className="text-green-700 text-sm mt-1">
-              {t('depositReceivedMessage', { amount: `$${balanceDue.toFixed(2)}` })}
+              {t('depositReceivedMessage', { amount: money(balanceDue) })}
             </p>
             {receiptContact && (
               <p className="text-green-600 text-xs mt-1">{t('receiptSentTo', { contact: receiptContact })}</p>
@@ -441,15 +449,15 @@ export default function InvoiceViewClient({ params }: { params: { id: string } }
               </div>
               {invoice.payment_terms && (
                 <div>
-                  <div className="text-xs text-gray-400">Terms</div>
+                  <div className="text-xs text-gray-400">{t('terms')}</div>
                   <div className="text-sm font-medium text-gray-800">
-                    {PAYMENT_TERMS_LABELS[invoice.payment_terms] || invoice.payment_terms}
+                    {PAYMENT_TERMS_LABELS[invoice.payment_terms] ? t(`paymentTerms.${invoice.payment_terms}`) : invoice.payment_terms}
                   </div>
                 </div>
               )}
               {invoice.po_number && (
                 <div>
-                  <div className="text-xs text-gray-400">PO Number</div>
+                  <div className="text-xs text-gray-400">{t('poNumber')}</div>
                   <div className="text-sm font-medium text-gray-800">{invoice.po_number}</div>
                 </div>
               )}
@@ -474,8 +482,8 @@ export default function InvoiceViewClient({ params }: { params: { id: string } }
                     <tr key={item.id} className="border-b border-gray-100">
                       <td className="py-3 text-gray-800">{item.description}</td>
                       <td className="py-3 text-center text-gray-600">{item.quantity}</td>
-                      <td className="py-3 text-right text-gray-600">${(item.unit_price || 0).toFixed(2)}</td>
-                      <td className="py-3 text-right font-medium text-gray-800">${(item.total_price || item.quantity * item.unit_price || 0).toFixed(2)}</td>
+                      <td className="py-3 text-right text-gray-600">{money(item.unit_price)}</td>
+                      <td className="py-3 text-right font-medium text-gray-800">{money(item.total_price || item.quantity * item.unit_price)}</td>
                     </tr>
                   ))}
                   {items.length === 0 && (
@@ -495,33 +503,33 @@ export default function InvoiceViewClient({ params }: { params: { id: string } }
                 <div className="w-64 space-y-2">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-500">{t('subtotal')}</span>
-                    <span className="text-gray-800">${(invoice.subtotal || 0).toFixed(2)}</span>
+                    <span className="text-gray-800">{money(invoice.subtotal)}</span>
                   </div>
                   {(invoice.tax_rate || 0) > 0 && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-500">{t('tax')} ({invoice.tax_rate}%)</span>
-                      <span className="text-gray-800">${(invoice.tax_amount || 0).toFixed(2)}</span>
+                      <span className="text-gray-800">{money(invoice.tax_amount)}</span>
                     </div>
                   )}
                   {(invoice.discount_amount || 0) > 0 && (
                     <div className="flex justify-between text-sm text-green-600">
                       <span>{t('discount')}</span>
-                      <span>-${(invoice.discount_amount || 0).toFixed(2)}</span>
+                      <span>-{money(invoice.discount_amount)}</span>
                     </div>
                   )}
                   <div className="flex justify-between text-xl font-bold pt-2 border-t border-gray-200">
                     <span className="text-gray-800">{t('total')}</span>
-                    <span className="text-gray-800">${(invoice.total || 0).toFixed(2)}</span>
+                    <span className="text-gray-800">{money(invoice.total)}</span>
                   </div>
                   {(invoice.amount_paid || 0) > 0 && invoice.status !== 'paid' && (
                     <>
                       <div className="flex justify-between text-sm text-green-600">
                         <span>{t('paid')}</span>
-                        <span>-${(invoice.amount_paid || 0).toFixed(2)}</span>
+                        <span>-{money(invoice.amount_paid)}</span>
                       </div>
                       <div className="flex justify-between text-lg font-bold text-red-600">
                         <span>{t('balanceDue')}</span>
-                        <span>${balanceDue.toFixed(2)}</span>
+                        <span>{money(balanceDue)}</span>
                       </div>
                     </>
                   )}
@@ -545,7 +553,7 @@ export default function InvoiceViewClient({ params }: { params: { id: string } }
                 disabled={paying}
                 className="w-full py-4 bg-green-600 text-white text-lg font-bold rounded-xl hover:bg-green-700 disabled:opacity-50 transition-colors"
               >
-                {paying ? t('redirectingPayment') : `${t('payNow')} - $${balanceDue.toFixed(2)}`}
+                {paying ? t('redirectingPayment') : `${t('payNow')} - ${money(balanceDue)}`}
               </button>
               <p className="text-xs text-gray-400 text-center mt-2">
                 {t('securePayment')}
@@ -560,7 +568,7 @@ export default function InvoiceViewClient({ params }: { params: { id: string } }
                 />
                 <span>
                   <span className="font-medium text-gray-700">{t('saveCardLabel')}</span>
-                  <span className="block text-xs text-gray-400 mt-0.5">{t('saveCardHelp', { company: invoice.company?.name || 'This company' })}</span>
+                  <span className="block text-xs text-gray-400 mt-0.5">{t('saveCardHelp', { company: invoice.company?.name || t('thisCompany') })}</span>
                 </span>
               </label>
             </div>
@@ -579,7 +587,7 @@ export default function InvoiceViewClient({ params }: { params: { id: string } }
                         <div key={pm.method} className={`flex items-center gap-3 px-3 py-2 rounded-lg ${pm.is_preferred ? 'bg-white border border-blue-300' : 'bg-blue-50/50'}`}>
                           <span className="text-lg">{info.icon}</span>
                           <div className="flex-1 min-w-0">
-                            <span className="text-sm font-medium text-blue-900">{info.label}</span>
+                            <span className="text-sm font-medium text-blue-900">{methodLabel(pm.method, info.label)}</span>
                             {pm.handle && (
                               <span className="text-sm text-blue-700 ml-2">{pm.handle}</span>
                             )}
