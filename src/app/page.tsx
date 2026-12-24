@@ -194,6 +194,20 @@ export default function Home() {
               </button>
               {industriesOpen && (
                 <div className="absolute top-full left-0 mt-2 w-56 bg-[#12151C] rounded-lg shadow-xl border border-white/10 py-2 z-50 max-h-[70vh] overflow-y-auto">
+                  <div className="px-4 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-white/40">Built for your trade</div>
+                  <Link href="/industries/plumbing" className="block px-4 py-2 text-base text-white/90 hover:bg-white/5 no-underline">
+                    🔧 Plumbing
+                  </Link>
+                  <Link href="/industries/electrical" className="block px-4 py-2 text-base text-white/90 hover:bg-white/5 no-underline">
+                    ⚡ Electrical
+                  </Link>
+                  <Link href="/industries/hvac" className="block px-4 py-2 text-base text-white/90 hover:bg-white/5 no-underline">
+                    ❄️ HVAC
+                  </Link>
+                  <Link href="/industries/painting" className="block px-4 py-2 text-base text-white/90 hover:bg-white/5 no-underline">
+                    🎨 Painting
+                  </Link>
+                  <div className="border-t border-white/10 mt-1.5 pt-2 px-4 pb-1 text-[11px] font-semibold uppercase tracking-wide text-white/40">More trades</div>
                   <Link href="/industries/landscaping" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
                     🌳 Landscaping
                   </Link>
@@ -202,18 +216,6 @@ export default function Home() {
                   </Link>
                   <Link href="/industries/pool-service" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
                     🏊 Pool Service
-                  </Link>
-                  <Link href="/industries/plumbing" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🔧 Plumbing
-                  </Link>
-                  <Link href="/industries/electrical" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    ⚡ Electrical
-                  </Link>
-                  <Link href="/industries/hvac" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    ❄️ HVAC
-                  </Link>
-                  <Link href="/industries/painting" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🎨 Painting
                   </Link>
                   <Link href="/industries/cleaning" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
                     🧹 Cleaning
