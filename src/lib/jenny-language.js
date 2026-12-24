@@ -54,7 +54,7 @@ const STRINGS = {
     missedCallText: (company) =>
       `Hi! This is ${company}. Sorry we missed your call. How can we help? Reply here and I can get you scheduled. (Reply STOP to opt out.)`,
     voiceGreeting: (company) =>
-      `Thank you for calling ${company}. I'm Jenny, the virtual assistant. How can I help you today?`,
+      `Thank you for calling ${company}. I'm Jenny, the automated assistant. How can I help you today?`,
     voiceMissed: (company) =>
       `Sorry we couldn't take your call. ${company} will text you right now so we can help. Goodbye.`,
     bookingConfirmed: ({ name, service, date, time, company }) =>
@@ -69,7 +69,7 @@ const STRINGS = {
     missedCallText: (company) =>
       `¡Hola! Habla ${company}. Lamentamos no haber contestado tu llamada. ¿En qué podemos ayudarte? Respóndeme aquí y te agendo una cita. (Responde STOP para darte de baja.)`,
     voiceGreeting: (company) =>
-      `Gracias por llamar a ${company}. Soy Jenny, la asistente virtual. ¿En qué puedo ayudarte hoy?`,
+      `Gracias por llamar a ${company}. Soy Jenny, la asistente automatizada. ¿En qué puedo ayudarte hoy?`,
     voiceMissed: (company) =>
       `Lamentamos no poder contestar tu llamada. ${company} te enviará un mensaje de texto ahora mismo para ayudarte. Adiós.`,
     bookingConfirmed: ({ name, service, date, time, company }) =>
