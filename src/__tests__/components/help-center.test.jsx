@@ -43,6 +43,7 @@ it.each(slugs)('%s renders with working links and no leftover Markdown', (slug) 
 it('hides developer pages from the home list', () => {
   render(<HelpMarkdown content={read('Home')} />);
   expect(screen.queryByText('API Reference')).toBeNull();
+  expect(screen.queryByText(/Developer Reference/)).toBeNull();
   expect(screen.getByRole('link', { name: 'Getting Started' })).toHaveAttribute('href', '/help/Getting-Started/');
   expect(isPublicHelpSlug('API-Reference')).toBe(false);
   expect(helpHref('FAQ', 'billing')).toBe('/help/FAQ/#billing');
