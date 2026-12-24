@@ -10,6 +10,12 @@ function greeting(d = new Date()): string {
   return 'Good evening';
 }
 
+const usd = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0,
+});
+
 // Each category gets its own accent so the breakdown reads at a glance.
 const CATEGORY_ACCENT: Record<string, string> = {
   money: 'text-[#1FE3C4]',
@@ -37,7 +43,8 @@ export default function AutopilotBriefing() {
   // A failed briefing must never break the dashboard — just show nothing.
   if (error || !briefing) return null;
 
-  const { totalCompleted: handled, needsYou, categories, isEmpty } = briefing;
+  const { totalCompleted: handled, needsYou, categories, isEmpty, moneyImpact } = briefing;
+  const hasMoney = moneyImpact.collected > 0 || moneyImpact.booked > 0;
 
   return (
     <div className="rounded-2xl bg-gradient-to-br from-[#0A0C11] to-[#141922] border border-white/10 text-white p-5 sm:p-6 mb-6 shadow-sm">
@@ -61,6 +68,24 @@ export default function AutopilotBriefing() {
           </>
         )}
       </h2>
+
+      {/* Dollar impact — the number that makes the autonomy feel like money */}
+      {hasMoney && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/80">
+          {moneyImpact.collected > 0 && (
+            <span>
+              <span className="font-bold text-[#1FE3C4] tabular-nums">{usd.format(moneyImpact.collected)}</span>{' '}
+              collected
+            </span>
+          )}
+          {moneyImpact.booked > 0 && (
+            <span>
+              <span className="font-bold text-[#1FE3C4] tabular-nums">{usd.format(moneyImpact.booked)}</span>{' '}
+              booked
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Needs you — the owner's triage, led first */}
       {needsYou.length > 0 && (

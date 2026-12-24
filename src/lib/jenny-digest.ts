@@ -39,6 +39,8 @@ export interface DigestLogRow {
   status: string | null;
   created_at: string;
   target_name?: string | null;
+  /** Dollar value of this action, when it has one (invoice chased, job booked). */
+  amount?: number | null;
 }
 
 export interface DigestItem {
@@ -60,6 +62,14 @@ export interface DigestCategory {
   items: DigestItem[];
 }
 
+/** Dollar impact of the period's completed actions. */
+export interface MoneyImpact {
+  /** Cash Jenny chased in — the "Money" actions (overdue invoices, payments). */
+  collected: number;
+  /** Value of work Jenny booked or assigned — the "Jobs & Crew" actions. */
+  booked: number;
+}
+
 export interface WeeklyDigest {
   /** Inclusive ISO date the period starts. */
   periodStart: string;
@@ -69,6 +79,8 @@ export interface WeeklyDigest {
   totalCompleted: number;
   /** Actions surfaced for the owner that nobody has acted on yet. */
   totalAwaiting: number;
+  /** Dollars behind the completed actions, summed from each action's amount. */
+  moneyImpact: MoneyImpact;
   /** Non-empty categories, in display order. */
   categories: DigestCategory[];
   /**
@@ -156,6 +168,8 @@ export function buildWeeklyDigest(
 ): WeeklyDigest {
   const completed = new Map<CategoryKey, DigestLogRow[]>();
   const awaiting = new Map<CategoryKey, number>();
+  let collected = 0;
+  let booked = 0;
 
   for (const row of rows) {
     const key = CATEGORY_BY_TYPE.get(row.action_type);
@@ -165,6 +179,14 @@ export function buildWeeklyDigest(
       const list = completed.get(key) || [];
       list.push(row);
       completed.set(key, list);
+
+      // Dollar impact: money actions = cash collected, job actions = work booked.
+      // Guard against nulls/NaN/negatives so one bad row can't poison the total.
+      const amt = typeof row.amount === 'number' && isFinite(row.amount) && row.amount > 0 ? row.amount : 0;
+      if (amt > 0) {
+        if (key === 'money') collected += amt;
+        else if (key === 'jobs') booked += amt;
+      }
     } else if (row.status === 'pending') {
       awaiting.set(key, (awaiting.get(key) || 0) + 1);
     }
@@ -201,6 +223,10 @@ export function buildWeeklyDigest(
     periodEnd,
     totalCompleted,
     totalAwaiting,
+    moneyImpact: {
+      collected: Math.round(collected * 100) / 100,
+      booked: Math.round(booked * 100) / 100,
+    },
     categories,
     isEmpty: totalCompleted === 0 && totalAwaiting === 0,
   };

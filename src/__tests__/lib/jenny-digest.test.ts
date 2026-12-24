@@ -312,3 +312,71 @@ describe('dailyPeriod', () => {
     });
   });
 });
+
+describe('moneyImpact', () => {
+  it('is zero for no rows', () => {
+    expect(buildWeeklyDigest([], START, END).moneyImpact).toEqual({ collected: 0, booked: 0 });
+  });
+
+  it('sums money-category amounts into collected and job-category amounts into booked', () => {
+    const digest = buildWeeklyDigest(
+      [
+        row({ action_type: 'cash_flow_alert', amount: 340.5 }),
+        row({ action_type: 'contractor_payment', amount: 59.5 }),
+        row({ action_type: 'auto_dispatch', amount: 4200 }),
+      ],
+      START,
+      END
+    );
+    expect(digest.moneyImpact).toEqual({ collected: 400, booked: 4200 });
+  });
+
+  it('ignores amounts on pending, skipped, and failed rows', () => {
+    const digest = buildWeeklyDigest(
+      [
+        row({ action_type: 'cash_flow_alert', amount: 100, status: 'pending' }),
+        row({ action_type: 'cash_flow_alert', amount: 200, status: 'skipped' }),
+        row({ action_type: 'auto_dispatch', amount: 500, status: 'failed' }),
+      ],
+      START,
+      END
+    );
+    expect(digest.moneyImpact).toEqual({ collected: 0, booked: 0 });
+  });
+
+  it('ignores missing, null, negative, and non-finite amounts', () => {
+    const digest = buildWeeklyDigest(
+      [
+        row({ action_type: 'cash_flow_alert' }),
+        row({ action_type: 'cash_flow_alert', amount: null }),
+        row({ action_type: 'cash_flow_alert', amount: -50 }),
+        row({ action_type: 'auto_dispatch', amount: Number.NaN }),
+        row({ action_type: 'auto_dispatch', amount: 1000 }),
+      ],
+      START,
+      END
+    );
+    expect(digest.moneyImpact).toEqual({ collected: 0, booked: 1000 });
+  });
+
+  it('does not count categories that carry no money (growth, compliance)', () => {
+    const digest = buildWeeklyDigest(
+      [
+        row({ action_type: 'lead_follow_up', amount: 999 }),
+        row({ action_type: 'insurance_expiry', amount: 999 }),
+      ],
+      START,
+      END
+    );
+    expect(digest.moneyImpact).toEqual({ collected: 0, booked: 0 });
+  });
+
+  it('is carried through buildBriefing', () => {
+    const briefing = buildBriefing(
+      [row({ action_type: 'cash_flow_alert', amount: 125 })],
+      START,
+      END
+    );
+    expect(briefing.moneyImpact.collected).toBe(125);
+  });
+});

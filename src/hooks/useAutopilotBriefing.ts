@@ -21,7 +21,7 @@ interface UseAutopilotBriefingReturn {
   refetch: () => Promise<void>;
 }
 
-const SELECT_COLS = 'id, action_type, title, status, created_at, target_name';
+const SELECT_COLS = 'id, action_type, title, status, created_at, target_name, amount';
 
 /**
  * The data behind the daily autopilot briefing. Pulls two sets of Jenny's
