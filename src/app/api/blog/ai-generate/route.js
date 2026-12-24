@@ -1,8 +1,12 @@
 import { NextResponse } from 'next/server';
 import { aiComplete, parseAIJson } from '@/lib/ai-client';
+import { authenticateRequest } from '@/lib/server-auth';
 
 export async function POST(request) {
   try {
+    const { error: authError } = await authenticateRequest(request);
+    if (authError) return authError;
+
     const body = await request.json();
     const { trade, location, topic, businessName, tone } = body;
 

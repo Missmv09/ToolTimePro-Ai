@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { authedFetch } from '@/lib/authed-fetch';
 import { useAuth } from '@/contexts/AuthContext';
 
 export interface Worker {
@@ -221,7 +222,7 @@ export function useDispatch(): UseDispatchReturn {
             })
           : 'TBD';
         try {
-          await fetch('/api/sms', {
+          await authedFetch('/api/sms', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -295,7 +296,7 @@ export function useDispatch(): UseDispatchReturn {
     }
 
     try {
-      const response = await fetch('/api/sms', {
+      const response = await authedFetch('/api/sms', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

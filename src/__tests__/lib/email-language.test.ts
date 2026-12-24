@@ -17,6 +17,7 @@ jest.mock('resend', () => ({
 process.env.RESEND_API_KEY = 'test-key';
 
 import {
+  customerSender,
   sendInvoiceEmail,
   sendQuoteEmail,
   sendQuoteReminderEmail,
@@ -41,6 +42,32 @@ beforeEach(() => {
 });
 
 const items = [{ description: 'Corte de césped', quantity: 1, unit_price: 1234.5, total: 1234.5 }];
+
+describe('who customer mail comes from', () => {
+  it('names the contractor and sends replies to them', async () => {
+    await sendInvoiceEmail({
+      to: 'c@example.com', customerName: 'Jane', invoiceNumber: 'INV-1', total: 50,
+      invoiceLink: 'https://x.test/invoice/abc', companyName: 'Acme Plumbing', companyEmail: 'office@acme.example',
+    });
+    const mail = mockSend.mock.calls[0][0];
+    expect(mail.from).toBe('Acme Plumbing via Task Iguana <no-reply@taskiguana.com>');
+    expect(mail.replyTo).toBe('office@acme.example');
+  });
+
+  it('uses the customer language', () => {
+    expect(customerSender('Plomería Ruiz', null, 'es').from).toBe('Plomería Ruiz vía Task Iguana <no-reply@taskiguana.com>');
+  });
+
+  it('keeps a company name from changing the address or adding a header', () => {
+    const { from } = customerSender('Evil" <ceo@bank.example>\r\nBcc: x@y.example, Inc', 'not an address');
+    expect(from).toBe('Evil ceo bank.example Bcc x y.example Inc via Task Iguana <no-reply@taskiguana.com>');
+    expect(customerSender('Acme', 'a@b.example\r\nBcc: c@d.example')).not.toHaveProperty('replyTo');
+  });
+
+  it('falls back to Task Iguana without a company name', () => {
+    expect(customerSender('', null)).toEqual({ from: 'Task Iguana <no-reply@taskiguana.com>' });
+  });
+});
 
 describe('invoice email', () => {
   it('is Spanish for a Spanish customer, with es-US dates', async () => {

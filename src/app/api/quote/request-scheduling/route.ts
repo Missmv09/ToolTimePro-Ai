@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { sendSMS } from '@/lib/twilio';
 
 export async function POST(request: Request) {
   try {
@@ -60,17 +61,9 @@ export async function POST(request: Request) {
         // Send SMS notification
         if (owner.phone) {
           try {
-            await fetch(`${appUrl}/api/sms`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                to: owner.phone,
-                template: 'custom',
-                data: {
-                  message: `Quote ${quoteNumber} APPROVED by ${customerName} ($${total?.toLocaleString() || '0'})! Customer wants to schedule - preferred callback: ${contactLabel}. ${customerPhone ? `Call: ${customerPhone}` : ''}`,
-                },
-                companyId,
-              }),
+            await sendSMS({
+              to: owner.phone,
+              body: `Quote ${quoteNumber} APPROVED by ${customerName} ($${total?.toLocaleString() || '0'})! Customer wants to schedule - preferred callback: ${contactLabel}. ${customerPhone ? `Call: ${customerPhone}` : ''}`,
             });
           } catch {
             console.log('SMS notification skipped for scheduling request');

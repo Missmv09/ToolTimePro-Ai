@@ -2065,17 +2065,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
 
-  // Bearer token / body token / cookie (what the dashboard actually sends),
-  // with the legacy x-user-id header kept for internal callers. The dashboard
-  // never sent x-user-id, so every Approve / Dismiss / Run-now click was a 401.
-  let userId: string | null = null;
+  // Bearer token / body token / cookie: what the dashboard sends. A plain
+  // user-id header proves nothing, so none is accepted.
   const { user, error: authResponse } = await authenticateRequest(request, body?._authToken as string | undefined);
-  if (user?.id) {
-    userId = user.id;
-  } else {
-    const legacy = request.headers.get('x-user-id');
-    if (legacy) userId = legacy;
-  }
+  const userId = user?.id;
   if (!userId) {
     return authResponse || NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -2244,7 +2237,7 @@ async function runQuoteFollowUp(
 
   const { data: company } = await supabase
     .from('companies')
-    .select('id, name, phone, timezone, preferred_language')
+    .select('id, name, phone, email, timezone, preferred_language')
     .eq('id', companyId)
     .single();
   if (!company) return 0;

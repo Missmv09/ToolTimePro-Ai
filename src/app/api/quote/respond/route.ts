@@ -111,7 +111,7 @@ export async function POST(request: NextRequest) {
 
       // Send confirmation email to customer
       const customer = quote.customer as { name?: string; email?: string; preferred_language?: string | null } | null
-      const company = quote.company as { name?: string; phone?: string; preferred_language?: string | null } | null
+      const company = quote.company as { name?: string; email?: string | null; phone?: string; preferred_language?: string | null } | null
       if (customer?.email) {
         try {
           await sendQuoteAcceptedEmail({
@@ -121,6 +121,7 @@ export async function POST(request: NextRequest) {
             total: quote.total || 0,
             companyName: company?.name || 'Our team',
             companyPhone: company?.phone || undefined,
+            companyEmail: company?.email,
             lang: resolveCustomerLanguage(customer, company),
           })
         } catch (emailErr) {

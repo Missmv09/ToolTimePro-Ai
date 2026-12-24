@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
+import { authedFetch } from '@/lib/authed-fetch';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Invoice } from '@/types/database';
 
@@ -194,7 +195,7 @@ export function useInvoices(): UseInvoicesReturn {
       if (invoice?.customer?.phone && invoice?.customer?.sms_consent && company?.id) {
         const invoiceLink = `${window.location.origin}/invoice/${id}`;
         try {
-          await fetch('/api/sms', {
+          await authedFetch('/api/sms', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
