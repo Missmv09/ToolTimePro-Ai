@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Sparkles, X, Send, ExternalLink, MessageSquare } from 'lucide-react';
+import { helpHref, isPublicHelpSlug } from '@/lib/help-links';
 
 type Role = 'user' | 'assistant';
 type ChatMessage = { role: Role; content: string };
 type Source = { slug: string; title: string };
-
-const WIKI_BASE = 'https://github.com/Missmv09/ToolTimePro-Ai/wiki';
 
 const GREETING: ChatMessage = {
   role: 'assistant',
@@ -146,10 +145,10 @@ export default function AskJennyDrawer() {
                   {m.content}
                   {m.role === 'assistant' && sourcesByIndex[i]?.length ? (
                     <div className="mt-2 flex flex-wrap gap-1 border-t border-gray-100 pt-2">
-                      {sourcesByIndex[i].map((s) => (
+                      {sourcesByIndex[i].filter((s) => isPublicHelpSlug(s.slug)).map((s) => (
                         <a
                           key={s.slug}
-                          href={`${WIKI_BASE}/${s.slug}`}
+                          href={helpHref(s.slug)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 rounded-full bg-navy-50 px-2 py-0.5 text-xs text-navy-700 hover:bg-navy-100"

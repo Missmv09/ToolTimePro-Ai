@@ -29,8 +29,8 @@ import {
   Settings,
   Contact,
 } from 'lucide-react';
+import { helpHref } from '@/lib/help-links';
 
-const WIKI_BASE = 'https://github.com/Missmv09/ToolTimePro-Ai/wiki';
 
 interface HelpSection {
   heading: string;
@@ -41,46 +41,46 @@ const helpSections: HelpSection[] = [
   {
     heading: 'Getting Started',
     links: [
-      { label: 'Getting Started', href: `${WIKI_BASE}/Getting-Started`, icon: BookOpen },
-      { label: 'Pricing & Plans', href: `${WIKI_BASE}/Pricing-and-Plans`, icon: FileText },
+      { label: 'Getting Started', href: helpHref('Getting-Started'), icon: BookOpen },
+      { label: 'Pricing & Plans', href: helpHref('Pricing-and-Plans'), icon: FileText },
     ],
   },
   {
     heading: 'Core Features',
     links: [
-      { label: 'Jobs & Scheduling', href: `${WIKI_BASE}/Jobs-and-Scheduling`, icon: ClipboardList },
-      { label: 'Online Booking', href: `${WIKI_BASE}/Online-Booking`, icon: CalendarCheck },
-      { label: 'Customers & Leads', href: `${WIKI_BASE}/Customers-and-Leads`, icon: UserCircle },
-      { label: 'Quotes & Estimates', href: `${WIKI_BASE}/Quotes-and-Estimates`, icon: CalendarCheck },
-      { label: 'Invoicing & Payments', href: `${WIKI_BASE}/Invoicing-and-Payments`, icon: Receipt },
-      { label: 'Payment Plans', href: `${WIKI_BASE}/Payment-Plans-Guide`, icon: CreditCard },
-      { label: 'Time Tracking', href: `${WIKI_BASE}/Time-Tracking`, icon: Clock },
+      { label: 'Jobs & Scheduling', href: helpHref('Jobs-and-Scheduling'), icon: ClipboardList },
+      { label: 'Online Booking', href: helpHref('Online-Booking'), icon: CalendarCheck },
+      { label: 'Customers & Leads', href: helpHref('Customers-and-Leads'), icon: UserCircle },
+      { label: 'Quotes & Estimates', href: helpHref('Quotes-and-Estimates'), icon: CalendarCheck },
+      { label: 'Invoicing & Payments', href: helpHref('Invoicing-and-Payments'), icon: Receipt },
+      { label: 'Payment Plans', href: helpHref('Payment-Plans-Guide'), icon: CreditCard },
+      { label: 'Time Tracking', href: helpHref('Time-Tracking'), icon: Clock },
     ],
   },
   {
     heading: 'AI & Website',
     links: [
-      { label: 'Jenny AI', href: `${WIKI_BASE}/Jenny-AI`, icon: Brain },
-      { label: 'Website & Blog', href: `${WIKI_BASE}/Website-and-Blog`, icon: Globe },
-      { label: 'Customer Portal Pro', href: `${WIKI_BASE}/Customer-Portal`, icon: Contact },
+      { label: 'Jenny AI', href: helpHref('Jenny-AI'), icon: Brain },
+      { label: 'Website & Blog', href: helpHref('Website-and-Blog'), icon: Globe },
+      { label: 'Customer Portal Pro', href: helpHref('Customer-Portal'), icon: Contact },
     ],
   },
   {
     heading: 'Team & Compliance',
     links: [
-      { label: 'Adding Services', href: `${WIKI_BASE}/Adding-Services`, icon: Wrench },
-      { label: 'Team Management', href: `${WIKI_BASE}/Team-Management`, icon: Users },
-      { label: 'Mobile & Worker App', href: `${WIKI_BASE}/Mobile-and-Worker-App`, icon: Smartphone },
-      { label: 'Shield Iguana', href: `${WIKI_BASE}/Shield-Iguana`, icon: Shield },
-      { label: 'Reports & Analytics', href: `${WIKI_BASE}/Reports-and-Analytics`, icon: BarChart3 },
+      { label: 'Adding Services', href: helpHref('Adding-Services'), icon: Wrench },
+      { label: 'Team Management', href: helpHref('Team-Management'), icon: Users },
+      { label: 'Mobile & Worker App', href: helpHref('Mobile-and-Worker-App'), icon: Smartphone },
+      { label: 'Shield Iguana', href: helpHref('Shield-Iguana'), icon: Shield },
+      { label: 'Reports & Analytics', href: helpHref('Reports-and-Analytics'), icon: BarChart3 },
     ],
   },
   {
     heading: 'Settings & Support',
     links: [
-      { label: 'Settings & Integrations', href: `${WIKI_BASE}/Settings-and-Integrations`, icon: Settings },
-      { label: 'Troubleshooting', href: `${WIKI_BASE}/Troubleshooting`, icon: AlertCircle },
-      { label: 'FAQ', href: `${WIKI_BASE}/FAQ`, icon: FAQIcon },
+      { label: 'Settings & Integrations', href: helpHref('Settings-and-Integrations'), icon: Settings },
+      { label: 'Troubleshooting', href: helpHref('Troubleshooting'), icon: AlertCircle },
+      { label: 'FAQ', href: helpHref('FAQ'), icon: FAQIcon },
     ],
   },
 ];
@@ -182,7 +182,7 @@ export default function HelpButton() {
           {/* Footer */}
           <div className="px-4 py-3 border-t border-gray-100 bg-gray-50">
             <a
-              href={WIKI_BASE}
+              href={helpHref('Home')}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 text-xs font-medium text-gold-500 hover:text-gold-600 transition-colors"
