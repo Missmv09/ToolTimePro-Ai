@@ -415,7 +415,14 @@ function InvoicesContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           to: phone,
-          customMessage: `Hi ${invoice.customer?.name}, this is a friendly reminder that invoice ${invoice.invoice_number || `INV-${invoice.id.slice(0, 8)}`} for $${invoice.total.toLocaleString()} is due${invoice.due_date ? ` on ${new Date(invoice.due_date + 'T00:00:00').toLocaleDateString()}` : ''}. Please contact us if you have any questions.`,
+          // Server-side template, so it goes out in the customer's language.
+          template: 'invoice_reminder',
+          data: {
+            customerName: invoice.customer?.name,
+            invoiceNumber: invoice.invoice_number || `INV-${invoice.id.slice(0, 8)}`,
+            amount: invoice.total,
+            dueDate: invoice.due_date || undefined,
+          },
           companyId,
           customerId: invoice.customer?.id,
         }),

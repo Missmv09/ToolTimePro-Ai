@@ -157,6 +157,7 @@ export interface Database {
           home_city: string | null
           home_lat: number | null
           home_lng: number | null
+          preferred_language: string
           created_at: string
           updated_at: string
         }
@@ -176,6 +177,7 @@ export interface Database {
           home_city?: string | null
           home_lat?: number | null
           home_lng?: number | null
+          preferred_language?: string
           created_at?: string
           updated_at?: string
         }
@@ -195,6 +197,7 @@ export interface Database {
           home_city?: string | null
           home_lat?: number | null
           home_lng?: number | null
+          preferred_language?: string
           created_at?: string
           updated_at?: string
         }
@@ -215,6 +218,7 @@ export interface Database {
           qbo_id: string | null
           sms_consent: boolean
           sms_consent_date: string | null
+          preferred_language: string | null
           created_at: string
           updated_at: string
         }
@@ -233,6 +237,7 @@ export interface Database {
           qbo_id?: string | null
           sms_consent?: boolean
           sms_consent_date?: string | null
+          preferred_language?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -251,6 +256,7 @@ export interface Database {
           qbo_id?: string | null
           sms_consent?: boolean
           sms_consent_date?: string | null
+          preferred_language?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -261,6 +267,8 @@ export interface Database {
           company_id: string | null
           name: string
           description: string | null
+          name_es: string | null
+          description_es: string | null
           default_price: number | null
           price_type: 'fixed' | 'hourly' | 'per_sqft'
           duration_minutes: number
@@ -272,6 +280,8 @@ export interface Database {
           company_id?: string | null
           name: string
           description?: string | null
+          name_es?: string | null
+          description_es?: string | null
           default_price?: number | null
           price_type?: 'fixed' | 'hourly' | 'per_sqft'
           duration_minutes?: number
@@ -283,6 +293,8 @@ export interface Database {
           company_id?: string | null
           name?: string
           description?: string | null
+          name_es?: string | null
+          description_es?: string | null
           default_price?: number | null
           price_type?: 'fixed' | 'hourly' | 'per_sqft'
           duration_minutes?: number

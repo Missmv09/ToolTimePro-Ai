@@ -202,3 +202,29 @@ describe('sendInvoiceAutoReminders', () => {
     errSpy.mockRestore();
   });
 });
+
+describe('invoiceReminderText in the customer language', () => {
+  it('texts a Spanish customer in Spanish with es-US money', () => {
+    const text = invoiceReminderText({
+      customerName: 'Rosa',
+      companyName: 'Verde Co',
+      invoiceLabel: 'INV-7',
+      balance: 1234.5,
+      link: 'https://example.test/invoice/abc',
+      companyPhone: '555-0100',
+      lang: 'es',
+    });
+    expect(text).toBe(
+      'Hola Rosa, te saluda Verde Co. Te recordamos que la factura INV-7 tiene un saldo pendiente de $1,234.50. ' +
+        'Puedes verla y pagarla aquí: https://example.test/invoice/abc. ¿Preguntas? Llama o escribe al 555-0100. ' +
+        'Responde ALTO o STOP para darte de baja.'
+    );
+  });
+
+  it('keeps the English wording when no language is given', () => {
+    const text = invoiceReminderText({
+      customerName: 'Jane', companyName: 'Acme', invoiceLabel: 'INV-1', balance: 10, link: 'L',
+    });
+    expect(text).toBe("Hi Jane, it's Acme. Friendly reminder that invoice INV-1 has $10.00 still open. You can view and pay it here: L. Reply STOP to opt out.");
+  });
+});

@@ -39,7 +39,7 @@ function recordUpdate(table, payload) {
 
 function builder(table) {
   const obj = {};
-  const passthrough = ['select', 'eq', 'neq', 'or', 'ilike', 'order', 'in', 'gte'];
+  const passthrough = ['select', 'eq', 'neq', 'or', 'ilike', 'order', 'in', 'gte', 'is'];
   passthrough.forEach((m) => {
     obj[m] = jest.fn(() => obj);
   });
@@ -393,5 +393,61 @@ describe('/api/jenny-pro/sms-webhook — quote reminder replies', () => {
     const res = await POST(smsRequest({ body: 'Sí, adelante' }));
     expect(await res.text()).toMatch(/Excelente/);
     expect(updates.quotes).toEqual([expect.objectContaining({ status: 'approved' })]);
+  });
+
+  describe('Spanish keywords and customer language', () => {
+    it('opts out on ALTO, records it, and confirms in Spanish (Twilio does not handle ALTO)', async () => {
+      const res = await POST(smsRequest({ body: 'ALTO' }));
+      const xml = await res.text();
+      expect(xml).toContain('Te has dado de baja');
+      expect(updates.customers).toEqual([expect.objectContaining({ sms_consent: false })]);
+      expect(mockAiComplete).not.toHaveBeenCalled();
+    });
+
+    it('still stays silent on STOP so Twilio\'s own confirmation is the only reply', async () => {
+      const res = await POST(smsRequest({ body: 'stop' }));
+      expect(await res.text()).toBe('<Response></Response>');
+      expect(updates.customers).toEqual([expect.objectContaining({ sms_consent: false })]);
+    });
+
+    it('answers AYUDA with the Spanish help text', async () => {
+      const res = await POST(smsRequest({ body: 'Ayuda' }));
+      const xml = await res.text();
+      expect(xml).toContain('asistente automático');
+      expect(xml).toContain('ALTO');
+      expect(mockAiComplete).not.toHaveBeenCalled();
+    });
+
+    it('answers HELP in English', async () => {
+      const res = await POST(smsRequest({ body: 'HELP' }));
+      expect(await res.text()).toContain('automated assistant');
+    });
+
+    it('saves a detected Spanish language on a known customer who has none', async () => {
+      customerRow = { id: 'cust-9', name: 'Rosa', preferred_language: null };
+      mockAiComplete.mockResolvedValue({
+        content: JSON.stringify({ reply: '¡Claro! ¿Qué servicio necesitas?', language: 'es', intent: 'inquiry', ready_to_book: false, booking: null }),
+      });
+      await POST(smsRequest({ body: 'Hola, necesito ayuda con mi jardín' }));
+      expect(updates.customers).toEqual([{ preferred_language: 'es' }]);
+    });
+
+    it('never overwrites a language already set on the customer', async () => {
+      customerRow = { id: 'cust-9', name: 'Rosa', preferred_language: 'en' };
+      mockAiComplete.mockResolvedValue({
+        content: JSON.stringify({ reply: '¡Claro!', language: 'es', intent: 'inquiry', ready_to_book: false, booking: null }),
+      });
+      await POST(smsRequest({ body: 'Hola, necesito ayuda con mi jardín' }));
+      expect(updates.customers).toBeUndefined();
+    });
+
+    it('does not guess a language from a too-short text', async () => {
+      customerRow = { id: 'cust-9', name: 'Sam', preferred_language: null };
+      mockAiComplete.mockResolvedValue({
+        content: JSON.stringify({ reply: 'Great!', language: 'en', intent: 'inquiry', ready_to_book: false, booking: null }),
+      });
+      await POST(smsRequest({ body: 'ok' }));
+      expect(updates.customers).toBeUndefined();
+    });
   });
 });

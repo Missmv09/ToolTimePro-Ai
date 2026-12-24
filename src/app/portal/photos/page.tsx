@@ -8,7 +8,8 @@ import {
   Calendar,
   X,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { localeFor } from '@/lib/languages';
 
 interface Photo {
   id: string;
@@ -32,6 +33,8 @@ export default function PortalPhotos() {
   const [expandedJob, setExpandedJob] = useState<string | null>(null);
   const [lightboxPhoto, setLightboxPhoto] = useState<Photo | null>(null);
   const t = useTranslations('portal.photos');
+  // Dates in the customer's locale (en-US / es-US).
+  const intlLocale = localeFor(useLocale());
 
   const PHOTO_TYPE_LABELS: Record<string, { label: string; color: string }> = {
     before: { label: t('before'), color: 'bg-gray-100 text-gray-600' },
@@ -93,7 +96,7 @@ export default function PortalPhotos() {
                     <div className="flex items-center gap-2 mt-1">
                       <Calendar className="w-3.5 h-3.5 text-gray-400" />
                       <span className="text-xs text-gray-500">
-                        {new Date(job.scheduled_date + 'T00:00:00').toLocaleDateString()}
+                        {new Date(job.scheduled_date + 'T00:00:00').toLocaleDateString(intlLocale)}
                       </span>
                       <span className="text-xs text-gray-400">{job.photos.length} {t('photos')}</span>
                     </div>
@@ -161,7 +164,7 @@ export default function PortalPhotos() {
             )}
             <p className="text-white/50 text-center mt-1 text-xs">
               {PHOTO_TYPE_LABELS[lightboxPhoto.photo_type]?.label || t('photo')} —{' '}
-              {new Date(lightboxPhoto.created_at).toLocaleDateString()}
+              {new Date(lightboxPhoto.created_at).toLocaleDateString(intlLocale)}
             </p>
           </div>
         </div>

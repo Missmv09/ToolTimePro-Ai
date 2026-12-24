@@ -11,6 +11,8 @@
 // Only the two confident cases change a quote. When in doubt, a human decides.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { normalizeLanguage } from '@/lib/languages';
+import { translate } from '@/lib/customer-i18n';
 
 /** How recently a reminder must have gone out for a reply to be "about" it. */
 export const QUOTE_REPLY_WINDOW_DAYS = 10;
@@ -84,6 +86,8 @@ export interface InPlayQuote {
 export interface QuoteReplyCustomer {
   id: string;
   name: string | null;
+  /** The customer's chosen language — wins over the language of the text. */
+  preferred_language?: string | null;
 }
 
 export interface QuoteReplyStrings {
@@ -92,22 +96,14 @@ export interface QuoteReplyStrings {
   passedOn: string;
 }
 
-const STRINGS: Record<'en' | 'es', (companyName: string, firstName: string) => QuoteReplyStrings> = {
-  en: (company, first) => ({
-    accepted: `Great news, thanks ${first}! ${company} will reach out shortly to get you scheduled.`,
-    declined: `Understood, thanks for letting us know ${first}. If anything changes, ${company} is here to help.`,
-    passedOn: `Thanks ${first}, I've passed your message to ${company}. Someone will get back to you shortly about your quote.`,
-  }),
-  es: (company, first) => ({
-    accepted: `¡Excelente, gracias ${first}! ${company} se comunicará pronto para agendar el trabajo.`,
-    declined: `Entendido, gracias por avisarnos ${first}. Si algo cambia, ${company} está para ayudarle.`,
-    passedOn: `Gracias ${first}, ya pasé su mensaje a ${company}. Alguien le responderá pronto sobre su cotización.`,
-  }),
-};
-
-export function quoteReplyStrings(lang: 'en' | 'es', companyName: string, customerName: string | null): QuoteReplyStrings {
-  const first = (customerName || '').trim().split(' ')[0] || (lang === 'es' ? '' : 'there');
-  return STRINGS[lang](companyName, first);
+// Words live in messages/<lang>/customer-sms.json (customerSms.quoteReply).
+export function quoteReplyStrings(lang: string, companyName: string, customerName: string | null): QuoteReplyStrings {
+  const first = (customerName || '').trim().split(' ')[0] || (lang === 'en' ? 'there' : '');
+  // With no name, "gracias {name}!" must not become "gracias !".
+  const say = (key: string) =>
+    translate(lang, `customerSms.quoteReply.${key}`, { name: first, company: companyName })
+      .replace(/\s+([!,.])/g, '$1');
+  return { accepted: say('accepted'), declined: say('declined'), passedOn: say('passedOn') };
 }
 
 export function quoteLabelOf(quote: Pick<InPlayQuote, 'id' | 'quote_number'>): string {
@@ -174,7 +170,10 @@ export async function handleQuoteReply(args: HandleQuoteReplyArgs): Promise<Hand
   const now = args.now || new Date();
   const nowIso = now.toISOString();
   const intent = classifyQuoteReply(body);
-  const strings = quoteReplyStrings(lang, companyName, customer.name);
+  // Answer in the customer's chosen language when they have one ("yes" reads
+  // as English, but a Spanish customer should still get Spanish back).
+  const customerLang = normalizeLanguage(customer.preferred_language) || lang;
+  const strings = quoteReplyStrings(customerLang, companyName, customer.name);
   const label = quoteLabelOf(quote);
   const total = formatQuoteTotal(quote.total);
   const name = customer.name || 'A customer';

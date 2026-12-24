@@ -14,6 +14,7 @@ import { canSendQuoteDirectly } from '@/lib/quote-approval'
 import type { AdminPermissions } from '@/lib/permissions'
 import { usePriceBook } from '@/hooks/usePriceBook'
 import { priceBookItemToLine } from '@/lib/price-book'
+import { resolveCustomerLanguage } from '@/lib/languages'
 
 interface QuoteItem {
   id: string
@@ -268,7 +269,7 @@ function QuotesContent() {
   const fetchCustomers = async (compId: string) => {
     const { data } = await supabase
       .from('customers')
-      .select('id, name, email, state, address')
+      .select('id, name, email, state, address, preferred_language')
       .eq('company_id', compId)
       .order('name')
     setCustomers(data || [])
@@ -1429,7 +1430,7 @@ function QuoteModal({ quote, companyId, userId, customers, defaultQuoteTerms, co
   quote: Quote | null
   companyId: string
   userId: string | null
-  customers: { id: string; name: string; email: string; state?: string | null; address?: string | null }[]
+  customers: { id: string; name: string; email: string; state?: string | null; address?: string | null; preferred_language?: string | null }[]
   defaultQuoteTerms: string
   companyDefaultTaxRate: unknown
   isOwnerOrAdmin: boolean
@@ -1454,11 +1455,14 @@ function QuoteModal({ quote, companyId, userId, customers, defaultQuoteTerms, co
     [{ description: '', quantity: 1, unit_price: 0 }]
   )
   const { items: priceBookItems } = usePriceBook()
+  const { company } = useAuth()
   // Add a line straight from the company's price book.
   const addPriceBookItem = (priceBookItemId: string) => {
     const pbItem = priceBookItems.find((i) => i.id === priceBookItemId)
     if (!pbItem) return
-    const line = priceBookItemToLine(pbItem)
+    // Name the line in the selected customer's language (Spanish name when set).
+    const selected = customers.find((c) => c.id === formData.customer_id)
+    const line = priceBookItemToLine(pbItem, 1, resolveCustomerLanguage(selected, company))
     setItems((prev) => {
       // Replace a single blank starter row, otherwise append.
       const onlyBlank = prev.length === 1 && !prev[0].description && !prev[0].unit_price

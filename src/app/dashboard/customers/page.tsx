@@ -6,6 +6,8 @@ import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import AddressAutocomplete from '@/components/AddressAutocomplete'
+import CustomerLanguageSelect from '@/components/customers/CustomerLanguageSelect'
+import { defaultLanguageForCompany, resolveCustomerLanguage } from '@/lib/languages'
 
 type CustomerType = 'residential' | 'commercial'
 
@@ -22,6 +24,7 @@ interface Customer {
   source: string
   sms_consent: boolean
   sms_consent_date: string | null
+  preferred_language?: string | null
   customer_type?: CustomerType | null
   business_name?: string | null
   created_at: string
@@ -350,7 +353,13 @@ function CustomerModal({ customer, companyId, onClose, onSave }: {
   onClose: () => void
   onSave: () => void
 }) {
+  const { company } = useAuth()
+  // New customers start in the company's language (Settings), else English.
+  // An existing customer with no language yet shows what they currently get.
   const [formData, setFormData] = useState({
+    preferred_language: customer
+      ? resolveCustomerLanguage(customer, company)
+      : defaultLanguageForCompany(company),
     customer_type: (customer?.customer_type as CustomerType) || 'residential',
     business_name: customer?.business_name || '',
     name: customer?.name || '',
@@ -364,6 +373,7 @@ function CustomerModal({ customer, companyId, onClose, onSave }: {
     sms_consent: customer?.sms_consent || false,
   })
   const [saving, setSaving] = useState(false)
+  const [languageTouched, setLanguageTouched] = useState(false)
   const [errors, setErrors] = useState<{ email?: string; phone?: string }>({})
 
   const handlePhoneChange = (value: string) => {
@@ -406,8 +416,14 @@ function CustomerModal({ customer, companyId, onClose, onSave }: {
 
     // Track consent date when sms_consent changes
     const consentChanged = customer ? formData.sms_consent !== customer.sms_consent : formData.sms_consent
+    // Editing a customer whose language was never set (e.g. one Jenny or the
+    // booking page created) keeps it unset unless the dropdown was changed, so
+    // Jenny can still learn it from their texts.
+    const { preferred_language, ...rest } = formData
+    const keepLanguageUnset = !!customer && !customer.preferred_language && !languageTouched
     const data = {
-      ...formData,
+      ...rest,
+      ...(keepLanguageUnset ? {} : { preferred_language }),
       company_id: companyId,
       ...(consentChanged ? { sms_consent_date: new Date().toISOString() } : {}),
     }
@@ -422,6 +438,14 @@ function CustomerModal({ customer, companyId, onClose, onSave }: {
       }
 
       let { error } = await saveData(data)
+
+      // The language column is required: unlike the optional columns below,
+      // saving without it would silently send this customer the wrong language.
+      if (error?.message?.includes('preferred_language')) {
+        alert('Customer language is not available yet: the database migration for it has not been applied.')
+        setSaving(false)
+        return
+      }
 
       // Retry without customer_type/business_name if migration 037 not applied yet
       if (error?.message?.includes('customer_type') || error?.message?.includes('business_name')) {
@@ -596,6 +620,14 @@ function CustomerModal({ customer, companyId, onClose, onSave }: {
               />
             </div>
           </div>
+
+          <CustomerLanguageSelect
+            value={formData.preferred_language}
+            onChange={(code) => {
+              setLanguageTouched(true)
+              setFormData({ ...formData, preferred_language: code })
+            }}
+          />
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>

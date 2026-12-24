@@ -1,5 +1,15 @@
 import { NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
 import { sendQuoteEmail } from '@/lib/email';
+import { documentIdFrom, languageForDocument } from '@/lib/document-language';
+
+// Service-role client, used only to read the quote customer's language.
+function getLanguageLookupClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return null;
+  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
+}
 
 export async function POST(request: Request) {
   try {
@@ -18,6 +28,8 @@ export async function POST(request: Request) {
       notes,
       quoteLink,
       companyName,
+      quoteId,
+      lang: requestedLang,
     } = body;
 
     if (!to) {
@@ -27,6 +39,14 @@ export async function POST(request: Request) {
     if (!quoteLink) {
       return NextResponse.json({ error: 'Quote link required' }, { status: 400 });
     }
+
+    // The customer's preferred language (else the company's, else English).
+    const lang = await languageForDocument(
+      getLanguageLookupClient(),
+      'quote',
+      documentIdFrom(quoteId, quoteLink, 'quote'),
+      requestedLang,
+    );
 
     const data = await sendQuoteEmail({
       to,
@@ -42,6 +62,7 @@ export async function POST(request: Request) {
       notes,
       quoteLink,
       companyName,
+      lang,
     });
 
     return NextResponse.json({ success: true, messageId: data?.id });

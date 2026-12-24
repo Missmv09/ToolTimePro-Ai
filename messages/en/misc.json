@@ -219,7 +219,8 @@
       "backToHome": "Back to Home",
       "poweredBy": "Powered by",
       "perHour": "/hr",
-      "perSqft": "/sqft"
+      "perSqft": "/sqft",
+      "dateAtTime": "{date} at {time}"
     },
     "invoice": {
       "invoiceNotFound": "Invoice Not Found",
@@ -280,7 +281,26 @@
       "contactText": "Call or text us and we'll sort it out.",
       "contactButton": "Call {phone}",
       "saveCardLabel": "Save my card for future services",
-      "saveCardHelp": "{company} can charge this card for future or recurring work. You can ask them to remove it at any time."
+      "saveCardHelp": "{company} can charge this card for future or recurring work. You can ask them to remove it at any time.",
+      "notAvailable": "N/A",
+      "companyFallback": "Company",
+      "thisCompany": "This company",
+      "terms": "Terms",
+      "poNumber": "PO Number",
+      "paymentTerms": {
+        "due_on_receipt": "Due on receipt",
+        "net_15": "Net 15",
+        "net_30": "Net 30",
+        "net_60": "Net 60"
+      },
+      "method": {
+        "card": "Card",
+        "check": "Check",
+        "cash": "Cash",
+        "other": "Other"
+      },
+      "paymentStartFailed": "Failed to start payment",
+      "paymentConnectFailed": "Failed to connect to payment service"
     },
     "quote": {
       "quoteNotFound": "Quote Not Found",
@@ -351,7 +371,40 @@
       "call": "Call",
       "poweredBy": "Powered by",
       "failedApprove": "Failed to approve quote. Please try again.",
-      "failedDecline": "Failed to decline quote. Please try again."
+      "failedDecline": "Failed to decline quote. Please try again.",
+      "notAvailable": "N/A",
+      "previewBanner": "Preview — this is what your customer sees. Opening it here does not mark the quote as viewed.",
+      "companyFallback": "Company",
+      "customerFallback": "Customer",
+      "theTeam": "the team",
+      "revisedBadge": "Revised (Rev. {revision})",
+      "revisedTitle": "This quote has been revised",
+      "revisedBody": "This is revision {revision} of quote {quote}. It was last updated on {date}. Please review the updated details below before approving.",
+      "lastUpdated": "Last Updated",
+      "duringPreferredTime": "during your preferred time ({time})",
+      "shortly": "shortly",
+      "timeWord": {
+        "morning": "morning",
+        "afternoon": "afternoon",
+        "evening": "evening"
+      },
+      "serviceFrequency": "Service frequency",
+      "frequency": {
+        "one_time": "One-time",
+        "weekly": "Weekly",
+        "biweekly": "Every 2 weeks",
+        "monthly": "Monthly"
+      },
+      "frequencySuffix": {
+        "one_time": "",
+        "weekly": "/ week",
+        "biweekly": "/ 2 weeks",
+        "monthly": "/ month"
+      },
+      "smsOptInLabel": "I'd like to receive text message updates",
+      "smsOptInHelp": "Get SMS notifications about your quote status, appointment reminders, and invoices. Message & data rates may apply. You can opt out anytime by replying STOP.",
+      "approveQuoteAmount": "Approve Quote ({amount})",
+      "dismiss": "Dismiss error"
     },
     "checkoutSuccess": {
       "processing": "Processing your order...",
@@ -375,6 +428,42 @@
       "step3": "3. Add your services and pricing",
       "step4": "4. Invite your team to the worker app",
       "questions": "Questions? Email us at"
+    },
+    "track": {
+      "serviceTracking": "Service Tracking",
+      "title": "Track your appointment",
+      "linkUnavailable": "This tracking link is no longer available.",
+      "loadFailed": "Unable to load tracking info.",
+      "status": {
+        "scheduled": "Scheduled",
+        "onTheWay": "On the way",
+        "workInProgress": "Work in progress",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "yourTechnician": "Your technician",
+      "onSiteWorking": "<b>{tech}</b> is on site and working on: <b>{current}</b>.",
+      "onSiteWrapping": "<b>{tech}</b> is on site and wrapping up.",
+      "stepsDone": "{done} of {total} steps done",
+      "onTheWayMap": "<b>{tech}</b> is on the way to you now — follow along on the map below.",
+      "onTheWayText": "<b>{tech}</b> is on the way to you now.",
+      "scheduledWindow": "<b>{tech}</b> is scheduled to arrive between <b>{start}</b> and <b>{end}</b>.",
+      "scheduledFrom": "<b>{tech}</b> is scheduled to arrive around <b>{start}</b>.",
+      "scheduledPlain": "<b>{tech}</b> is scheduled to arrive.",
+      "completeThanks": "This appointment is complete. Thank you!",
+      "cancelledText": "This appointment has been cancelled.",
+      "autoUpdates": "This page updates automatically."
+    },
+    "reviewRedirect": {
+      "loading": "Loading...",
+      "thankYou": "Thank You!",
+      "takingYou": "Taking you to leave a review for <b>{company}</b>...",
+      "notRedirected": "Not redirected?",
+      "clickHere": "Click here",
+      "thanksFeedback": "Thanks for Your Feedback!",
+      "companyAppreciates": "{company} appreciates your business. If you have a moment, please search for us on Google and leave a review!",
+      "weAppreciate": "We appreciate your business. If you have a moment, please search for us on Google and leave a review!",
+      "inactive": "This review link is no longer active."
     }
   }
 }

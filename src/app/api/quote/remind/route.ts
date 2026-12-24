@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
     const { data: quote } = await admin
       .from('quotes')
       .select(
-        'id, quote_number, status, total, valid_until, sent_at, created_at, reminder_count, last_reminder_at, company_id, customer:customers(id, name, phone, email, sms_consent)'
+        'id, quote_number, status, total, valid_until, sent_at, created_at, reminder_count, last_reminder_at, company_id, customer:customers(id, name, phone, email, sms_consent, preferred_language)'
       )
       .eq('id', quoteId)
       .single()
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
 
     const { data: company } = await admin
       .from('companies')
-      .select('id, name, phone, timezone')
+      .select('id, name, phone, timezone, preferred_language')
       .eq('id', caller.company_id)
       .single()
     if (!company) {

@@ -14,6 +14,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendSMS } from '@/lib/twilio';
 import { sendQuoteReminderEmail } from '@/lib/email';
 import { DEFAULT_ACTION_CONFIGS, type QuoteFollowUpConfig } from '@/types/jenny-actions';
+import { resolveCustomerLanguage, LANGUAGE_CODES, DEFAULT_LANGUAGE } from '@/lib/languages';
+import { formatMoney as formatMoneyIn, translate } from '@/lib/customer-i18n';
+import { localizedSmsTemplate } from '@/lib/customer-sms';
 
 export const OPEN_QUOTE_STATUSES = ['sent', 'viewed'] as const;
 
@@ -28,6 +31,7 @@ export interface ReminderCustomer {
   phone: string | null;
   email: string | null;
   sms_consent?: boolean | null;
+  preferred_language?: string | null;
 }
 
 export interface ReminderQuote {
@@ -48,9 +52,13 @@ export interface ReminderCompany {
   name: string | null;
   phone?: string | null;
   timezone?: string | null;
+  preferred_language?: string | null;
 }
 
-export type ResolvedQuoteReminderConfig = Omit<QuoteFollowUpConfig, 'enabled'>;
+export type ResolvedQuoteReminderConfig = Omit<QuoteFollowUpConfig, 'enabled'> & {
+  /** The owner's own wording per language, e.g. sms_template_es. */
+  [translatedTemplate: `sms_template_${string}`]: string | undefined;
+};
 
 const DEFAULTS = DEFAULT_ACTION_CONFIGS.quote_follow_up as unknown as QuoteFollowUpConfig;
 
@@ -64,6 +72,13 @@ export function resolveQuoteReminderConfig(raw: Record<string, unknown> | null |
   };
   const channel = r.channel === 'sms' || r.channel === 'email' || r.channel === 'both' ? r.channel : DEFAULTS.channel;
   const template = typeof r.sms_template === 'string' && r.sms_template.trim() ? r.sms_template : DEFAULTS.sms_template;
+  // Keep the owner's translations of the template (sms_template_es, …).
+  const translated: Record<string, string> = {};
+  for (const code of LANGUAGE_CODES) {
+    if (code === DEFAULT_LANGUAGE) continue;
+    const v = r[`sms_template_${code}`];
+    if (typeof v === 'string' && v.trim()) translated[`sms_template_${code}`] = v;
+  }
   return {
     first_reminder_days: num(r.first_reminder_days, DEFAULTS.first_reminder_days, 1, 60),
     reminder_interval_days: num(r.reminder_interval_days, DEFAULTS.reminder_interval_days, 1, 60),
@@ -71,6 +86,7 @@ export function resolveQuoteReminderConfig(raw: Record<string, unknown> | null |
     max_per_run: num(r.max_per_run, DEFAULTS.max_per_run, 1, 200),
     channel,
     sms_template: template,
+    ...translated,
   };
 }
 
@@ -148,9 +164,9 @@ export function quoteReminderDue(
   return { due: true };
 }
 
-export function formatMoney(total: number | string | null | undefined): string {
-  const n = Number(total) || 0;
-  return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+/** Money for a reminder, in the customer's locale (English by default). */
+export function formatMoney(total: number | string | null | undefined, lang: string = 'en'): string {
+  return formatMoneyIn(total, lang);
 }
 
 export function renderReminderTemplate(template: string, vars: Record<string, string>): string {
@@ -201,8 +217,12 @@ export async function sendQuoteReminder(args: SendQuoteReminderArgs): Promise<Se
   const channels = reminderChannels(customer, config.channel);
   const reminderNumber = (Number(quote.reminder_count) || 0) + 1;
   const quoteLink = `${args.baseUrl || siteBaseUrl()}/quote/${quote.id}`;
-  const customerName = customer?.name || 'there';
-  const companyName = company.name || 'Our team';
+  // Everything the customer reads is in their language (customer → company → English).
+  const lang = resolveCustomerLanguage(customer, company);
+  const customerName = customer?.name || translate(lang, 'customerSms.fallback.name');
+  const companyName = company.name || translate(lang, 'customerSms.fallback.team');
+  const customerTotal = formatMoney(quote.total, lang);
+  // The owner's feed stays in English dollars.
   const total = formatMoney(quote.total);
 
   let sms: ChannelOutcome = 'skipped';
@@ -210,10 +230,11 @@ export async function sendQuoteReminder(args: SendQuoteReminderArgs): Promise<Se
   const errors: string[] = [];
 
   if (channels.sms && customer?.phone) {
-    const body = renderReminderTemplate(config.sms_template, {
+    const template = localizedSmsTemplate(config, lang, 'quoteFollowUp', config.sms_template);
+    const body = renderReminderTemplate(template, {
       customer_name: customerName,
       company_name: companyName,
-      total,
+      total: customerTotal,
       quote_link: quoteLink,
       phone: company.phone || '',
     });
@@ -234,6 +255,7 @@ export async function sendQuoteReminder(args: SendQuoteReminderArgs): Promise<Se
         companyName,
         companyPhone: company.phone || undefined,
         reminderNumber,
+        lang,
       });
       email = 'sent';
     } catch (err) {

@@ -16,6 +16,8 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { sendSMS } from '@/lib/twilio';
+import { resolveCustomerLanguage } from '@/lib/languages';
+import { translate } from '@/lib/customer-i18n';
 import {
   isWithinSendWindow,
   formatMoney,
@@ -112,12 +114,18 @@ export function invoiceReminderText(args: {
   balance: number;
   link: string;
   companyPhone?: string | null;
+  /** The customer's language (resolveCustomerLanguage); English when omitted. */
+  lang?: string;
 }): string {
-  const contact = args.companyPhone ? ` Questions? Call or text ${args.companyPhone}.` : '';
-  return (
-    `Hi ${args.customerName}, it's ${args.companyName}. Friendly reminder that invoice ${args.invoiceLabel} ` +
-    `has ${formatMoney(args.balance)} still open. You can view and pay it here: ${args.link}.${contact} Reply STOP to opt out.`
-  );
+  const lang = args.lang || 'en';
+  return translate(lang, args.companyPhone ? 'customerSms.invoiceAutoReminderWithPhone' : 'customerSms.invoiceAutoReminder', {
+    name: args.customerName,
+    company: args.companyName,
+    invoice: args.invoiceLabel,
+    amount: formatMoney(args.balance, lang),
+    link: args.link,
+    phone: args.companyPhone,
+  });
 }
 
 export interface SendInvoiceRemindersArgs {
@@ -140,7 +148,7 @@ export async function sendInvoiceAutoReminders(args: SendInvoiceRemindersArgs): 
 
   const { data: company, error: companyError } = await supabase
     .from('companies')
-    .select('id, name, phone, timezone')
+    .select('id, name, phone, timezone, preferred_language')
     .eq('id', companyId)
     .single();
   if (companyError || !company) return 0;
@@ -178,7 +186,8 @@ export async function sendInvoiceAutoReminders(args: SendInvoiceRemindersArgs): 
     if (!verdict.due) continue;
 
     const customer = invoiceCustomer(invoice)!;
-    const customerName = customer.name || 'there';
+    const lang = resolveCustomerLanguage(customer, co);
+    const customerName = customer.name || translate(lang, 'customerSms.fallback.name');
     const balance = invoiceBalance(invoice);
     const label = invoiceLabel(invoice);
     const link = `${baseUrl}/invoice/${invoice.id}`;
@@ -187,11 +196,12 @@ export async function sendInvoiceAutoReminders(args: SendInvoiceRemindersArgs): 
       to: customer.phone as string,
       body: invoiceReminderText({
         customerName,
-        companyName: co.name || 'Our team',
+        companyName: co.name || translate(lang, 'customerSms.fallback.team'),
         invoiceLabel: label,
         balance,
         link,
         companyPhone: co.phone,
+        lang,
       }),
     });
     if (!res.success) {

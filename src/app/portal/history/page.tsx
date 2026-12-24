@@ -11,7 +11,8 @@ import {
   TrendingUp,
   MapPin,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { localeFor } from '@/lib/languages';
 
 interface HistoryJob {
   id: string;
@@ -36,6 +37,10 @@ export default function PortalHistory() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<string>('all');
   const t = useTranslations('portal.history');
+  // Dates and money in the customer's locale (en-US / es-US).
+  const intlLocale = localeFor(useLocale());
+  const money = (amount: number | null | undefined, digits = 2) =>
+    new Intl.NumberFormat(intlLocale, { style: 'currency', currency: 'USD', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(Number(amount) || 0);
 
   const STATUS_CONFIG: Record<string, { label: string; color: string; icon: typeof CheckCircle }> = {
     completed: { label: t('statusCompleted'), color: 'bg-green-100 text-green-700', icon: CheckCircle },
@@ -90,7 +95,7 @@ export default function PortalHistory() {
         <div className="bg-white rounded-xl p-4 shadow-sm text-center">
           <DollarSign className="w-5 h-5 text-gold-500 mx-auto mb-1" />
           <p className="text-2xl font-bold text-gray-900">
-            ${stats.totalSpent.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+            {money(stats.totalSpent, 0)}
           </p>
           <p className="text-xs text-gray-500">{t('totalInvested')}</p>
         </div>
@@ -98,7 +103,7 @@ export default function PortalHistory() {
           <TrendingUp className="w-5 h-5 text-purple-500 mx-auto mb-1" />
           <p className="text-lg font-bold text-gray-900">
             {stats.memberSince
-              ? new Date(stats.memberSince).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+              ? new Date(stats.memberSince).toLocaleDateString(intlLocale, { month: 'short', year: 'numeric' })
               : '—'}
           </p>
           <p className="text-xs text-gray-500">{t('memberSince')}</p>
@@ -162,14 +167,14 @@ export default function PortalHistory() {
                             </div>
                             {job.total_amount && (
                               <p className="font-semibold text-gray-900 ml-3 flex-shrink-0">
-                                ${job.total_amount.toFixed(2)}
+                                {money(job.total_amount)}
                               </p>
                             )}
                           </div>
                           <div className="flex items-center gap-3 mt-2">
                             <span className="text-xs text-gray-400 flex items-center gap-1">
                               <Calendar className="w-3 h-3" />
-                              {new Date(job.scheduled_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                              {new Date(job.scheduled_date + 'T00:00:00').toLocaleDateString(intlLocale, { month: 'short', day: 'numeric' })}
                             </span>
                             <span className={`px-2 py-0.5 rounded text-xs font-medium ${config.color}`}>
                               {config.label}

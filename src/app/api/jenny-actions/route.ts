@@ -5,6 +5,9 @@ import { pricesNeedAttention, calculatePriceIntelligence, type CategoryStaleness
 import { getMaterialsByTrade, getMaterialById, type TradeType } from '@/lib/materials-database';
 import { getEnabledStates, isRulesStale, type StateComplianceRules } from '@/lib/state-compliance';
 import { sendSMS } from '@/lib/twilio';
+import { resolveCustomerLanguage } from '@/lib/languages';
+import { translate } from '@/lib/customer-i18n';
+import { localizedSmsTemplate, fillTemplate, type CustomerTemplateKey } from '@/lib/customer-sms';
 import { sendInvoiceAutoReminders } from '@/lib/invoice-reminder';
 import { authenticateRequest } from '@/lib/server-auth';
 import { DEFAULT_ACTION_CONFIGS } from '@/types/jenny-actions';
@@ -362,7 +365,7 @@ async function runLeadFollowUp(
   // Get company info for message templates
   const { data: company } = await supabase
     .from('companies')
-    .select('name, phone')
+    .select('name, phone, preferred_language')
     .eq('id', companyId)
     .single();
 
@@ -396,15 +399,17 @@ async function runLeadFollowUp(
   const leadsWithCustomer = coldLeads.filter((l: { customer_id?: string }) => l.customer_id);
   const customerIds = leadsWithCustomer.map((l: { customer_id: string }) => l.customer_id);
   const consentMap = new Map<string, boolean>();
+  const languageMap = new Map<string, string>();
 
   if (customerIds.length > 0) {
     const { data: customers } = await supabase
       .from('customers')
-      .select('id, sms_consent')
+      .select('id, sms_consent, preferred_language')
       .in('id', customerIds);
 
     for (const c of (customers || [])) {
       consentMap.set(c.id, c.sms_consent === true);
+      languageMap.set(c.id, resolveCustomerLanguage(c, company));
     }
   }
 
@@ -452,14 +457,20 @@ async function runLeadFollowUp(
     }
 
     // Build message from template
-    const messageTemplate = messages[attemptsDone]?.sms_template ||
-      `Hi ${lead.name}, following up from ${company.name} about your project. Still interested? Call us at ${company.phone || 'our office'}. Reply STOP to opt out.`;
+    // In the customer's language (owner's sms_template_<lang>, else ours).
+    const lang = languageMap.get(lead.customer_id) || resolveCustomerLanguage(null, company);
+    const step = messages[attemptsDone];
+    const builtIn = (step ? `leadFollowUp${Math.min(attemptsDone + 1, 3)}` : 'leadFollowUpGeneric') as CustomerTemplateKey;
+    const messageTemplate = step
+      ? localizedSmsTemplate(step, lang, builtIn)
+      : translate(lang, 'customerSms.templates.leadFollowUpGeneric');
 
-    const message = messageTemplate
-      .replace(/{customer_name}/g, lead.name || 'there')
-      .replace(/{company_name}/g, company.name || 'us')
-      .replace(/{service}/g, lead.service_requested || 'your project')
-      .replace(/{phone}/g, company.phone || '');
+    const message = fillTemplate(messageTemplate, {
+      customer_name: lead.name || translate(lang, 'customerSms.fallback.name'),
+      company_name: company.name || translate(lang, 'customerSms.fallback.company'),
+      service: lead.service_requested || translate(lang, 'customerSms.fallbackPlaceholders.project'),
+      phone: company.phone || (step ? '' : translate(lang, 'customerSms.fallbackPlaceholders.office')),
+    });
 
     // Send it. Until this call existed the action only wrote the audit rows
     // and reported "sent" — no text ever left the building.
@@ -533,7 +544,7 @@ async function runCashFlowAlerts(
 
   const { data: overdueInvoices } = await supabase
     .from('invoices')
-    .select('id, invoice_number, total, amount_paid, due_date, customer_id, customer:customers(id, name, phone, email, sms_consent)')
+    .select('id, invoice_number, total, amount_paid, due_date, customer_id, customer:customers(id, name, phone, email, sms_consent, preferred_language)')
     .eq('company_id', companyId)
     .in('status', ['sent', 'viewed', 'partial'])
     .lt('due_date', thresholdDate);
@@ -777,7 +788,7 @@ async function runReviewRequests(
 
   const { data: completedJobs } = await supabase
     .from('jobs')
-    .select('id, title, customer_id, updated_at, customer:customers(id, name, phone, email, sms_consent)')
+    .select('id, title, customer_id, updated_at, customer:customers(id, name, phone, email, sms_consent, preferred_language)')
     .eq('company_id', companyId)
     .eq('status', 'completed')
     .gte('updated_at', sevenDaysAgo.toISOString())
@@ -1727,18 +1738,35 @@ async function approveReviewRequest(
   const phone = meta.customer_phone as string | undefined;
   const reviewLink = meta.review_link as string | undefined;
   const platform = (meta.review_platform as string) || 'google';
-  const customerName = (meta.customer_name as string) || 'there';
   if (!phone) return { ok: false, error: 'No customer phone on this request' };
   if (!reviewLink) return { ok: false, error: 'No review link configured' };
 
-  const { data: company } = await supabase.from('companies').select('name').eq('id', companyId).single();
-  const companyName = (company as { name?: string } | null)?.name || 'us';
+  const { data: company } = await supabase.from('companies').select('name, preferred_language').eq('id', companyId).single();
+  // The customer's language, read now so a change since the request was queued counts.
+  let customerRow: { preferred_language?: string | null } | null = null;
+  if (meta.customer_id) {
+    const { data } = await supabase
+      .from('customers')
+      .select('preferred_language')
+      .eq('id', meta.customer_id as string)
+      .maybeSingle();
+    customerRow = data as { preferred_language?: string | null } | null;
+  }
+  const lang = resolveCustomerLanguage(customerRow, company as { preferred_language?: string | null } | null);
+  const storedName = meta.customer_name as string | undefined;
+  const customerName = storedName && storedName !== 'Customer' ? storedName : translate(lang, 'customerSms.fallback.name');
+  const companyName = (company as { name?: string } | null)?.name || translate(lang, 'customerSms.fallback.company');
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.taskiguana.com';
   const trackingToken = `rv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   const trackedLink = `${siteUrl}/r/${trackingToken}`;
 
-  const text = `Hi ${customerName}! Thanks for choosing ${companyName}. Would you take 30 seconds to leave us a ${platform === 'yelp' ? 'Yelp' : 'Google'} review? ${trackedLink} Reply STOP to opt out.`;
+  const text = translate(lang, 'customerSms.reviewRequestApproved', {
+    name: customerName,
+    company: companyName,
+    platform: platform === 'yelp' ? 'Yelp' : 'Google',
+    link: trackedLink,
+  });
   const sms = await sendSMS({ to: phone, body: text });
   if (!sms.success) {
     await supabase.from('jenny_action_log').update({
@@ -1799,18 +1827,15 @@ async function runCustomerReactivation(
   const monthsInactive = Math.max(1, Number(config.months_inactive) || Number(defaults.months_inactive) || 6);
   const cooldownDays = Math.max(7, Number(config.cooldown_days) || Number(defaults.cooldown_days) || 90);
   const maxPerRun = Math.max(1, Number(config.max_per_run) || Number(defaults.max_per_run) || 10);
-  const template = (config.sms_template as string) || (defaults.sms_template as string);
-
-  const { data: company } = await supabase.from('companies').select('name, phone').eq('id', companyId).single();
+  const { data: company } = await supabase.from('companies').select('name, phone, preferred_language').eq('id', companyId).single();
   if (!company) return 0;
-  const companyName = (company as { name?: string }).name || 'us';
   const companyPhone = (company as { phone?: string }).phone || '';
 
   // Only customers who opted in to texts. Reactivation is marketing, not a
   // transactional notice, so consent is non-negotiable.
   const { data: customers } = await supabase
     .from('customers')
-    .select('id, name, phone, sms_consent')
+    .select('id, name, phone, sms_consent, preferred_language')
     .eq('company_id', companyId)
     .eq('sms_consent', true)
     .not('phone', 'is', null)
@@ -1859,7 +1884,7 @@ async function runCustomerReactivation(
   const recentlyContacted = new Set((recentLogs || []).map((r: { target_id: string }) => r.target_id));
 
   let acted = 0;
-  for (const customer of customers as Array<{ id: string; name: string; phone: string }>) {
+  for (const customer of customers as Array<{ id: string; name: string; phone: string; preferred_language?: string | null }>) {
     if (acted >= maxPerRun) break;
     const last = lastActivity.get(customer.id);
     if (!last) continue; // never served — that's a lead, not a lapsed customer
@@ -1867,10 +1892,13 @@ async function runCustomerReactivation(
     if (hasUpcoming.has(customer.id)) continue;
     if (recentlyContacted.has(customer.id)) continue;
 
-    const firstName = String(customer.name || '').trim().split(/\s+/)[0] || 'there';
+    // In the customer's language (owner's sms_template_<lang>, else ours).
+    const lang = resolveCustomerLanguage(customer, company as { preferred_language?: string | null });
+    const template = localizedSmsTemplate(config, lang, 'customerReactivation', defaults.sms_template as string);
+    const firstName = String(customer.name || '').trim().split(/\s+/)[0] || translate(lang, 'customerSms.fallback.name');
     const message = renderTemplate(template, {
       customer_name: firstName,
-      company_name: companyName,
+      company_name: (company as { name?: string }).name || translate(lang, 'customerSms.fallback.company'),
       last_service: last.title,
       phone: companyPhone,
     });
@@ -2216,7 +2244,7 @@ async function runQuoteFollowUp(
 
   const { data: company } = await supabase
     .from('companies')
-    .select('id, name, phone, timezone')
+    .select('id, name, phone, timezone, preferred_language')
     .eq('id', companyId)
     .single();
   if (!company) return 0;
@@ -2224,7 +2252,7 @@ async function runQuoteFollowUp(
 
   const { data: openQuotes } = await supabase
     .from('quotes')
-    .select('id, quote_number, status, total, valid_until, sent_at, created_at, reminder_count, last_reminder_at, customer:customers(id, name, phone, email, sms_consent)')
+    .select('id, quote_number, status, total, valid_until, sent_at, created_at, reminder_count, last_reminder_at, customer:customers(id, name, phone, email, sms_consent, preferred_language)')
     .eq('company_id', companyId)
     .in('status', [...OPEN_QUOTE_STATUSES]);
   if (!openQuotes || openQuotes.length === 0) return 0;

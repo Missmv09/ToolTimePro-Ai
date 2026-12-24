@@ -2,6 +2,7 @@ import { getServiceSupabase, resolveCompany, buildSay, voiceResponse } from '@/l
 import { sendSMS } from '@/lib/twilio';
 import { t } from '@/lib/jenny-language';
 import { notifyOperatorInApp } from '@/lib/jenny-notify';
+import { knownCustomerLanguage } from '@/lib/customer-language-lookup';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +37,11 @@ export async function POST(request) {
       .eq('company_id', company.id)
       .maybeSingle();
 
-    const lang = settings?.language === 'es' ? 'es' : 'en';
+    // A known customer hears and reads their own language; anyone else gets
+    // the company's Jenny language setting.
+    const lang =
+      (await knownCustomerLanguage(supabase, company.id, caller)) ||
+      (settings?.language === 'es' ? 'es' : 'en');
     const companyName = company.name || 'our team';
 
     // Log the missed call.

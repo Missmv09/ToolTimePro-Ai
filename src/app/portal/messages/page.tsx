@@ -9,7 +9,8 @@ import {
   User,
   Wrench,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { localeFor } from '@/lib/languages';
 
 interface Message {
   id: string;
@@ -38,6 +39,8 @@ export default function PortalMessages() {
   const [sending, setSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const t = useTranslations('portal.messages');
+  // Dates in the customer's locale (en-US / es-US).
+  const intlLocale = localeFor(useLocale());
 
   const fetchMessages = (jobId?: string | null) => {
     const token = localStorage.getItem('portal_token');
@@ -165,7 +168,7 @@ export default function PortalMessages() {
                       {thread.lastMessage.message}
                     </p>
                     <p className="text-xs text-gray-400 mt-1">
-                      {new Date(thread.lastMessage.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                      {new Date(thread.lastMessage.created_at).toLocaleDateString(intlLocale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
                     </p>
                   </div>
                   {thread.unread > 0 && (
@@ -247,7 +250,7 @@ export default function PortalMessages() {
                 </div>
                 <div className={`flex items-center gap-1 mt-1 ${isCustomer ? 'justify-end' : ''}`}>
                   <span className="text-xs text-gray-400">
-                    {new Date(msg.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                    {new Date(msg.created_at).toLocaleTimeString(intlLocale, { hour: 'numeric', minute: '2-digit' })}
                   </span>
                   {isCustomer && msg.is_read && (
                     <CheckCheck className="w-3 h-3 text-blue-500" />

@@ -13,6 +13,8 @@
 const { notifyOperatorInApp, notifyOperatorSMS } = require('./jenny-notify');
 const { sendSMS } = require('./twilio');
 const { detectLanguage, resolveReplyLanguage } = require('./jenny-language');
+const { translate } = require('./customer-i18n');
+const { knownCustomerLanguage } = require('./customer-language-lookup');
 
 function clip(str, n) {
   const s = String(str || '').trim();
@@ -31,14 +33,13 @@ function buildLeadAlertText({ lead, lang = 'en' }) {
 }
 
 /** Text the lead receives if auto-reply is on. Opens a Jenny thread. */
+// Words: messages/<lang>/customer-sms.json → customerSms.leadAutoReply.
 function buildLeadAutoReply({ companyName, lead, lang = 'en' }) {
+  const say = (key, vars) => translate(lang, `customerSms.leadAutoReply.${key}`, vars);
   const first = String(lead.name || '').trim().split(/\s+/)[0];
-  const greet = first ? (lang === 'es' ? `¡Hola ${first}!` : `Hi ${first}!`) : (lang === 'es' ? '¡Hola!' : 'Hi!');
+  const greet = first ? say('greetName', { name: first }) : say('greet');
   const service = lead.service_requested ? clip(lead.service_requested, 40) : null;
-  if (lang === 'es') {
-    return `${greet} Habla ${companyName}. Recibimos tu solicitud${service ? ` de ${service}` : ''}. ¿Qué día y hora te funciona mejor? Responde aquí y te agendo. (Responde STOP para darte de baja.)`;
-  }
-  return `${greet} This is ${companyName}. We got your request${service ? ` for ${service}` : ''}. What day and time works best for you? Reply here and I can get you on the schedule. (Reply STOP to opt out.)`;
+  return say(service ? 'bodyWithService' : 'body', { greet, company: companyName, service });
 }
 
 /**
@@ -98,7 +99,11 @@ async function notifyNewLead(supabase, { companyId, lead }) {
   // 3. Instant reply to the lead (opt-in per company; requires a phone).
   if (settings?.lead_auto_reply_enabled === true && lead.phone) {
     try {
-      const lang = resolveReplyLanguage(detectLanguage(lead.message || ''), settings.language);
+      // A lead who is already a customer with a language on file gets it;
+      // otherwise mirror their message / the company's Jenny setting.
+      const lang =
+        (await knownCustomerLanguage(supabase, companyId, lead.phone)) ||
+        resolveReplyLanguage(detectLanguage(lead.message || ''), settings.language);
       const text = buildLeadAutoReply({ companyName, lead, lang });
       const result = await sendSMS({ to: lead.phone, body: text });
       if (result.success) {
