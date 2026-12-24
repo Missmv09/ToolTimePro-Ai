@@ -268,3 +268,60 @@ export function weeklyPeriod(today: Date): { start: string; end: string } {
     end: end.toISOString().slice(0, 10),
   };
 }
+
+// ── Daily autopilot briefing ────────────────────────────────────────────────
+//
+// The weekly email proves the autonomy exists once a week. The briefing makes
+// it the product's home screen, every day: "here is what your business did
+// itself today — and the few things that still need you." It reuses the digest
+// aggregation above, and adds the one thing the email never needed — the actual
+// list of pending actions, so the home screen can lead with the owner's triage.
+
+/** One pending action only the owner can resolve. The home screen leads with these. */
+export interface NeedsYouItem {
+  actionType: string;
+  title: string;
+  targetName: string | null;
+  /** ISO date (YYYY-MM-DD) the action was surfaced. */
+  date: string;
+}
+
+/** The daily briefing: the digest aggregation plus the live "needs you" list. */
+export interface AutopilotBriefing extends WeeklyDigest {
+  /** Pending actions still waiting on the owner, newest first. */
+  needsYou: NeedsYouItem[];
+}
+
+/**
+ * Build the daily briefing from already-scoped log rows.
+ *
+ * Like buildWeeklyDigest, this does not filter by date — the caller's query
+ * defines the window. The caller passes today's actions PLUS every still-open
+ * pending action, whatever day it was raised: a "needs you" item must not vanish
+ * at midnight just because Jenny surfaced it yesterday.
+ */
+export function buildBriefing(
+  rows: DigestLogRow[],
+  periodStart: string,
+  periodEnd: string
+): AutopilotBriefing {
+  const digest = buildWeeklyDigest(rows, periodStart, periodEnd);
+
+  const needsYou: NeedsYouItem[] = rows
+    .filter((r) => r.status === 'pending' && CATEGORY_BY_TYPE.has(r.action_type))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .map((r) => ({
+      actionType: r.action_type,
+      title: r.title,
+      targetName: r.target_name ?? null,
+      date: toISODate(r.created_at),
+    }));
+
+  return { ...digest, needsYou };
+}
+
+/** The single-day window for `today`, inclusive — a partial current day is fine, it's live. */
+export function dailyPeriod(today: Date): { start: string; end: string } {
+  const d = today.toISOString().slice(0, 10);
+  return { start: d, end: d };
+}

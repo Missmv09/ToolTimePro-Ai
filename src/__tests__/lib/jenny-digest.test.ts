@@ -1,5 +1,7 @@
 import {
   buildWeeklyDigest,
+  buildBriefing,
+  dailyPeriod,
   digestHeadline,
   weeklyPeriod,
   type DigestLogRow,
@@ -220,6 +222,93 @@ describe('weeklyPeriod', () => {
     expect(weeklyPeriod(new Date('2026-09-02T15:00:00Z'))).toEqual({
       start: '2026-08-26',
       end: '2026-09-01',
+    });
+  });
+});
+
+const DAY = '2026-08-12';
+
+describe('buildBriefing', () => {
+  it('reuses the digest aggregation for executed actions', () => {
+    const briefing = buildBriefing(
+      [
+        row({ action_type: 'auto_dispatch' }),
+        row({ action_type: 'cash_flow_alert', title: 'Invoice #12 overdue' }),
+        row({ action_type: 'lead_follow_up', title: 'Texted cold lead' }),
+      ],
+      DAY,
+      DAY
+    );
+
+    expect(briefing.totalCompleted).toBe(3);
+    expect(briefing.categories.find((c) => c.key === 'money')?.count).toBe(1);
+    expect(briefing.categories.find((c) => c.key === 'jobs')?.count).toBe(1);
+    expect(briefing.needsYou).toEqual([]);
+  });
+
+  it('lists pending actions as the needs-you triage, newest first', () => {
+    const briefing = buildBriefing(
+      [
+        row({ action_type: 'auto_dispatch', status: 'executed' }),
+        row({
+          action_type: 'quote_expiration',
+          status: 'pending',
+          title: 'Quote for Rivera over your auto-approve limit',
+          target_name: 'Rivera',
+          created_at: '2026-08-12T09:00:00Z',
+        }),
+        row({
+          action_type: 'cash_flow_alert',
+          status: 'pending',
+          title: 'Reschedule request for Saturday',
+          target_name: 'Thompson',
+          created_at: '2026-08-12T15:00:00Z',
+        }),
+      ],
+      DAY,
+      DAY
+    );
+
+    expect(briefing.totalCompleted).toBe(1);
+    expect(briefing.needsYou).toHaveLength(2);
+    // Newest first.
+    expect(briefing.needsYou[0]).toEqual({
+      actionType: 'cash_flow_alert',
+      title: 'Reschedule request for Saturday',
+      targetName: 'Thompson',
+      date: '2026-08-12',
+    });
+    expect(briefing.needsYou[1].title).toBe('Quote for Rivera over your auto-approve limit');
+  });
+
+  it('never drops a pending item that only a categorized type carries', () => {
+    const briefing = buildBriefing(
+      [
+        // 'price_staleness' is a platform alert, not work for this contractor —
+        // excluded from both counts and needs-you, exactly like the digest.
+        row({ action_type: 'price_staleness', status: 'pending', title: 'Prices look stale' }),
+        row({ action_type: 'review_request', status: 'pending', title: 'Ask the Lees for a review' }),
+      ],
+      DAY,
+      DAY
+    );
+
+    expect(briefing.needsYou).toHaveLength(1);
+    expect(briefing.needsYou[0].actionType).toBe('review_request');
+  });
+
+  it('is quiet when nothing ran and nothing is pending', () => {
+    const briefing = buildBriefing([], DAY, DAY);
+    expect(briefing.isEmpty).toBe(true);
+    expect(briefing.needsYou).toEqual([]);
+  });
+});
+
+describe('dailyPeriod', () => {
+  it('returns the single calendar day, inclusive', () => {
+    expect(dailyPeriod(new Date('2026-08-12T23:30:00Z'))).toEqual({
+      start: '2026-08-12',
+      end: '2026-08-12',
     });
   });
 });
