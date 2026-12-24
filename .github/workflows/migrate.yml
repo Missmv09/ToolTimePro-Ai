@@ -1,27 +1,63 @@
 name: Run Supabase Migrations
 
+# Applies supabase/migrations/* to the production project when they reach main.
+#
+# The CLI is pinned on purpose. With `version: latest`, a CLI release changed
+# `db push` to target a LOCAL stack by default, so every run from September to
+# November 2026 failed with "Target: local stack (127.0.0.1:54322)" and no
+# migration reached production. `--remote` targets the linked project
+# explicitly; bump the pinned version deliberately, not by accident.
+#
+# Every run prints a dry run first (what WOULD be applied) so the log always
+# shows the list. Run it by hand from the Actions tab with "dry_run" ticked
+# to preview without changing anything.
+
 on:
   push:
     branches: [main]
     paths:
       - 'supabase/migrations/**'
+      - '.github/workflows/migrate.yml'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only list the migrations that would be applied'
+        type: boolean
+        default: true
+
+concurrency:
+  group: supabase-migrate-production
+  cancel-in-progress: false
 
 jobs:
   migrate:
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.8.0
+
+      - name: Check for duplicate migration versions
+        # Two files sharing a version means the CLI records one and silently
+        # treats the other as already applied.
+        run: |
+          dups=$(ls supabase/migrations/*.sql | xargs -n1 basename | cut -d_ -f1 | sort | uniq -d)
+          if [ -n "$dups" ]; then
+            echo "::error::Duplicate migration versions: $dups"
+            exit 1
+          fi
 
       - name: Link Supabase project
         run: supabase link --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
-      - name: Run migrations
-        run: supabase db push
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      - name: Dry run (migrations that would be applied)
+        run: supabase db push --remote --dry-run --yes
+
+      - name: Apply migrations
+        if: github.event_name == 'push' || inputs.dry_run == false
+        run: supabase db push --remote --yes
