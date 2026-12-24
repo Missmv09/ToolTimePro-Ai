@@ -26,10 +26,20 @@ const hasCreds = !!Cypress.env('E2E_EMAIL') && !!Cypress.env('E2E_PASSWORD');
 
 const SPANISH_MONTH = /\d{1,2} de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de \d{4}/;
 
-/** Every button label plus the page text, so a failure says what WAS shown. */
+/**
+ * The text a person actually sees. NOT $body.text(): that also returns the
+ * contents of <script> tags, and Next.js inlines the page's whole translation
+ * bundle in one — so "Cotización no encontrada" is "in the page" even when the
+ * quote renders perfectly, and an English string could hide there too.
+ */
+function visibleText($body) {
+  return $body[0].innerText || '';
+}
+
+/** Every button label plus the visible text, so a failure says what WAS shown. */
 function describePage($body) {
   const buttons = [...$body.find('button')].map((b) => b.innerText.trim()).filter(Boolean);
-  return `Buttons: [${buttons.join(' | ')}]. Text: "${$body.text().replace(/\s+/g, ' ').trim().slice(0, 400)}"`;
+  return `Buttons: [${buttons.join(' | ')}]. Text: "${visibleText($body).replace(/\s+/g, ' ').trim().slice(0, 400)}"`;
 }
 
 (hasCreds ? describe : describe.skip)('TC-LANG-01: Spanish customer', () => {
@@ -103,7 +113,7 @@ function describePage($body) {
       .then((href) => {
         cy.visit(href);
         cy.get('body', { timeout: 30000 }).should(($body) => {
-          const text = $body.text();
+          const text = visibleText($body);
           if (text.includes(en.quote.quoteNotFound) || text.includes(es.quote.quoteNotFound)) {
             throw new Error(`Public quote page shows "not found". ${describePage($body)}`);
           }
@@ -138,7 +148,7 @@ function describePage($body) {
       expect(invoiceId, 'invoice id from the (stubbed) receipt request').to.match(/^[0-9a-f-]{36}$/);
       cy.visit(`/invoice/${invoiceId}`);
       cy.get('body', { timeout: 30000 }).should(($body) => {
-        const text = $body.text();
+        const text = visibleText($body);
         if (text.includes(en.invoice.invoiceNotFound) || text.includes(es.invoice.invoiceNotFound)) {
           throw new Error(`Public invoice page shows "not found". ${describePage($body)}`);
         }
