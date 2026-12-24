@@ -114,9 +114,9 @@ export async function POST(request) {
     // 2. Purchase it, wiring the webhooks to Jenny's routes.
     const purchased = await client.incomingPhoneNumbers.create({
       phoneNumber: available[0].phoneNumber,
-      voiceUrl: `${base}/api/jenny-pro/voice`,
+      voiceUrl: `${base}/api/jenny-pro/voice/`,
       voiceMethod: 'POST',
-      smsUrl: `${base}/api/jenny-pro/sms-webhook`,
+      smsUrl: `${base}/api/jenny-pro/sms-webhook/`,
       smsMethod: 'POST',
       friendlyName: `Jenny — company ${companyId}`,
     });

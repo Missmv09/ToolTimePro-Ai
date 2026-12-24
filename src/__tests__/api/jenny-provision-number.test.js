@@ -80,8 +80,8 @@ describe('/api/jenny-pro/provision-number', () => {
     // Webhooks point at Jenny's routes.
     expect(mockIncomingCreate).toHaveBeenCalledWith(
       expect.objectContaining({
-        voiceUrl: 'https://www.taskiguana.com/api/jenny-pro/voice',
-        smsUrl: 'https://www.taskiguana.com/api/jenny-pro/sms-webhook',
+        voiceUrl: 'https://www.taskiguana.com/api/jenny-pro/voice/',
+        smsUrl: 'https://www.taskiguana.com/api/jenny-pro/sms-webhook/',
       })
     );
     // Attached to the A2P Messaging Service and mapping saved.

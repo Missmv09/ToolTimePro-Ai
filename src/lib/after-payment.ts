@@ -21,6 +21,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { sendPaymentReceiptEmail } from '@/lib/email'
 import { sendSMS, SMS_TEMPLATES } from '@/lib/twilio'
 import { getStripe } from '@/lib/stripe'
+import { processingFeeCents } from '@/lib/processing-fee'
 
 type SB = SupabaseClient<any, any, any>
 
@@ -771,6 +772,8 @@ export async function chargeCardOnFile(supabase: SB, stripe: StripeLike, input: 
       confirm: true,
       description: `Invoice ${invoice.invoice_number || invoice.id} - ${company.name}`,
       transfer_data: { destination: company.stripe_connect_account_id },
+      // Contractor bears Stripe's standard card fee (see processing-fee.ts).
+      application_fee_amount: processingFeeCents(balanceCents),
       metadata: {
         type: 'invoice_payment',
         invoice_id: invoice.id,
