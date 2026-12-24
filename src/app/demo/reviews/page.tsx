@@ -211,7 +211,7 @@ export default function DemoReviewsPage() {
         <div className="bg-gradient-to-r from-[#0A0C11] to-[#2d2d44] rounded-xl p-6 mb-8 text-white">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h3 className="text-lg font-bold mb-1">{t('conversionRate')}</h3>
+              <h3 className="text-lg font-bold mb-1 text-white">{t('conversionRate')}</h3>
               <p className="text-white/70 text-sm">
                 {t('conversionDesc', { percent: Math.round((demoStats.reviewed / demoStats.sent) * 100) })}
               </p>

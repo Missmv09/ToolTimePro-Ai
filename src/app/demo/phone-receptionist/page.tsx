@@ -189,7 +189,7 @@ export default function PhoneReceptionistDemo() {
       <div className="bg-gradient-to-r from-[#1FE3C4] to-[#e6991a] text-[#0A0C11] py-3 px-4 text-center font-semibold">
         <span className="mr-2">📞</span>
         {t('demoBanner')} —
-        <Link href="/auth/signup?plan=pro" className="underline ml-1 font-bold">
+        <Link href="/auth/signup?plan=pro" className="underline ml-1 font-bold text-[#0A0C11] hover:text-[#0A0C11]">
           {t('getProPlan')}
         </Link>
         {' '}{t('forJennyPro')}
@@ -272,7 +272,7 @@ export default function PhoneReceptionistDemo() {
                   <div className="w-20 h-20 bg-white/10 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl">
                     {selectedScenario.icon}
                   </div>
-                  <h3 className="text-xl font-semibold">{selectedScenario.name}</h3>
+                  <h3 className="text-xl font-semibold text-white">{selectedScenario.name}</h3>
                   <p className="text-white/50 text-sm mt-1">{selectedScenario.description}</p>
 
                   {/* Call Duration */}
@@ -363,7 +363,7 @@ export default function PhoneReceptionistDemo() {
                 <div className="flex items-center gap-3">
                   <span className="text-2xl">{selectedScenario.icon}</span>
                   <div>
-                    <h3 className="font-bold">{t('newLeadCaptured')}</h3>
+                    <h3 className="font-bold text-white">{t('newLeadCaptured')}</h3>
                     <p className="text-white/60 text-sm">{t('viaJennyPro')}</p>
                   </div>
                 </div>
@@ -474,7 +474,7 @@ export default function PhoneReceptionistDemo() {
 
         {/* CTA Section */}
         <div className="bg-gradient-to-r from-[#0A0C11] to-[#2d2d44] rounded-2xl p-10 text-center text-white">
-          <h2 className="text-3xl font-bold mb-4">{t('ctaTitle')}</h2>
+          <h2 className="text-3xl font-bold mb-4 text-white">{t('ctaTitle')}</h2>
           <p className="text-white/70 mb-8 max-w-xl mx-auto">
             {t('ctaDescription')}
           </p>

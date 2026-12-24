@@ -81,7 +81,7 @@ export default function DashboardDemoPage() {
     { key: 'dashboard', icon: '📊', label: t('navDashboard'), href: '/demo/dashboard' },
     { key: 'jobs', icon: '📋', label: t('navJobsSchedule'), href: '/demo/scheduling' },
     { key: 'dispatch', icon: '🗺️', label: t('navDispatchBoard'), href: '/demo/dispatch' },
-    { key: 'quotes', icon: '📝', label: t('navQuotes'), href: '/demo/invoicing' },
+    { key: 'quotes', icon: '📝', label: t('navQuotes'), href: '/demo/smart-quote' },
     { key: 'invoices', icon: '💰', label: t('navInvoicing'), href: '/demo/invoicing' },
     { key: 'leads', icon: '👥', label: t('navLeadsCRM'), href: '#' },
     { key: 'crew', icon: '👷', label: t('navTeamWorkers'), href: '/demo/worker' },
@@ -129,7 +129,7 @@ export default function DashboardDemoPage() {
         <p className="text-sm font-medium">
           <span className="bg-[#0A0C11] text-white px-2 py-0.5 rounded font-bold mr-2">DEMO</span>
           {t('bannerText')}{' '}
-          <Link href="/auth/signup" className="underline font-bold">
+          <Link href="/auth/signup" className="underline font-bold text-[#0A0C11] hover:text-[#0A0C11]">
             {t('startFreeTrial')}
           </Link>
         </p>
@@ -346,7 +346,7 @@ export default function DashboardDemoPage() {
                       <span className="text-xs text-gray-500 font-medium">${(day.amount / 1000).toFixed(1)}k</span>
                       <div
                         className="w-full rounded-t-lg transition-all bg-gradient-to-t from-[#1FE3C4] to-[#fcd582]"
-                        style={{ height: `${maxRevenue > 0 ? (day.amount / maxRevenue) * 100 : 0}%`, minHeight: day.amount > 0 ? '8px' : '2px' }}
+                        style={{ height: `${maxRevenue > 0 ? Math.round((day.amount / maxRevenue) * 100) : 0}px`, minHeight: day.amount > 0 ? '8px' : '2px' }}
                       />
                       <span className="text-xs text-gray-500">{day.day}</span>
                     </div>
@@ -576,7 +576,7 @@ export default function DashboardDemoPage() {
           <div className="bg-gradient-to-r from-[#0A0C11] to-[#2d2d4a] rounded-xl p-6 text-white">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
-                <h3 className="text-xl font-bold mb-1">{t('readySmarter')}</h3>
+                <h3 className="text-xl font-bold mb-1 text-white">{t('readySmarter')}</h3>
                 <p className="text-white/70 text-sm">
                   {t('readySmarterDesc')}
                 </p>

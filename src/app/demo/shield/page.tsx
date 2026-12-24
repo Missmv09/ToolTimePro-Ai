@@ -131,7 +131,7 @@ export default function ShieldDemoPage() {
               <h2 className="text-xl font-bold text-[#0A0C11] mb-4">{t('complianceScore')}</h2>
               <div className="flex items-center gap-8">
                 <div className="relative w-40 h-40">
-                  <svg className="w-full h-full transform -rotate-90">
+                  <svg viewBox="0 0 160 160" className="w-full h-full transform -rotate-90">
                     <circle
                       cx="80"
                       cy="80"
@@ -460,7 +460,7 @@ export default function ShieldDemoPage() {
 
         {/* Bottom CTA */}
         <div className="mt-8 bg-gradient-to-r from-[#0A0C11] to-[#2d2d4a] rounded-2xl p-8 text-center text-white">
-          <h2 className="text-2xl font-bold mb-4">{t('protectBusiness')}</h2>
+          <h2 className="text-2xl font-bold mb-4 text-white">{t('protectBusiness')}</h2>
           <p className="text-white/80 mb-6 max-w-2xl mx-auto">
             {t('protectBusinessDesc')}
           </p>

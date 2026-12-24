@@ -263,7 +263,7 @@ export default function WebsiteDemoPage() {
           className="py-12 px-8 text-center text-white"
           style={{ backgroundColor: selectedColorScheme.primary }}
         >
-          <h2 className="text-2xl font-bold mb-4">{t('readyToGetStarted')}</h2>
+          <h2 className="text-2xl font-bold mb-4 text-white">{t('readyToGetStarted')}</h2>
           <p className="text-white/80 mb-6 max-w-xl mx-auto">
             Request a free quote today and see why we&apos;re the top-rated {selectedIndustry.name.toLowerCase()} service in the area.
           </p>
@@ -661,7 +661,7 @@ export default function WebsiteDemoPage() {
 
             {/* CTA Section */}
             <div className="mt-8 bg-gradient-to-r from-navy-500 to-navy-600 rounded-xl p-8 text-center text-white">
-              <h2 className="text-2xl font-bold mb-3">{t('loveWhatYouSee')}</h2>
+              <h2 className="text-2xl font-bold mb-3 text-white">{t('loveWhatYouSee')}</h2>
               <p className="text-white/80 mb-6 max-w-xl mx-auto">
                 {t('ctaDescription')}
               </p>

@@ -85,7 +85,7 @@ export default function CustomerPortalDemoPage() {
         <p className="text-sm font-medium">
           <span className="bg-[#0A0C11] text-white px-2 py-0.5 rounded font-bold mr-2">DEMO</span>
           {t('bannerText')}{' '}
-          <Link href="/auth/signup" className="underline font-bold">
+          <Link href="/auth/signup" className="underline font-bold text-[#0A0C11] hover:text-[#0A0C11]">
             {t('signUp')}
           </Link>{' '}
           {t('bannerSuffix')}
@@ -117,7 +117,7 @@ export default function CustomerPortalDemoPage() {
         {activeTab === 'home' && (
           <div className="space-y-6">
             <div className="bg-gradient-to-r from-[#0A0C11] to-[#2d2d4a] rounded-2xl p-6 text-white">
-              <h1 className="text-xl font-bold">{t('welcome', { name: demoCustomer.firstName })}</h1>
+              <h1 className="text-xl font-bold text-white">{t('welcome', { name: demoCustomer.firstName })}</h1>
               <p className="text-white/70 text-sm mt-1">
                 {t('accountDescription', { company: demoCompany.name })}
               </p>

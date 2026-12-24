@@ -195,7 +195,7 @@ export default function DemoBookingPage() {
           </div>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-[#00c853] rounded-lg flex items-center justify-center text-xl text-white font-bold">
-              GS
+              BO
             </div>
             <div>
               <h1 className="font-bold text-[#0A0C11]">Blue Oak Plumbing</h1>

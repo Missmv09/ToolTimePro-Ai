@@ -865,6 +865,7 @@ export default function DispatchBoardPage() {
         }
 
         .header h1 {
+          color: white;
           font-size: 1.5rem;
           margin: 0;
           font-weight: 700;

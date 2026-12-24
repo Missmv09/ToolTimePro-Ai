@@ -15,7 +15,7 @@ const demoJobs = [
 ];
 
 const demoWeekJobs = [
-  { day: 'Mon', count: 4, revenue: 520 },
+  { day: 'Mon', count: 4, revenue: 1240 },
   { day: 'Tue', count: 6, revenue: 780 },
   { day: 'Wed', count: 5, revenue: 650 },
   { day: 'Thu', count: 3, revenue: 390 },
@@ -230,14 +230,14 @@ export default function SchedulingDemoPage() {
 
             {/* Today&apos;s Stats */}
             <div className="bg-gradient-to-br from-[#0A0C11] to-[#2d2d4a] rounded-xl p-6 text-white">
-              <h3 className="font-semibold mb-4">{t('todaysStats')}</h3>
+              <h3 className="font-semibold mb-4 text-white">{t('todaysStats')}</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <div className="text-3xl font-bold text-[#1FE3C4]">4</div>
                   <div className="text-sm text-white/70">{t('jobsScheduled')}</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-[#1FE3C4]">$520</div>
+                  <div className="text-3xl font-bold text-[#1FE3C4]">$1,240</div>
                   <div className="text-sm text-white/70">{t('estRevenue')}</div>
                 </div>
                 <div>
@@ -245,7 +245,7 @@ export default function SchedulingDemoPage() {
                   <div className="text-sm text-white/70">{t('techsWorking')}</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-[#1FE3C4]">6.5</div>
+                  <div className="text-3xl font-bold text-[#1FE3C4]">6.0</div>
                   <div className="text-sm text-white/70">{t('hoursBooked')}</div>
                 </div>
               </div>
@@ -271,7 +271,7 @@ export default function SchedulingDemoPage() {
 
         {/* Bottom CTA */}
         <div className="mt-12 bg-gradient-to-r from-[#0A0C11] to-[#2d2d4a] rounded-2xl p-8 text-center text-white">
-          <h2 className="text-2xl font-bold mb-4">{t('takeControl')}</h2>
+          <h2 className="text-2xl font-bold mb-4 text-white">{t('takeControl')}</h2>
           <p className="text-white/80 mb-6 max-w-2xl mx-auto">
             {t('takeControlDesc')}
           </p>

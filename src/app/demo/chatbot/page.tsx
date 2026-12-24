@@ -215,7 +215,7 @@ export default function ChatbotDemoPage() {
 
         {/* Bottom CTA Section */}
         <div className="mt-16 bg-gradient-to-r from-[#0A0C11] to-[#2d2d4a] rounded-2xl p-8 md:p-12 text-center text-white">
-          <h2 className="text-2xl md:text-3xl font-bold mb-4">{t('readyCapture')}</h2>
+          <h2 className="text-2xl md:text-3xl font-bold mb-4 text-white">{t('readyCapture')}</h2>
           <p className="text-white/80 mb-8 max-w-2xl mx-auto">{t('readyCaptureDesc')}</p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link

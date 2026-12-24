@@ -66,7 +66,7 @@ export default function WorkerDemoPage() {
         <p className="text-sm font-medium">
           <span className="bg-[#0A0C11] text-white px-2 py-0.5 rounded font-bold mr-2">DEMO</span>
           {t('demoBanner')}{' '}
-          <Link href="/auth/signup" className="underline font-bold">
+          <Link href="/auth/signup" className="underline font-bold text-[#0A0C11] hover:text-[#0A0C11]">
             {t('signUp')}
           </Link>{' '}
           {t('toGetTeamStarted')}
@@ -105,11 +105,11 @@ export default function WorkerDemoPage() {
               <div className="flex gap-6 text-sm">
                 <div>
                   <div className="text-white/70">{t('estHours')}</div>
-                  <div className="font-bold text-lg">5.5</div>
+                  <div className="font-bold text-lg">5.0</div>
                 </div>
                 <div>
                   <div className="text-white/70">{t('revenue')}</div>
-                  <div className="font-bold text-lg text-[#1FE3C4]">$355</div>
+                  <div className="font-bold text-lg text-[#1FE3C4]">$990</div>
                 </div>
               </div>
             </div>

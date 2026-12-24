@@ -79,7 +79,7 @@ export default function QuickBooksDemoPage() {
       <div className="bg-gradient-to-r from-[#2ca01c] to-[#238c17] text-white py-3 px-4 text-center font-semibold">
         <span className="mr-2">📗</span>
         {t('demoBanner')} —
-        <Link href="/auth/signup" className="underline ml-1 font-bold">
+        <Link href="/auth/signup" className="underline ml-1 font-bold text-white hover:text-white">
           {t('startFreeTrial')}
         </Link>
         {' '}{t('toConnectAccount')}
@@ -391,7 +391,7 @@ export default function QuickBooksDemoPage() {
 
         {/* CTA Section */}
         <div className="bg-gradient-to-r from-[#2ca01c] to-[#238c17] rounded-2xl p-10 text-center text-white">
-          <h2 className="text-3xl font-bold mb-4">{t('ctaTitle')}</h2>
+          <h2 className="text-3xl font-bold mb-4 text-white">{t('ctaTitle')}</h2>
           <p className="text-white/80 mb-8 max-w-xl mx-auto">
             {t('ctaDescription')}
           </p>

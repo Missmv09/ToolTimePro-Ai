@@ -218,7 +218,7 @@ export default function EstimatorDemo() {
                 </button>
               ))}
             </div>
-            <p className="text-sm text-[#5c5c70] mt-4">{t('moreTrades')}</p>
+            <p className="text-sm text-[#5c5c70] mt-4 mb-8">{t('moreTrades')}</p>
           </div>
         ) : (
           /* Results View */
