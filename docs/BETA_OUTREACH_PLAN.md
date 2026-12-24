@@ -86,11 +86,11 @@ Start top-down. Don't touch cold email (7) until referrals and supply houses (1�
 
 Give generously; you're buying proof, not revenue.
 
-- **Free for the full beta** (3 months), then **founder pricing locked for life** (e.g., 50% off whatever launch price lands).
+- **Free for the full beta** (3 months), then **Pro at $49/month for the first year** instead of the usual $79. No lifetime discount: it is hard to take back later.
 - **White-glove onboarding** — you personally set up their account, import customers, and configure Jenny in a 15-min call. Removes the #1 drop-off (setup friction) and gets you on the phone with them.
 - **"Founding 10" status** — named on the site later (with permission), first access to new features, direct line to you.
 
-Why: free + done-for-you + lifetime pricing makes "yes" nearly free for them, and the onboarding call is where you learn what actually matters and start the relationship that produces the testimonial.
+Why: free + done-for-you + a first-year price makes "yes" nearly free for them, and the onboarding call is where you learn what actually matters and start the relationship that produces the testimonial.
 
 ---
 
@@ -100,7 +100,7 @@ Why: free + done-for-you + lifetime pricing makes "yes" nearly free for them, an
 - **"I use paper / my notebook works."** → "Great, keep it — Jenny just catches what paper can't: the calls you miss while you're working. Try it free for one week on top of what you do now."
 - **"I already use Jobber / Housecall."** → "Keep using what works for scheduling. The piece they don't do is answer your phone and chase the money automatically. Run it alongside for a week and compare."
 - **"I don't trust automation talking to my customers."** → "Fair. It always identifies itself as an automated assistant, it only does what you set it to, and you see and approve everything in a daily rundown. You stay in control — it just stops stuff from falling through the cracks."
-- **"What's it cost?"** → "Free for the beta, and founders lock in half price for life. I only need your honest feedback and, if you love it, a few words I can share."
+- **"What's it cost?"** → "Free for 3 months while we launch, and we set it up with you. After that, Pro is $49 a month for your first year instead of $79. I only need your honest feedback and, if you love it, a few words I can share."
 
 ---
 
