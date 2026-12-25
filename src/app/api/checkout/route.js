@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { PRICE_IDS } from '@/lib/stripe-prices';
+import { createCheckoutSession } from '@/lib/stripe-tax';
 
 export const dynamic = 'force-dynamic';
 
@@ -214,7 +215,7 @@ export async function GET(request) {
 
     let session;
     try {
-      session = await stripe.checkout.sessions.create(sessionConfig);
+      session = await createCheckoutSession(stripe, sessionConfig);
     } catch (firstErr) {
       if (!isInactivePriceError(firstErr)) throw firstErr;
 
@@ -236,7 +237,7 @@ export async function GET(request) {
         const retryConfig = { ...sessionConfig, line_items: stripContext(resolved) };
         try {
           console.warn('Stripe price(s) inactive — retrying with metadata-resolved active prices:', { swaps, forceRefresh });
-          session = await stripe.checkout.sessions.create(retryConfig);
+          session = await createCheckoutSession(stripe, retryConfig);
           lastRetryErr = null;
           break;
         } catch (retryErr) {

@@ -15,6 +15,7 @@
 
 const Stripe = require('stripe');
 const { PRODUCTS: SHARED_PRODUCTS } = require('./stripe-products');
+const { taxCodeFor } = require('../src/lib/stripe-tax');
 
 const PRODUCTS = SHARED_PRODUCTS;
 
@@ -70,6 +71,7 @@ async function main() {
     const stripeProduct = await stripe.products.create({
       name: product.name,
       description: product.description,
+      tax_code: taxCodeFor(product.id),
       metadata: { tooltime_id: product.id },
     });
     console.log(`  ✓ ${product.name} (${stripeProduct.id})`);
