@@ -16,7 +16,8 @@ function getSupabaseAdmin() {
 //   <site>/api/webhook/stripe-connect/  with events:
 // (trailing slash required: trailingSlash: true 308-redirects the slashless
 // URL, and Stripe does not follow redirects)
-//   checkout.session.completed, account.updated
+//   checkout.session.completed, checkout.session.async_payment_succeeded,
+//   account.updated
 // and set STRIPE_CONNECT_WEBHOOK_SECRET to that endpoint's signing secret.
 //
 // Payment handling lives in @/lib/after-payment so the thank-you page's
@@ -47,9 +48,15 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (event.type === 'checkout.session.completed') {
+    if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
       const session = event.data.object as unknown as CheckoutSessionLike
-      const result = await processCheckoutSession(supabase, session)
+      // Bank debits complete the session before the money arrives
+      // (payment_status 'unpaid'). The invoice stays open until Stripe sends
+      // async_payment_succeeded, so a failed debit never shows as Paid.
+      const waiting = session.payment_status === 'unpaid'
+      const result = waiting
+        ? ({ handled: false, reason: 'payment not settled yet' } as const)
+        : await processCheckoutSession(supabase, session)
       if (!result.handled) {
         console.log('[stripe-connect webhook] session ignored:', result.reason)
       } else {

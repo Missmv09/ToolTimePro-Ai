@@ -47,7 +47,7 @@ async function resolveCompanyByNumber(supabase, toNumber) {
   // Load the company's display info for greetings / messaging.
   const { data: company } = await supabase
     .from('companies')
-    .select('id, name, business_type, business_hours, timezone')
+    .select('id, name, business_type:industry, business_hours, timezone')
     .eq('id', companyId)
     .maybeSingle();
 
