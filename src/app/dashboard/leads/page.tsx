@@ -167,7 +167,7 @@ export default function LeadsPage() {
 
   return (
     <div className="p-6 max-w-7xl mx-auto">
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Leads</h1>
         <button
           onClick={() => {
@@ -181,7 +181,7 @@ export default function LeadsPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex gap-2 mb-6">
+      <div className="flex flex-wrap gap-2 mb-6">
         {['all', 'new', 'contacted', 'quoted', 'booked', 'won', 'lost'].map((status) => (
           <button
             key={status}
@@ -236,7 +236,7 @@ export default function LeadsPage() {
       </div>
 
       {/* Leads Table */}
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border overflow-x-auto">
         <table className="w-full">
           <thead className="bg-gray-50">
             <tr>

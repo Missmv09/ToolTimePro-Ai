@@ -374,7 +374,7 @@ function JobsContent() {
       </div>
 
       {/* Jobs List */}
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border overflow-x-auto">
         <table className="w-full">
           <thead className="bg-gray-50">
             <tr>

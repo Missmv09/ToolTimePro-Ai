@@ -508,7 +508,14 @@ function QuotesContent() {
         total_price: item.total_price,
       }))
 
-      await supabase.from('invoice_items').insert(invoiceItems)
+      const { error: itemsError } = await supabase.from('invoice_items').insert(invoiceItems)
+      if (itemsError) {
+        // An invoice with a total and no lines would reach the customer as "No items"
+        console.error('Error copying quote items to invoice:', itemsError)
+        await supabase.from('invoices').delete().eq('id', invoice.id)
+        alert('Error creating invoice')
+        return
+      }
     }
 
     // Update quote status
@@ -1045,7 +1052,7 @@ function QuotesContent() {
         const displayQuotes = quotes.filter(q => matchesQuoteFilter(q, filter, getFollowUpStatus(q) !== null))
         const filterLabel = filter === 'all' ? '' : filter === 'needs_follow_up' ? 'Needs Follow-up' : statusLabels[filter] || filter
         return (
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border overflow-x-auto">
         <table className="w-full">
           <thead className="bg-gray-50">
             <tr>
