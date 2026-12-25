@@ -29,6 +29,7 @@ const fs = require('fs');
 const path = require('path');
 const Stripe = require('stripe');
 const { PRODUCTS } = require('./stripe-products');
+const { taxCodeFor } = require('../src/lib/stripe-tax');
 
 const LIVE_JSON = path.join(__dirname, '..', 'src', 'lib', 'stripe-prices.live.json');
 const TEST_JSON = path.join(__dirname, '..', 'src', 'lib', 'stripe-prices.test.json');
@@ -86,6 +87,7 @@ async function ensureProduct(stripe, product, existing, writeMode) {
   const created = await stripe.products.create({
     name: product.name,
     description: product.description,
+    tax_code: taxCodeFor(product.id),
     metadata: { tooltime_id: product.id },
   });
   console.log(`  + created product ${product.id} → ${created.id}`);

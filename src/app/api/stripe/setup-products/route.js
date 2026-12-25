@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { verifyPlatformAdmin } from '@/lib/platform-admin';
+import { taxCodeFor, stripeTaxEnabled } from '@/lib/stripe-tax';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +26,8 @@ const PRODUCTS = [
 
 // Platform admins only (Authorization: Bearer <session token>).
 // GET /api/stripe/setup-products → shows what exists vs what's missing
-// POST /api/stripe/setup-products → creates missing products and prices
+// POST /api/stripe/setup-products → creates missing products and prices, and,
+// where sales tax is on (STRIPE_TAX_ENABLED), corrects each product's tax category
 export async function GET(request) {
   if (!(await verifyPlatformAdmin(request))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -129,9 +131,11 @@ export async function POST(request) {
   const stripe = new Stripe(key);
   const created = [];
   const skipped = [];
+  const taxCodesUpdated = [];
 
   // Check what already exists
   const existingProducts = {};
+  const existingTaxCodes = {};
   let hasMore = true;
   let startingAfter = undefined;
 
@@ -139,7 +143,10 @@ export async function POST(request) {
     const list = await stripe.products.list({ limit: 100, starting_after: startingAfter });
     for (const prod of list.data) {
       const ttId = prod.metadata?.tooltime_id;
-      if (ttId) existingProducts[ttId] = prod.id;
+      if (ttId) {
+        existingProducts[ttId] = prod.id;
+        existingTaxCodes[ttId] = prod.tax_code;
+      }
     }
     hasMore = list.has_more;
     if (list.data.length > 0) startingAfter = list.data[list.data.length - 1].id;
@@ -173,12 +180,17 @@ export async function POST(request) {
       const stripeProduct = await stripe.products.create({
         name: product.name,
         description: product.description,
+        tax_code: taxCodeFor(product.id),
         metadata: { tooltime_id: product.id },
       });
       productId = stripeProduct.id;
       created.push({ type: 'product', id: product.id, stripe_id: productId });
     } else {
       skipped.push({ type: 'product', id: product.id, stripe_id: productId, reason: 'already exists' });
+      if (stripeTaxEnabled() && existingTaxCodes[product.id] !== taxCodeFor(product.id)) {
+        await stripe.products.update(productId, { tax_code: taxCodeFor(product.id) });
+        taxCodesUpdated.push(product.id);
+      }
     }
 
     const priceIds = existingPrices[product.id] || {};
@@ -221,6 +233,7 @@ export async function POST(request) {
     skipped_count: skipped.length,
     created,
     skipped,
+    tax_codes_updated: taxCodesUpdated,
     NEXT_PUBLIC_STRIPE_PRICES: result,
     instructions: 'Copy the NEXT_PUBLIC_STRIPE_PRICES value into your Netlify environment variables.',
   });
