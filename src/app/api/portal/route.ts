@@ -122,18 +122,24 @@ async function logPortalAccess(
   ip: string,
   details?: string
 ) {
-  // Use jenny_action_log for audit trail (reuse existing table)
-  await (supabase as any).from('jenny_action_log').insert({
-    company_id: companyId,
-    action_type: 'review_request', // Repurpose for portal activity
-    title: `Portal: ${action}`,
-    description: details || `Customer accessed portal: ${action}`,
-    status: 'executed',
-    target_id: customerId,
-    target_type: 'customer',
-    metadata: { ip, action, timestamp: new Date().toISOString() },
-    executed_at: new Date().toISOString(),
-  }).catch(() => {}); // Don't fail on audit log errors
+  // Use jenny_action_log for audit trail (reuse existing table).
+  // The Supabase query builder has no .catch(): calling it threw here, so the
+  // action succeeded but the customer saw an error. Never fail on audit logging.
+  try {
+    await (supabase as any).from('jenny_action_log').insert({
+      company_id: companyId,
+      action_type: 'review_request', // Repurpose for portal activity
+      title: `Portal: ${action}`,
+      description: details || `Customer accessed portal: ${action}`,
+      status: 'executed',
+      target_id: customerId,
+      target_type: 'customer',
+      metadata: { ip, action, timestamp: new Date().toISOString() },
+      executed_at: new Date().toISOString(),
+    });
+  } catch {
+    // ignored on purpose
+  }
 }
 
 // ============================================================
@@ -636,7 +642,6 @@ export async function POST(request: NextRequest) {
       .from('companies').select('name, email, preferred_language').eq('id', customer.company_id).single();
 
     // Send magic link email via Resend
-    console.log(`[Portal] Magic link for ${email}: ${portalUrl}`);
     try {
       await sendPortalMagicLinkEmail({
         to: email,
@@ -748,6 +753,17 @@ export async function POST(request: NextRequest) {
     }
     if (jobId && !isValidUUID(jobId)) {
       return NextResponse.json({ error: 'Invalid job ID' }, { status: 400 });
+    }
+    // A message can only be about the customer's own job
+    if (jobId) {
+      const { data: job } = await supabase
+        .from('jobs')
+        .select('id')
+        .eq('id', jobId)
+        .eq('customer_id', session.customer_id)
+        .eq('company_id', session.company_id)
+        .single();
+      if (!job) return NextResponse.json({ error: 'Job not found' }, { status: 404 });
     }
 
     // Get customer name

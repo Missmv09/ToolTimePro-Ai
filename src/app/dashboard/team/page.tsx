@@ -450,12 +450,12 @@ export default function TeamPage() {
   return (
     <div className="p-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-navy-500">Team Management</h1>
           <p className="text-gray-500 text-sm mt-1">Manage your team members and HR notes</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/dashboard/team/calendar"
             className="px-4 py-2 border border-navy-500 text-navy-500 rounded-lg hover:bg-navy-50 flex items-center gap-2 transition-colors"
@@ -561,7 +561,7 @@ export default function TeamPage() {
                           {member.full_name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
                         </span>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <h3 className="font-semibold text-navy-500">{member.full_name}</h3>
                           {member.role === 'worker_admin' ? (
@@ -590,7 +590,7 @@ export default function TeamPage() {
                           )}
                         </div>
                         <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-gray-600">
-                          <a href={`mailto:${member.email}`} className="flex items-center gap-1 hover:text-navy-500">
+                          <a href={`mailto:${member.email}`} className="flex items-center gap-1 hover:text-navy-500 break-all">
                             <Mail size={14} />
                             {member.email}
                           </a>
@@ -653,7 +653,7 @@ export default function TeamPage() {
                       )}
 
                       {/* Actions */}
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         {canManageNotes && (
                           <>
                             <button
