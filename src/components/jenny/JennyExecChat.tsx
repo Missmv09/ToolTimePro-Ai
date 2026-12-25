@@ -15,6 +15,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { authedFetch } from '@/lib/authed-fetch';
 import { useTranslations, useLocale } from 'next-intl';
 import { SESSION_ACTIVITY_EVENT } from '@/hooks/useSessionTimeout';
 
@@ -141,7 +142,7 @@ export default function JennyExecChat({
         content: m.content,
       }));
 
-      const res = await fetch('/api/jenny-exec/chat', {
+      const res = await authedFetch('/api/jenny-exec/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

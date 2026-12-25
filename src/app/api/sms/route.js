@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import Twilio from 'twilio';
 import { resolveCustomerLanguage, normalizeLanguage } from '@/lib/languages';
 import { translate, formatMoney, formatDate } from '@/lib/customer-i18n';
+import { requireCompanyMember } from '@/lib/company-member';
 
 export const dynamic = 'force-dynamic';
 
@@ -98,7 +99,14 @@ const PLACEHOLDER_COMPANY = ['Our team', 'us'];
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { to, template, companyId, customMessage, customerId } = body;
+    const { to, template, customMessage, customerId } = body;
+
+    // Texts go out from our number and on our bill, so only a signed-in team
+    // member may send one, and only for their own company.
+    const member = await requireCompanyMember(request, body.companyId);
+    if (member.error) return member.error;
+    const { companyId } = member;
+
     let data = body.data || {};
     // Language for customer templates: an explicit `lang`, else the customer's.
     let lang = normalizeLanguage(body.lang) || 'en';
@@ -118,9 +126,13 @@ export async function POST(request) {
         const supabase = getSupabase();
         const { data: customer } = await supabase
           .from('customers')
-          .select('sms_consent, name, preferred_language, company:companies(name, preferred_language)')
+          .select('company_id, sms_consent, name, preferred_language, company:companies(name, preferred_language)')
           .eq('id', customerId)
           .single();
+
+        if (customer?.company_id && customer.company_id !== companyId) {
+          return NextResponse.json({ error: 'Customer not found' }, { status: 404 });
+        }
 
         if (customer && !customer.sms_consent) {
           return NextResponse.json(

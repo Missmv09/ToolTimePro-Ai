@@ -2,7 +2,7 @@
 
 **Internal.** This is the running list of what must be true before Task Iguana goes
 live, plus the results of the manual QA pass. It is *not* customer-facing — end-user
-help lives in `wiki/`. For the routine ~10-minute release pass see
+help lives in `wiki/` (shown to users in the app at `/help`). For the routine ~10-minute release pass see
 `docs/PRE_RELEASE_CHECKLIST.md`; automated coverage is in `docs/QA_TEST_CASES.md`.
 
 _Last updated from the manual QA run on the sandbox (`sandbox--lively-yeot-c640cd.netlify.app`)._

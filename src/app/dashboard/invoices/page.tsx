@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, Suspense } from 'react'
 import { INVOICE_FILTERS, isInvoiceOverdue, matchesInvoiceFilter } from '@/lib/invoice-filters'
 import { supabase } from '@/lib/supabase'
+import { authedFetch } from '@/lib/authed-fetch'
 import { computeInvoiceTotals } from '@/lib/totals'
 import { resolveDefaultTaxRate, parseTaxRate } from '@/lib/sales-tax'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -325,7 +326,7 @@ function InvoicesContent() {
       // Send SMS if customer has phone and has consented
       if (phone && invoice.customer?.sms_consent) {
         try {
-          const res = await fetch('/api/sms', {
+          const res = await authedFetch('/api/sms', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -410,7 +411,7 @@ function InvoicesContent() {
     }
 
     try {
-      const res = await fetch('/api/sms', {
+      const res = await authedFetch('/api/sms', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { authedFetch } from '@/lib/authed-fetch';
 
 interface ReviewRequest {
   id: string;
@@ -86,7 +87,7 @@ export default function ReviewsPage() {
     if (!company?.id) return;
 
     try {
-      const response = await fetch(`/api/reviews?companyId=${company.id}`);
+      const response = await authedFetch(`/api/reviews?companyId=${company.id}`);
       const data = await response.json();
 
       if (data.tableNotReady) {
@@ -145,7 +146,7 @@ export default function ReviewsPage() {
     setIsSending(job.id);
 
     try {
-      const response = await fetch('/api/reviews', {
+      const response = await authedFetch('/api/reviews', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

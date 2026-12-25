@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { requireCompanyMember } from '@/lib/company-member';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +27,9 @@ export async function GET(request) {
     if (!companyId) {
       return NextResponse.json({ error: 'companyId is required' }, { status: 400 });
     }
+
+    const member = await requireCompanyMember(request, companyId);
+    if (member.error) return member.error;
 
     let query = supabase
       .from('blog_posts')
@@ -65,6 +69,9 @@ export async function POST(request) {
     if (!companyId || !title || !content) {
       return NextResponse.json({ error: 'companyId, title, and content are required' }, { status: 400 });
     }
+
+    const member = await requireCompanyMember(request, companyId);
+    if (member.error) return member.error;
 
     // Generate slug from title
     const slug = title

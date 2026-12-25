@@ -53,6 +53,19 @@ describe('resolveCompanyByNumber', () => {
     expect(company.name).toBe('Roof Co');
   });
 
+  it('reads the trade from companies.industry, since business_type is not a column', () => {
+    // Selecting a column that does not exist fails the whole lookup, so Jenny
+    // answered without the company name, hours or timezone.
+    const fs = require('fs');
+    const path = require('path');
+    for (const file of ['jenny-company.js', 'jenny-sms-agent.js']) {
+      const src = fs.readFileSync(path.join(__dirname, '../../lib', file), 'utf8');
+      const selects = src.match(/\.select\('[^']*business_type[^']*'\)/g) || [];
+      expect(selects.length).toBeGreaterThan(0);
+      selects.forEach((s) => expect(s).toContain('business_type:industry'));
+    }
+  });
+
   it('falls back to JENNY_COMPANY_ID when no number mapping exists', async () => {
     process.env.JENNY_COMPANY_ID = 'pinned-co';
     const supabase = makeSupabase({

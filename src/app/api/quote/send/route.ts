@@ -1,18 +1,16 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 import { sendQuoteEmail } from '@/lib/email';
+import { requireCompanyMember } from '@/lib/company-member';
 import { documentIdFrom, languageForDocument } from '@/lib/document-language';
-
-// Service-role client, used only to read the quote customer's language.
-function getLanguageLookupClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
-}
 
 export async function POST(request: Request) {
   try {
+    // Only a signed-in team member can email a customer. The sender name and the
+    // reply address come from their company record, not from the request.
+    const member = await requireCompanyMember(request);
+    if (member.error) return member.error;
+    const { supabase, company } = member;
+
     const body = await request.json();
     const {
       to,
@@ -42,7 +40,7 @@ export async function POST(request: Request) {
 
     // The customer's preferred language (else the company's, else English).
     const lang = await languageForDocument(
-      getLanguageLookupClient(),
+      supabase,
       'quote',
       documentIdFrom(quoteId, quoteLink, 'quote'),
       requestedLang,
@@ -61,7 +59,8 @@ export async function POST(request: Request) {
       validUntil,
       notes,
       quoteLink,
-      companyName,
+      companyName: company?.name || companyName,
+      companyEmail: company?.email,
       lang,
     });
 

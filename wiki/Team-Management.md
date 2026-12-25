@@ -121,4 +121,4 @@ Workers clock in and out via the mobile app:
 
 - [Download the Worker App](Mobile-and-Worker-App) for your team
 - [Review compliance tools](Shield-Iguana) for worker classification
-- [Explore dispatch features](Getting-Started) available on your plan
+- [Explore dispatch features](Jobs-and-Scheduling) available on your plan

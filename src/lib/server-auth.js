@@ -17,34 +17,12 @@ function getAuthSupabase() {
 }
 
 /**
- * Decode a Supabase JWT locally (no network call).
- * Returns { payload } on success or { reason } on failure.
- */
-function decodeSupabaseJWT(token) {
-  try {
-    if (!token || typeof token !== 'string') return { reason: 'no_token' };
-
-    const parts = token.split('.');
-    if (parts.length !== 3) return { reason: 'bad_format' };
-
-    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const payload = JSON.parse(Buffer.from(base64, 'base64').toString('utf8'));
-
-    if (payload.exp && payload.exp * 1000 < Date.now()) return { reason: 'expired' };
-    if (!payload.sub) return { reason: 'no_sub' };
-
-    return { payload };
-  } catch (err) {
-    return { reason: `decode_error: ${err.message}` };
-  }
-}
-
-/**
  * Extract and validate the user from the request.
  *
  * Token resolution: header → body → query → cookie.
- * Validation: tries Supabase auth.getUser() first (authoritative),
- * falls back to local JWT decode if the network call fails.
+ * Validation: Supabase auth.getUser() only. It checks the token's signature and
+ * that the session still exists; reading the token ourselves proves neither, so
+ * there is no local fallback.
  *
  * Returns { user } on success or { error: NextResponse } on failure.
  *
@@ -104,7 +82,6 @@ export async function authenticateRequest(request, bodyToken = null) {
   const allReasons = [];
 
   for (const { token, source } of unique) {
-    // --- Primary: verify with Supabase auth.getUser() ---
     const sb = getAuthSupabase();
     if (sb) {
       try {
@@ -125,24 +102,9 @@ export async function authenticateRequest(request, bodyToken = null) {
         }
       } catch (e) {
         console.warn('[Auth] getUser threw for', source, ':', e.message);
-        // Fall through to local decode
+        allReasons.push(`${source}:getUser_unreachable`);
       }
     }
-
-    // --- Fallback: local JWT decode ---
-    const { payload, reason } = decodeSupabaseJWT(token);
-    if (payload) {
-      console.log('[Auth] Verified via local JWT decode. Source:', source);
-      return {
-        user: {
-          id: payload.sub,
-          email: payload.email,
-          user_metadata: payload.user_metadata || {},
-        },
-      };
-    }
-    console.warn('[Auth] Local decode failed for', source, ':', reason, '| len:', token.length);
-    allReasons.push(`${source}:jwt:${reason}`);
   }
 
   console.error('[Auth] All sources failed:', allReasons.join(' | '));

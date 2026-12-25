@@ -68,6 +68,21 @@ describe('/api/webhook/stripe-connect', () => {
     expect(mockProcess).toHaveBeenCalledWith(sb, session);
   });
 
+  it('keeps the invoice open while a bank debit is still unsettled', async () => {
+    const session = { id: 'cs_1', payment_status: 'unpaid', metadata: { type: 'invoice_payment', invoice_id: 'inv-1' } };
+    mockConstructEvent.mockReturnValue({ type: 'checkout.session.completed', data: { object: session } });
+    const res = await webhook(webhookRequest());
+    expect(res.status).toBe(200);
+    expect(mockProcess).not.toHaveBeenCalled();
+  });
+
+  it('applies the payment once the bank debit settles', async () => {
+    const session = { id: 'cs_1', payment_status: 'paid', metadata: { type: 'invoice_payment', invoice_id: 'inv-1' } };
+    mockConstructEvent.mockReturnValue({ type: 'checkout.session.async_payment_succeeded', data: { object: session } });
+    await webhook(webhookRequest());
+    expect(mockProcess).toHaveBeenCalledWith(sb, session);
+  });
+
   it('updates Connect onboarding on account.updated and checks the write error', async () => {
     mockConstructEvent.mockReturnValue({ type: 'account.updated', data: { object: { id: 'acct_1', charges_enabled: true, details_submitted: true } } });
     const res = await webhook(webhookRequest());

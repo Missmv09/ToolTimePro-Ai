@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef, Suspense } from 'react'
 import { supabase } from '@/lib/supabase'
+import { authedFetch } from '@/lib/authed-fetch'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
@@ -372,7 +373,7 @@ function QuotesContent() {
     // Send SMS if customer has phone and has consented
     if (quote.customer?.phone && quote.customer?.sms_consent) {
       try {
-        const smsRes = await fetch('/api/sms', {
+        const smsRes = await authedFetch('/api/sms', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -406,7 +407,7 @@ function QuotesContent() {
     // Send email if customer has email
     if (quote.customer?.email) {
       try {
-        const emailRes = await fetch('/api/quote/send', {
+        const emailRes = await authedFetch('/api/quote/send', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -613,7 +614,7 @@ function QuotesContent() {
         for (const owner of owners) {
           // Send SMS
           if (owner.phone) {
-            await fetch('/api/sms', {
+            await authedFetch('/api/sms', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -628,7 +629,7 @@ function QuotesContent() {
           }
           // Send email
           if (owner.email) {
-            await fetch('/api/quote/notify-approval', {
+            await authedFetch('/api/quote/notify-approval', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
