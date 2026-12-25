@@ -88,8 +88,8 @@
       "feature6": "Transfiere a un humano cuando es necesario",
       "feature7": "Funciona noches, fines de semana y feriados",
       "alwaysOnline": "Siempre en Línea",
-      "responseTime": "Tiempo de Respuesta",
-      "moreLeads": "Más Clientes",
+      "responseTime": "Idiomas",
+      "moreLeads": "Costo Extra en Cualquier Plan",
       "getCTA": "Obtenga Jenny Lite",
       "includedFree": "Incluido gratis con todos los planes Task Iguana",
       "onlineNow": "En línea ahora",
@@ -255,7 +255,7 @@
       "venmo": "Cash App",
       "paymentDesc": "Los clientes pagan en línea con un clic. El procesamiento estándar de tarjeta (2.9% + 30¢) se descuenta de cada pago y los fondos se depositan en 1-2 días hábiles.",
       "getPaidFaster": "Cobre Más Rápido",
-      "getPaidFasterDesc": "Los negocios que usan Task Iguana cobran 3 veces más rápido con facturación en línea.",
+      "getPaidFasterDesc": "Envíe la factura al terminar el trabajo y su cliente puede pagar en línea con tarjeta.",
       "startFreeTrial": "Comenzar Prueba Gratis",
       "stopChasing": "Deje de Perseguir Pagos",
       "stopChasingDesc": "Cree facturas profesionales en segundos, acepte tarjetas en línea y deje que los recordatorios automáticos hagan el seguimiento por usted. Cobre más rápido con menos esfuerzo.",
@@ -413,9 +413,9 @@
       "proFeature": "Función Pro",
       "stats": {
         "0": "Disponible 24/7",
-        "1": "Llamadas Contestadas",
-        "2": "Tiempo de Respuesta",
-        "3": "Más Clientes Capturados"
+        "1": "Idiomas: Inglés y Español",
+        "2": "Días Gratis, Sin Tarjeta",
+        "3": "Al Mes, en Cualquier Plan"
       },
       "tryDemoCall": "Pruebe una Llamada Demo",
       "callInProgress": "Llamada en progreso",
@@ -535,7 +535,7 @@
         },
         "5": {
           "title": "Conexión Segura",
-          "description": "Encriptación de nivel bancario mantiene sus datos financieros seguros. Integración certificada por Intuit en la que puede confiar."
+          "description": "Encriptación de nivel bancario mantiene sus datos financieros seguros. Usted aprueba la conexión en la página de Intuit."
         }
       },
       "faqTitle": "Preguntas Frecuentes",
@@ -602,7 +602,7 @@
       "features": {
         "0": {
           "title": "Ahorre en Combustible",
-          "description": "Reduzca costos de combustible hasta un 30% con rutas más cortas e inteligentes entre sitios de trabajo."
+          "description": "Reduzca costos de combustible con rutas más cortas e inteligentes entre sitios de trabajo."
         },
         "1": {
           "title": "Ahorre Tiempo",
@@ -626,7 +626,7 @@
         }
       },
       "ctaTitle": "Deje de Perder Tiempo en el Camino",
-      "ctaDescription": "La optimización de rutas se paga sola en ahorro de combustible. Los clientes del plan Elite ahorran un promedio de $400/mes.",
+      "ctaDescription": "Rutas más cortas significan menos combustible, menos manejo y más tiempo para trabajos pagados.",
       "getRouteOptimization": "Obtener Optimización de Rutas",
       "seeDispatchDemo": "Ver Demo de Despacho",
       "ctaFootnote": "Incluido con plan Elite ($129/mes)",
@@ -801,7 +801,7 @@
       "bannerSignUp": "Regístrese",
       "bannerSuffix": "para crear y enviar cotizaciones a sus clientes.",
       "title": "Cotización Inteligente",
-      "subtitle": "Cree cotizaciones profesionales en segundos. Cierre tratos 3 veces más rápido.",
+      "subtitle": "Cree cotizaciones profesionales en segundos y reciba la firma en línea.",
       "quotesSent": "Cotizaciones Enviadas",
       "accepted": "Aceptadas",
       "avgValue": "Valor Promedio",

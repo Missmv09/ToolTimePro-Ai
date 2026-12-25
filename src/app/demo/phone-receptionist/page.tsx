@@ -126,8 +126,8 @@ const demoScenariosEn = [
 ];
 
 // Stats for the feature section - icons only, labels come from translations
-const statIcons = ['🌙', '📞', '⚡', '📈'];
-const statValues = ['24/7', '100%', '< 1s', '3x'];
+const statIcons = ['🌙', '🌐', '🎁', '💰'];
+const statValues = ['24/7', '2', '14', '$49'];
 const featureIcons = ['🎯', '🗣️', '📝', '📅', '🚨', '🌐'];
 
 export default function PhoneReceptionistDemo() {

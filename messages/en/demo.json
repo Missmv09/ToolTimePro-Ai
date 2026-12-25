@@ -88,8 +88,8 @@
       "feature6": "Hands off to human when needed",
       "feature7": "Works nights, weekends, holidays",
       "alwaysOnline": "Always Online",
-      "responseTime": "Response Time",
-      "moreLeads": "More Leads",
+      "responseTime": "Languages",
+      "moreLeads": "Extra Cost on Any Plan",
       "getCTA": "Get Your Jenny Lite",
       "includedFree": "Included free with all Task Iguana plans",
       "onlineNow": "Online now",
@@ -255,7 +255,7 @@
       "venmo": "Cash App",
       "paymentDesc": "Customers pay online with one click. Standard card processing (2.9% + 30¢) comes out of each payment, and funds deposit in 1-2 business days.",
       "getPaidFaster": "Get Paid Faster",
-      "getPaidFasterDesc": "Businesses using Task Iguana get paid 3x faster with online invoicing.",
+      "getPaidFasterDesc": "Send the invoice when the job is done, and your customer can pay online by card.",
       "startFreeTrial": "Start Free Trial",
       "stopChasing": "Stop Chasing Payments",
       "stopChasingDesc": "Create professional invoices in seconds, accept cards online, and let automatic reminders do the follow-up for you. Get paid faster with less effort.",
@@ -413,9 +413,9 @@
       "proFeature": "Pro Feature",
       "stats": {
         "0": "Available 24/7",
-        "1": "Calls Answered",
-        "2": "Response Time",
-        "3": "More Leads Captured"
+        "1": "Languages: English and Spanish",
+        "2": "Days Free, No Card",
+        "3": "Per Month, Added to Any Plan"
       },
       "tryDemoCall": "Try a Demo Call",
       "callInProgress": "Call in progress",
@@ -535,7 +535,7 @@
         },
         "5": {
           "title": "Secure Connection",
-          "description": "Bank-level encryption keeps your financial data safe. Intuit-certified integration you can trust."
+          "description": "Bank-level encryption keeps your financial data safe. You approve the connection on Intuit's own page."
         }
       },
       "faqTitle": "Frequently Asked Questions",
@@ -602,7 +602,7 @@
       "features": {
         "0": {
           "title": "Save on Fuel",
-          "description": "Reduce fuel costs by up to 30% with shorter, smarter routes between job sites."
+          "description": "Cut fuel costs with shorter, smarter routes between job sites."
         },
         "1": {
           "title": "Save Time",
@@ -626,7 +626,7 @@
         }
       },
       "ctaTitle": "Stop Wasting Time on the Road",
-      "ctaDescription": "Route optimization pays for itself in fuel savings alone. Elite plan customers save an average of $400/month.",
+      "ctaDescription": "Shorter routes mean less fuel, less driving, and more time for paid work.",
       "getRouteOptimization": "Get Route Optimization",
       "seeDispatchDemo": "See Dispatch Demo",
       "ctaFootnote": "Included with Elite plan ($129/mo)",
@@ -801,7 +801,7 @@
       "bannerSignUp": "Sign up",
       "bannerSuffix": "to create and send quotes to your customers.",
       "title": "Smart Quoting",
-      "subtitle": "Create professional quotes in seconds. Close deals 3x faster.",
+      "subtitle": "Create professional quotes in seconds and get them signed online.",
       "quotesSent": "Quotes Sent",
       "accepted": "Accepted",
       "avgValue": "Avg Value",

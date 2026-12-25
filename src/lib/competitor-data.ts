@@ -107,7 +107,7 @@ const COMPETITOR_SOURCE: Record<string, CompetitorSource> = {
       { title: 'Material Estimator', description: '"Paint a 12x14 room" → instant material list with quantities, brands, and costs. Housecall Pro has no built-in equivalent.' },
     ],
     faqs: [
-      { question: 'Can I migrate from Housecall Pro?', answer: 'Yes! We offer free data migration assistance. Our team imports your customers, job history, and settings. Most migrations complete in under 48 hours.' },
+      { question: 'Can I migrate from Housecall Pro?', answer: 'Yes! We offer free data migration assistance. Our team imports your customers, job history, and settings.' },
       { question: 'Does Task Iguana have a mobile app?', answer: 'Yes — our Worker App (Pro and Elite) works on any phone (iOS/Android) and even works offline. Clock in/out, view jobs, take photos, and sync when you\'re back online.' },
       { question: 'Is there a contract?', answer: 'Never. Month-to-month, cancel anytime. No termination fees, no hidden charges. We earn your business every month.' },
       { question: 'What does Jenny do?', answer: 'Jenny is included in every plan — auto-dispatch, lead follow-up, cash flow alerts, and job costing. No add-on fees, no premium tier required.' },
@@ -268,7 +268,7 @@ const COMPETITOR_SOURCE: Record<string, CompetitorSource> = {
       { title: 'Material Estimator', description: '"Tile a 10x12 bathroom" → instant material list with quantities, brands, and costs. Jobber has no built-in equivalent.' },
     ],
     faqs: [
-      { question: 'Can I migrate from Jobber?', answer: 'Yes! We offer free data migration assistance. Our team imports your customers, job history, and settings. Most migrations complete in under 48 hours.' },
+      { question: 'Can I migrate from Jobber?', answer: 'Yes! We offer free data migration assistance. Our team imports your customers, job history, and settings.' },
       { question: 'Does Task Iguana have a mobile app?', answer: 'Yes — our Worker App (Pro and Elite) works on any phone (iOS/Android) and even works offline. Clock in/out, view jobs, take photos, and sync when you\'re back online.' },
       { question: 'Is there a contract?', answer: 'Never. Month-to-month, cancel anytime. No termination fees, no hidden charges. We earn your business every month.' },
       { question: 'What does Jenny do?', answer: 'Jenny is included in every plan — auto-dispatch, lead follow-up, cash flow alerts, and job costing. No add-on fees, no premium tier required.' },
@@ -423,7 +423,7 @@ const COMPETITOR_SOURCE: Record<string, CompetitorSource> = {
       { title: 'Material Estimator', description: 'Trade-specific calculators with real supplier pricing. Get instant material lists for any job — a feature Workiz simply doesn\'t have.' },
     ],
     faqs: [
-      { question: 'Can I migrate from Workiz?', answer: 'Yes! Export your customer and job data from Workiz, and our team handles the import. Most migrations complete in under 48 hours with free assistance.' },
+      { question: 'Can I migrate from Workiz?', answer: 'Yes! Export your customer and job data from Workiz, and our team handles the import.' },
       { question: 'Does Task Iguana have a phone system?', answer: 'Yes, through Jenny Pro ($49/mo). Jenny answers calls in English and Spanish on your own number or a new one, texts back missed calls, and books jobs by SMS. It is an automated receptionist rather than a full VoIP dialer for your team like Workiz has.' },
       { question: 'Is Workiz better for larger teams?', answer: 'Task Iguana scales better economically. Extra users cost $7/mo, and Elite is unlimited users at $129/mo. Workiz extra users are reported at $55-$65 each per month.' },
       { question: 'Is there a contract?', answer: 'Never. Month-to-month, cancel anytime. No termination fees, no hidden charges.' },
@@ -476,7 +476,7 @@ const COMPETITOR_SOURCE: Record<string, CompetitorSource> = {
     ],
     faqs: [
       { question: 'Service Fusion has unlimited users — isn\'t that better?', answer: 'Only if you have a large team. Most contractors have 3-15 workers. At roughly $245/mo or more, you\'re overpaying if you\'re a small team. Task Iguana starts at $49/mo, and Elite is unlimited users at $129/mo.' },
-      { question: 'Can I migrate from Service Fusion?', answer: 'Yes! Export your customer and job data, and our team handles the import free of charge. Most migrations complete in under 48 hours.' },
+      { question: 'Can I migrate from Service Fusion?', answer: 'Yes! Export your customer and job data, and our team handles the import free of charge.' },
       { question: 'Does Task Iguana have inventory management?', answer: 'Not yet — we don\'t track stock levels. Our Material Estimator calculates the materials and quantities you need for any job, so you know what to buy before you roll.' },
       { question: 'Is there a contract?', answer: 'Never. Month-to-month, cancel anytime. No termination fees, no hidden charges.' },
     ],
@@ -529,7 +529,7 @@ const COMPETITOR_SOURCE: Record<string, CompetitorSource> = {
     ],
     faqs: [
       { question: 'Why does FieldEdge hide their pricing?', answer: 'Many enterprise FSM platforms hide pricing to qualify leads through sales. Task Iguana believes in transparency — our pricing is published online with no hidden fees or sales calls required.' },
-      { question: 'Can I migrate from FieldEdge?', answer: 'Yes! Export your customer list and job history, and our team handles the import free of charge. Most migrations complete in under 48 hours.' },
+      { question: 'Can I migrate from FieldEdge?', answer: 'Yes! Export your customer list and job history, and our team handles the import free of charge.' },
       { question: 'I\'m an HVAC contractor — is Task Iguana good enough?', answer: 'Absolutely. You get recurring maintenance scheduling, dispatch and quoting. Plus you get Jenny and compliance tools that FieldEdge doesn\'t offer.' },
       { question: 'Is there a contract?', answer: 'Never. Month-to-month, cancel anytime. No termination fees, no hidden charges.' },
     ],

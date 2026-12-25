@@ -78,11 +78,11 @@ export default function ChatbotDemoPage() {
                 <div className="text-sm text-gray-500">{t('alwaysOnline')}</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold text-[#1FE3C4]">3 s</div>
+                <div className="text-3xl font-bold text-[#1FE3C4]">2</div>
                 <div className="text-sm text-gray-500">{t('responseTime')}</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold text-[#1FE3C4]">40%</div>
+                <div className="text-3xl font-bold text-[#1FE3C4]">$0</div>
                 <div className="text-sm text-gray-500">{t('moreLeads')}</div>
               </div>
             </div>
