@@ -141,4 +141,4 @@ Elite plan includes access to HR resources:
 
 - [Set up your team](Team-Management) with proper worker classifications
 - [Review your plan](Pricing-and-Plans) for compliance feature access
-- [Explore Jenny Exec](Getting-Started) for AI-powered compliance advice
+- [Explore Jenny Exec](Jenny-AI) for AI-powered compliance advice

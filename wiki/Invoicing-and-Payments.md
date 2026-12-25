@@ -131,5 +131,5 @@ Notifications appear in the dashboard bell and via email.
 ## Next Steps
 
 - [Set up your services](Adding-Services) for consistent invoice line items
-- [Connect QuickBooks](Getting-Started) for automatic bookkeeping
+- [Connect QuickBooks](Settings-and-Integrations) for automatic bookkeeping
 - [Create quotes](Quotes-and-Estimates) that convert to invoices
