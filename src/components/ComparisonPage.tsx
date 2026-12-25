@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import type { CompetitorData } from '@/lib/competitor-data';
 import { CheckCircle, XCircle, Minus, ChevronDown, ChevronUp } from 'lucide-react';
+import InterestForm from '@/components/growth/InterestForm';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { localize, localizePriceLabel } from '@/lib/site-text/localize';
 import compareEs from '@/lib/site-text/compare.es.json';
@@ -252,6 +253,8 @@ export default function ComparisonPage({ data: source }: Props) {
           </div>
         </div>
       </section>
+
+      <InterestForm source="compare" sourceDetail={data.slug} competitorName={data.name} />
 
       {/* CTA */}
       <section className="py-16 px-4 bg-[#0A0C11] text-white text-center">

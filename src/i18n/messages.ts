@@ -5,6 +5,7 @@ import { defaultLocale, locales, type Locale } from './config';
 const NAMESPACES = [
   'common',
   'marketing',
+  'interest',
   'tools',
   'demo',
   'auth',

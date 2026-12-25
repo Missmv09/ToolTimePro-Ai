@@ -1,0 +1,26 @@
+{
+  "interest": {
+    "headline": "See if Task Iguana fits your shop",
+    "headlineCompare": "Thinking about switching from {name}?",
+    "description": "Leave your details and we'll get in touch to answer your questions or show you around.",
+    "name": "Your name",
+    "email": "Email",
+    "phone": "Phone (optional)",
+    "trade": "Your trade",
+    "tradeChoose": "Choose one",
+    "tradePlumbing": "Plumbing",
+    "tradeElectrical": "Electrical",
+    "tradeHvac": "HVAC",
+    "tradePainting": "Painting",
+    "tradeOther": "Another trade",
+    "consentLabel": "Also send me occasional tips on running a field service business. Unsubscribe anytime.",
+    "submit": "Contact me",
+    "sending": "Sending...",
+    "privacyNote": "We use your details to reply to you, and we never sell them.",
+    "privacyLink": "Privacy policy",
+    "successTitle": "Thanks, we have your details.",
+    "successText": "We'll get in touch using the email you gave us.",
+    "errorEmail": "Please check your email address and try again.",
+    "errorGeneric": "We couldn't save your details. Please try again."
+  }
+}

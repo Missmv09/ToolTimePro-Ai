@@ -6,6 +6,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslations } from 'next-intl';
+import InterestForm from '@/components/growth/InterestForm';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import TradesMenu from '@/components/TradesMenu';
 import { CORE_TRADES } from '@/lib/core-trades';
@@ -934,6 +935,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <InterestForm source="home" />
 
       {/* Footer CTA */}
       <section className="bg-[#0A0C11] text-center py-[100px] px-6 relative overflow-hidden">

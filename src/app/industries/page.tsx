@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import InterestForm from '@/components/growth/InterestForm';
 import Image from 'next/image';
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -385,6 +386,8 @@ export default function IndustriesPage() {
           </div>
         </div>
       </section>
+
+      <InterestForm source="industry" />
 
       {/* Footer */}
       <footer className="bg-[#12121f] text-white py-20 px-6">

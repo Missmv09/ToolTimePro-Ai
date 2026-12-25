@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import InterestForm from '@/components/growth/InterestForm';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -893,6 +894,8 @@ export default function PricingPage() {
       </main>
 
       {/* Footer */}
+      <InterestForm source="pricing" />
+
       <footer className="footer">
         <div className="footer-top">
           <p>© 2026 Task Iguana. {tx('All rights reserved.')}</p>

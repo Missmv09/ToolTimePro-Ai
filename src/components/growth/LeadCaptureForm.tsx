@@ -16,7 +16,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { CheckCircle, Loader2, Mail } from 'lucide-react';
 import { GROWTH_EVENTS, readAttribution, trackEvent } from '@/lib/analytics';
 import type { LeadSource } from '@/lib/growth-leads';
@@ -47,6 +47,7 @@ export default function LeadCaptureForm({
   resultData,
 }: LeadCaptureFormProps) {
   const t = useTranslations('tools.leadCapture');
+  const locale = useLocale();
   const [email, setEmail] = useState('');
   const [consent, setConsent] = useState(false);
   const [honeypot, setHoneypot] = useState('');
@@ -79,6 +80,7 @@ export default function LeadCaptureForm({
           sourceDetail: sourceDetail ?? null,
           marketingConsent: consent,
           resultData: resultData ?? null,
+          language: locale,
           website: honeypot,
           ...readAttribution(),
         }),

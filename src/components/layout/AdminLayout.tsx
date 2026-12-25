@@ -15,6 +15,7 @@ import {
   FileText,
   DollarSign,
   Phone,
+  Inbox,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
@@ -28,6 +29,7 @@ interface AdminLayoutProps {
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/companies', label: 'Companies', icon: Building2 },
+  { href: '/admin/leads', label: 'Website Leads', icon: Inbox },
   { href: '/admin/pricing', label: 'Pricing', icon: DollarSign },
   { href: '/admin/jenny-usage', label: 'Jenny Usage', icon: Phone },
   { href: '/admin/blog', label: 'Blog', icon: FileText },

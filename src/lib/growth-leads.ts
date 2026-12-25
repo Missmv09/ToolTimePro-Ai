@@ -23,6 +23,8 @@ export const LEAD_SOURCES = [
   'pricing',
   'demo',
   'compare',
+  'home',
+  'industry',
 ] as const;
 
 export type LeadSource = (typeof LEAD_SOURCES)[number];
@@ -45,6 +47,7 @@ const EMAIL_PATTERN = /^[^\s@,;:<>()[\]\\]+@[^\s@,;:<>()[\]\\.]+(\.[^\s@,;:<>()[
 const MAX_EMAIL_LENGTH = 254; // RFC 5321
 const MAX_NAME_LENGTH = 200;
 const MAX_TEXT_LENGTH = 500;
+const MAX_PHONE_LENGTH = 40;
 
 export function isValidEmail(email: unknown): boolean {
   if (typeof email !== 'string') return false;
@@ -119,6 +122,11 @@ export interface LeadInput {
   name: string | null;
   companyName: string | null;
   trade: string | null;
+  phone: string | null;
+  /** The page the form was submitted on. landingPage is where the visit began. */
+  page: string | null;
+  /** Site language when they wrote to us, so the follow-up can match it. */
+  language: string | null;
   marketingConsent: boolean;
   landingPage: string | null;
   referrer: string | null;
@@ -174,6 +182,9 @@ export function validateLeadInput(body: unknown): ValidationResult {
       name: cleanText(raw.name, MAX_NAME_LENGTH),
       companyName: cleanText(raw.companyName, MAX_NAME_LENGTH),
       trade: cleanText(raw.trade, MAX_NAME_LENGTH),
+      phone: cleanText(raw.phone, MAX_PHONE_LENGTH),
+      page: cleanUrl(raw.page),
+      language: isLanguageCode(raw.language) ? raw.language : null,
       // Consent must be an explicit boolean true. Anything else — missing,
       // "false", 0, "on" — is treated as no consent. Defaulting this the
       // other way is how people end up sending unsolicited mail.
@@ -219,6 +230,7 @@ export function buildLeadRecord(input: LeadInput, now: string): Record<string, u
     status: 'new',
     metadata: {
       touches: [buildTouch(input, now)],
+      ...contactMetadata(input),
       ...(input.resultData ? { last_result: input.resultData } : {}),
     },
     first_seen_at: now,
@@ -268,6 +280,7 @@ export function buildLeadUpdate(
     metadata: {
       ...existingMetadata,
       touches,
+      ...contactMetadata(input),
       // Keep the newest result so a failed email send stays recoverable.
       ...(input.resultData ? { last_result: input.resultData } : {}),
     },
@@ -292,11 +305,28 @@ export function buildLeadUpdate(
   return update;
 }
 
+/** 'en', 'es', 'pt-BR' and the like. */
+function isLanguageCode(value: unknown): value is string {
+  return typeof value === 'string' && /^[a-z]{2}(-[A-Za-z]{2,4})?$/.test(value);
+}
+
+/**
+ * Details growth_leads has no column for. Kept in metadata so no migration is
+ * needed, and left out when blank so a later visit can't erase a phone number.
+ */
+function contactMetadata(input: LeadInput): Record<string, string> {
+  return {
+    ...(input.phone ? { phone: input.phone } : {}),
+    ...(input.language ? { language: input.language } : {}),
+  };
+}
+
 function buildTouch(input: LeadInput, now: string): Record<string, unknown> {
   return {
     at: now,
     source: input.source,
     source_detail: input.sourceDetail,
+    page: input.page,
     landing_page: input.landingPage,
     utm_campaign: input.utmCampaign,
     click_id: input.gclid || input.gbraid || input.wbraid || null,
