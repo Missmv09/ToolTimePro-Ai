@@ -1,6 +1,7 @@
 {
   "customerEmail": {
     "common": {
+      "senderVia": "{company} vía Task Iguana",
       "greeting": "Hola {name}:",
       "ourTeam": "Nuestro equipo",
       "there": "cliente",

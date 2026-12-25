@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { authedFetch } from '@/lib/authed-fetch';
 import {
   Sparkles,
   FileText,
@@ -155,7 +156,7 @@ export default function BlogPage() {
 
     try {
       // Step 1: Generate content with AI
-      const aiRes = await fetch('/api/blog/ai-generate/', {
+      const aiRes = await authedFetch('/api/blog/ai-generate/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -173,7 +174,7 @@ export default function BlogPage() {
       }
 
       // Step 2: Save to database
-      const saveRes = await fetch('/api/blog/', {
+      const saveRes = await authedFetch('/api/blog/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

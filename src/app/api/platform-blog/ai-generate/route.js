@@ -1,8 +1,13 @@
 import { NextResponse } from 'next/server';
 import { aiComplete, parseAIJson } from '@/lib/ai-client';
+import { verifyPlatformAdmin } from '@/lib/platform-admin';
 
 export async function POST(request) {
   try {
+    if (!(await verifyPlatformAdmin(request))) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const body = await request.json();
     const { topic, category, audience } = body;
 

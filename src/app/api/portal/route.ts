@@ -633,7 +633,7 @@ export async function POST(request: NextRequest) {
 
     // Company name (and language, the fallback for the customer's) for the email
     const { data: company } = await supabase
-      .from('companies').select('name, preferred_language').eq('id', customer.company_id).single();
+      .from('companies').select('name, email, preferred_language').eq('id', customer.company_id).single();
 
     // Send magic link email via Resend
     console.log(`[Portal] Magic link for ${email}: ${portalUrl}`);
@@ -642,6 +642,7 @@ export async function POST(request: NextRequest) {
         to: email,
         portalUrl,
         companyName: company?.name || 'your service provider',
+        companyEmail: company?.email,
         lang: resolveCustomerLanguage(customer, company),
       });
     } catch (emailErr) {

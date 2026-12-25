@@ -145,4 +145,4 @@ You can change the wait, the interval, the cap, whether she uses text, email, or
 
 - [Set up your service catalog](Adding-Services) for quick quote creation
 - [Configure invoicing](Invoicing-and-Payments) to bill after job completion
-- [Explore Jenny AI](Getting-Started) for voice-powered quoting
+- [Explore Jenny AI](Jenny-AI) for voice-powered quoting

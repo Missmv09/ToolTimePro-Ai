@@ -43,10 +43,10 @@ Card on file is consent-first: nothing is saved unless the customer ticks the bo
 
 ## Setup checklist (sandbox and production)
 
-1. **Run migration** `database/migrations/054_after_payment_experience.sql` in the Supabase SQL editor. It adds `payments.customer_id` (the webhook and "Mark Paid" were inserting it into a column that never existed, so those inserts were silently failing), the review queue columns, and the card-on-file columns. Everything degrades gracefully before the migration runs, but receipts will not show card details and review requests will not queue.
+1. **Database**: `supabase/migrations/20261224230000_production_catch_up.sql` adds everything this needs (`payments.customer_id`, card details, the one-row-per-payment index, the review queue, card on file). `migrate.yml` applies it to production when it reaches `main`. For the sandbox, run the same file in the sandbox SQL editor. Without it a paid invoice still flips to Paid, but the payment is not recorded and can be counted twice.
 2. **Register the Connect webhook** in Stripe → Developers → Webhooks (test mode for sandbox, live mode for prod):
    - Endpoint: `https://<site>/api/webhook/stripe-connect/` (keep the trailing slash: `trailingSlash: true` 308-redirects the slashless URL, and Stripe does not follow redirects)
-   - Events: `checkout.session.completed`, `account.updated`
+   - Events: `checkout.session.completed`, `account.updated`, and `checkout.session.async_payment_succeeded` if you ever turn on bank debits
    - Copy the signing secret into `STRIPE_CONNECT_WEBHOOK_SECRET` (branch-scoped for sandbox) and redeploy. Netlify functions only pick up env changes on deploy.
 3. **Review links**: Dashboard → Jenny Actions → Review request config (or `companies.google_review_link` / `yelp_review_link`). Without a link the request still goes out as a thank-you asking for a reply.
 4. **Delay**: `companies.review_delay_hours` (default 2, clamped 0–72).

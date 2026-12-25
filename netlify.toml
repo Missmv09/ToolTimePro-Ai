@@ -9,7 +9,15 @@
   # database. Node 20 is also past end-of-life. Keep this in step with .nvmrc,
   # package.json engines, and the workflows in .github/workflows.
   NODE_VERSION = "22"
-  SECRETS_SCAN_ENABLED = "false"
+  # Netlify fails the build if a secret env value turns up in the repo or in
+  # anything a browser can download. next.config.js bakes server env values into
+  # the SERVER bundle on purpose (see serverEnvVars there), so those folders are
+  # skipped; .next/static, the public pages and the repo itself are scanned.
+  # Turning the whole scan off instead would hide a real leak into browser code.
+  SECRETS_SCAN_ENABLED = "true"
+  SECRETS_SCAN_OMIT_PATHS = ".next/server,.next/cache,.next/standalone,.next/required-server-files.json,.netlify"
+  # Public by design (sent to every browser) or not a credential.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_APP_ENV,NEXT_PUBLIC_APP_URL,NEXT_PUBLIC_BASE_URL,NEXT_PUBLIC_CRISP_WEBSITE_ID,NEXT_PUBLIC_MAPBOX_TOKEN,NEXT_PUBLIC_PLATFORM_ADMIN_EMAILS,NEXT_PUBLIC_POSTHOG_HOST,NEXT_PUBLIC_POSTHOG_KEY,NEXT_PUBLIC_SENTRY_DSN,NEXT_PUBLIC_SENTRY_ENVIRONMENT,NEXT_PUBLIC_SITE_URL,NEXT_PUBLIC_STRIPE_PRICES,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_SUPABASE_URL,PLATFORM_ADMIN_EMAILS,TWILIO_PHONE_NUMBER,EMAIL_FROM,QUICKBOOKS_ENVIRONMENT,QUICKBOOKS_REDIRECT_URI,SENTRY_ORG,SENTRY_PROJECT"
 
 # ============================================================
 # Sandbox / staging branch deploy

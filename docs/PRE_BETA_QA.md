@@ -30,7 +30,7 @@ Mark each: ✅ pass / ❌ fail (note what you saw).
 
 ## Core regression (the money paths)
 
-- [ ] **Signup → onboarding** completes (fresh `missmv+test<n>@gmail.com`).
+- [ ] **Signup → onboarding** completes (fresh your own address with `+test1`, `+test2`… before the @).
 - [ ] **2FA login** text arrives.
 - [ ] **Quote** → send to a customer (email + SMS received).
 - [ ] **Invoice** → pay with `4242 4242 4242 4242` → invoice auto-marks **Paid**.

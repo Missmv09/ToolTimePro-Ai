@@ -1,7 +1,8 @@
 -- ============================================
 -- Quote Testing: Seed Test Customers and Quotes
 -- Run this in Supabase SQL Editor
--- For user: missmv@gmail.com
+-- Replace owner@example.com below with your own login email in the SQL Editor.
+-- Do not commit it: this repo is public.
 -- ============================================
 
 -- First, let's get the company_id for the user
@@ -16,13 +17,13 @@ DECLARE
     v_quote_1 UUID;
     v_quote_2 UUID;
 BEGIN
-    -- Get company_id for missmv@gmail.com
+    -- Get company_id for owner@example.com
     SELECT company_id INTO v_company_id
     FROM users
-    WHERE email = 'missmv@gmail.com';
+    WHERE email = 'owner@example.com';
 
     IF v_company_id IS NULL THEN
-        RAISE EXCEPTION 'User missmv@gmail.com not found or has no company_id';
+        RAISE EXCEPTION 'User owner@example.com not found or has no company_id';
     END IF;
 
     RAISE NOTICE 'Found company_id: %', v_company_id;

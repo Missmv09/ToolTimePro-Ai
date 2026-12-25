@@ -88,8 +88,9 @@ function trialExpiredError(who) {
   return new Error(
     `${who} is on an expired free trial: the dashboard rendered TrialExpiredGate`
     + ' ("Your free trial has ended") instead of the page. This is sandbox data, not'
-    + ' a code bug. Mark the company as a beta tester: add the account\'s email to'
-    + ' database/grant_beta_testers.sql and run it in the SANDBOX Supabase SQL Editor.'
+    + ' a code bug. Mark the company as a beta tester: paste'
+    + ' database/grant_beta_testers.sql into the SANDBOX Supabase SQL Editor, put the'
+    + ' account\'s email in place of tester@example.com there, and run it.'
   );
 }
 

@@ -17,6 +17,10 @@
 -- Idempotent: safe to re-run. Run in the Supabase SQL Editor of the project
 -- you are granting access on — the SANDBOX project for QA testers, the Prod
 -- project for real beta testers. The account must have signed up first.
+--
+-- PRIVACY: this repo is public. Replace tester@example.com (both lists below)
+-- in the SQL Editor, never in this file. src/__tests__/no-personal-emails.test.js
+-- fails if a personal address is committed.
 
 UPDATE companies c
 SET
@@ -27,19 +31,13 @@ SET
   beta_notes      = COALESCE(c.beta_notes, 'Beta tester — granted full access')
 WHERE
   lower(c.email) IN (
-    'missmv@gmail.com',
-    'justinkirksey@hotmail.com',
-    'sandbox-test@taskiguana.com',
-    'qat56217@gmail.com'
+    'tester@example.com'
   )
   OR c.id IN (
     SELECT u.company_id
     FROM users u
     WHERE lower(u.email) IN (
-      'missmv@gmail.com',
-      'justinkirksey@hotmail.com',
-      'sandbox-test@taskiguana.com',
-      'qat56217@gmail.com'
+      'tester@example.com'
     )
   );
 

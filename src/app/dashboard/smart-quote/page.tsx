@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { supabase } from '@/lib/supabase';
+import { authedFetch } from '@/lib/authed-fetch';
 import { useAuth } from '@/contexts/AuthContext';
 import { QUOTE_FREQUENCIES, DEFAULT_QUOTE_FREQUENCY, frequencySuffix } from '@/lib/quote-frequency';
 import type { Locale } from '@/i18n/config';
@@ -984,7 +985,7 @@ export default function SmartQuotingPage() {
         .in('role', ['owner', 'admin', 'worker_admin']);
       for (const owner of owners || []) {
         if (owner.phone) {
-          await fetch('/api/sms', {
+          await authedFetch('/api/sms', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -1056,7 +1057,7 @@ export default function SmartQuotingPage() {
       const effectiveSendMethod = hasConsent ? sendMethod : 'email';
       if (customerPhone && hasConsent && (effectiveSendMethod === 'sms' || effectiveSendMethod === 'both')) {
         try {
-          const smsRes = await fetch('/api/sms', {
+          const smsRes = await authedFetch('/api/sms', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -1083,7 +1084,7 @@ export default function SmartQuotingPage() {
       // Send email notification
       if (customerEmail && (effectiveSendMethod === 'email' || effectiveSendMethod === 'both')) {
         try {
-          const emailRes = await fetch('/api/quote/send', {
+          const emailRes = await authedFetch('/api/quote/send', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
