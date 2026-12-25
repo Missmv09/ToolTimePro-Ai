@@ -128,7 +128,7 @@ export default function JennyLitePage() {
   return (
     <div className="max-w-4xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
             {isBetaTester ? 'Jenny AI' : 'Jenny Lite'}
@@ -154,11 +154,11 @@ export default function JennyLitePage() {
       <div className={`bg-gradient-to-r ${isBetaTester ? 'from-green-50 to-emerald-50 border-green-200' : 'from-emerald-50 to-teal-50 border-emerald-200'} border rounded-xl p-6 mb-8`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center text-2xl">
+            <div className="w-12 h-12 flex-shrink-0 bg-emerald-100 rounded-full flex items-center justify-center text-2xl">
               🤖
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-emerald-700 font-bold text-lg">
                   {isBetaTester ? 'Jenny AI — All Access' : 'Jenny Lite — Active'}
                 </span>
@@ -190,7 +190,7 @@ export default function JennyLitePage() {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex-1 py-2.5 px-4 rounded-md text-sm font-semibold transition-all ${
+            className={`flex-1 py-2.5 px-2 sm:px-4 rounded-md text-sm font-semibold transition-all ${
               activeTab === tab.id
                 ? 'bg-white text-gray-900 shadow-sm'
                 : 'text-gray-500 hover:text-gray-700'
@@ -287,7 +287,7 @@ export default function JennyLitePage() {
           {/* Accent Color */}
           <div className="bg-white rounded-xl border border-gray-200 p-6">
             <h3 className="font-bold text-gray-900 mb-4">Widget Color</h3>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
               <input
                 type="color"
                 value={settings.accentColor}
@@ -298,7 +298,7 @@ export default function JennyLitePage() {
                 <div className="text-sm font-medium text-gray-700">{settings.accentColor}</div>
                 <div className="text-xs text-gray-400">Used for chat bubble and header</div>
               </div>
-              <div className="flex gap-2 ml-4">
+              <div className="flex flex-wrap gap-2 sm:ml-4">
                 {['#1FE3C4', '#2563eb', '#17B39B', '#dc2626', '#7c3aed', '#0A0C11'].map(color => (
                   <button
                     key={color}
