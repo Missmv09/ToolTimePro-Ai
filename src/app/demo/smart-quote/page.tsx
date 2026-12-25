@@ -232,7 +232,7 @@ export default function SmartQuoteDemo() {
           </div>
 
           <form onSubmit={handleGenerate} className="mt-5 space-y-4">
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-semibold text-[#0A0C11] mb-1.5">
                   {t('businessTypeLabel')}
@@ -382,7 +382,7 @@ export default function SmartQuoteDemo() {
             {quote.tiers && (
               <div className="mb-8">
                 <h3 className="text-lg font-bold text-[#0A0C11] mb-4">{t('tiersTitle')}</h3>
-                <div className="grid md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {[quote.tiers.good, quote.tiers.better, quote.tiers.best].map((tier, index) => {
                     const tierTotal = Math.round(subtotal * tier.multiplier * 100) / 100;
                     const tierTax = Math.round(tierTotal * TAX_RATE * 100) / 100;

@@ -50,7 +50,7 @@ export default function ChatbotDemoPage() {
 
       <div className="max-w-6xl mx-auto px-4 py-12">
         {/* Main Content - Split Layout */}
-        <div className="grid lg:grid-cols-2 gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
           {/* LEFT SIDE - Feature List */}
           <div className="space-y-8">
             <div>

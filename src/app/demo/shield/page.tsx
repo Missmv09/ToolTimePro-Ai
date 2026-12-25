@@ -125,12 +125,12 @@ export default function ShieldDemoPage() {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="grid lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Compliance Score */}
             <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-6">
               <h2 className="text-xl font-bold text-[#0A0C11] mb-4">{t('complianceScore')}</h2>
-              <div className="flex items-center gap-8">
-                <div className="relative w-40 h-40">
+              <div className="flex flex-col sm:flex-row items-center gap-8">
+                <div className="relative flex-shrink-0 w-40 h-40">
                   <svg viewBox="0 0 160 160" className="w-full h-full transform -rotate-90">
                     <circle
                       cx="80"
@@ -434,7 +434,7 @@ export default function ShieldDemoPage() {
               <h2 className="font-bold text-[#0A0C11]">{t('hrDocLibrary')}</h2>
               <p className="text-sm text-gray-500">{t('hrDocLibraryDesc')}</p>
             </div>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
               {demoDocuments.map((doc) => (
                 <div key={doc.id} className="border border-gray-200 rounded-xl p-4 hover:border-[#1FE3C4] hover:shadow-md transition-all cursor-pointer">
                   <div className="flex items-start gap-3">

@@ -234,7 +234,7 @@ export default function EstimatorDemo() {
             <h2 className="text-lg font-bold text-[#0A0C11] mb-4">{estimate.job}</h2>
 
             {/* Cost Breakdown Cards */}
-            <div className="grid md:grid-cols-3 gap-4 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
               <div className="bg-white rounded-xl border border-gray-200 p-5">
                 <p className="text-sm text-[#5c5c70] mb-1">{t('materials')}</p>
                 <p className="text-2xl font-bold text-[#0A0C11]">${materialTotal.toFixed(2)}</p>
@@ -308,7 +308,7 @@ export default function EstimatorDemo() {
             {/* Tier Comparison */}
             <div className="mb-8">
               <h3 className="font-bold text-[#0A0C11] mb-4">{t('tierComparison')}</h3>
-              <div className="grid md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {tierMultipliers.map((tier) => {
                   const tierMaterial = materialTotal * tier.multiplier;
                   const tierCustomer = tierMaterial * (1 + markup / 100) + laborEstimate;

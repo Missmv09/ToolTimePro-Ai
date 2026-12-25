@@ -104,7 +104,7 @@ export default function RouteOptimizationDemo() {
 
       <div className="max-w-6xl mx-auto px-4 py-12">
         {/* Stats Comparison */}
-        <div className="grid md:grid-cols-3 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
           {/* Before Card */}
           <div className={`bg-white rounded-2xl p-6 border-2 transition-all ${!isOptimized ? 'border-red-200 shadow-lg' : 'border-gray-200 opacity-60'}`}>
             <div className="flex items-center gap-2 mb-4">
@@ -173,7 +173,7 @@ export default function RouteOptimizationDemo() {
         </div>
 
         {/* Main Demo Area */}
-        <div className="grid lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Map Visualization */}
           <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
             <div className="bg-[#0A0C11] text-white p-4 flex justify-between items-center">
@@ -402,7 +402,7 @@ export default function RouteOptimizationDemo() {
             <h2 className="text-3xl font-bold text-[#0A0C11]">{t('fitMoreJobs')}</h2>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {['⛽', '⏱️', '🌍', '😊', '📱', '🔄'].map((icon, index) => (
               <div key={index} className="bg-white rounded-xl p-6 border border-gray-100 hover:border-[#1FE3C4] hover:shadow-lg transition-all">
                 <div className="w-12 h-12 bg-[#fef3d6] rounded-xl flex items-center justify-center text-2xl mb-4">
@@ -424,7 +424,7 @@ export default function RouteOptimizationDemo() {
             <h2 className="text-3xl font-bold text-[#0A0C11]">{t('smarterTitle')}</h2>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[0, 1, 2, 3].map((index) => (
               <div key={index} className="bg-white rounded-xl p-6 border border-gray-100 hover:border-[#1FE3C4] hover:shadow-lg transition-all">
                 <div className="flex items-start gap-4">

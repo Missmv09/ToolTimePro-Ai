@@ -300,7 +300,7 @@ export default function QuickBooksDemoPage() {
 
           {/* Workflow Diagram */}
           <div className="bg-white rounded-2xl p-8 shadow-lg">
-            <div className="grid md:grid-cols-5 gap-4 items-center">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
               {/* Task Iguana */}
               <div className="text-center p-4">
                 <div className="w-16 h-16 bg-[#0A0C11] rounded-2xl mx-auto flex items-center justify-center text-3xl mb-3">
@@ -361,7 +361,7 @@ export default function QuickBooksDemoPage() {
             <h2 className="text-3xl font-bold text-[#0A0C11]">{t('whyConnectQB')}</h2>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {featureIcons.map((icon, index) => (
               <div key={index} className="bg-white rounded-xl p-6 border border-gray-100 hover:border-[#2ca01c] hover:shadow-lg transition-all">
                 <div className="w-12 h-12 bg-[#e6f7e6] rounded-xl flex items-center justify-center text-2xl mb-4">

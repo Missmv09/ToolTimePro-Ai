@@ -115,7 +115,7 @@ export default function SchedulingDemoPage() {
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Calendar / Job List */}
           <div className="lg:col-span-2">
             {viewMode === 'day' ? (

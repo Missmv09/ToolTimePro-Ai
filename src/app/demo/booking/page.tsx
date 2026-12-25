@@ -411,7 +411,7 @@ export default function DemoBookingPage() {
                   />
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-[#0A0C11] mb-1">
                       {t('emailAddress')} *
@@ -460,7 +460,7 @@ export default function DemoBookingPage() {
                   />
                 </div>
 
-                <div className="grid md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-[#0A0C11] mb-1">{t('city')} *</label>
                     <input

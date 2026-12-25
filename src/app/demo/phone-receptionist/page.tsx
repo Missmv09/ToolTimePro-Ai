@@ -232,7 +232,7 @@ export default function PhoneReceptionistDemo() {
         </div>
 
         {/* Demo Section */}
-        <div className="grid lg:grid-cols-2 gap-8 mb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
           {/* Phone Simulator */}
           <div>
             <h2 className="text-xl font-bold text-[#0A0C11] mb-4">{t('tryDemoCall')}</h2>
@@ -457,7 +457,7 @@ export default function PhoneReceptionistDemo() {
             <h2 className="text-3xl font-bold text-[#0A0C11]">{t('everyCallHandled')}</h2>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {featureIcons.map((icon, index) => (
               <div key={index} className="bg-white rounded-xl p-6 border border-gray-100 hover:border-[#1FE3C4] hover:shadow-lg transition-all">
                 <div className="w-12 h-12 bg-[#fef3d6] rounded-xl flex items-center justify-center text-2xl mb-4">

@@ -393,7 +393,7 @@ export default function WebsiteDemoPage() {
             {[1, 2, 3].map((step) => (
               <div key={step} className="flex items-center">
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center font-bold transition-colors ${
+                  className={`w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center font-bold transition-colors ${
                     currentStep >= step
                       ? 'bg-gold-500 text-navy-900'
                       : 'bg-gray-200 text-gray-500'
@@ -401,11 +401,11 @@ export default function WebsiteDemoPage() {
                 >
                   {step}
                 </div>
-                <span className={`ml-2 font-medium ${currentStep >= step ? 'text-navy-500' : 'text-gray-400'}`}>
+                <span className={`ml-2 hidden sm:inline font-medium ${currentStep >= step ? 'text-navy-500' : 'text-gray-400'}`}>
                   {step === 1 ? t('stepIndustry') : step === 2 ? t('stepDetails') : t('stepPreview')}
                 </span>
                 {step < 3 && (
-                  <div className={`w-12 h-1 mx-4 rounded ${currentStep > step ? 'bg-gold-500' : 'bg-gray-200'}`}></div>
+                  <div className={`w-10 sm:w-12 h-1 mx-3 sm:mx-4 rounded ${currentStep > step ? 'bg-gold-500' : 'bg-gray-200'}`}></div>
                 )}
               </div>
             ))}
@@ -418,7 +418,7 @@ export default function WebsiteDemoPage() {
             <h2 className="text-2xl font-bold text-navy-500 mb-2 text-center">{t('whatTypeBusiness')}</h2>
             <p className="text-gray-600 mb-8 text-center">{t('customizeDemo')}</p>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
               {industryOptions.map((industry) => (
                 <button
                   key={industry.id}
@@ -483,7 +483,7 @@ export default function WebsiteDemoPage() {
               </div>
 
               {/* Phone & Email */}
-              <div className="grid md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">{t('phoneNumber')}</label>
                   <input

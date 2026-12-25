@@ -300,7 +300,7 @@ export default function DashboardDemoPage() {
           </div>
 
           {/* Row: Jenny + Revenue Chart */}
-          <div className="grid lg:grid-cols-2 gap-6 mb-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             {/* Jenny Activity */}
             <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
               <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-gradient-to-r from-[#0A0C11] to-[#2d2d4a]">
@@ -367,7 +367,7 @@ export default function DashboardDemoPage() {
           </div>
 
           {/* Row: Today's Jobs + Quotes Pipeline */}
-          <div className="grid lg:grid-cols-2 gap-6 mb-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             {/* Today's Jobs */}
             <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
               <div className="p-4 border-b border-gray-200 flex items-center justify-between">
@@ -423,7 +423,7 @@ export default function DashboardDemoPage() {
           </div>
 
           {/* Row: New Leads + Compliance */}
-          <div className="grid lg:grid-cols-2 gap-6 mb-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             {/* New Leads */}
             <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
               <div className="p-4 border-b border-gray-200 flex items-center justify-between">
