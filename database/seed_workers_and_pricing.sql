@@ -1,7 +1,8 @@
 -- ============================================
 -- Workers and Pricing Test Data
 -- Run this in Supabase SQL Editor
--- For user: missmv@gmail.com
+-- Replace owner@example.com below with your own login email in the SQL Editor.
+-- Do not commit it: this repo is public.
 -- ============================================
 
 DO $$
@@ -13,13 +14,13 @@ DECLARE
     v_job_weekly_maintenance UUID;
     v_job_backyard_redesign UUID;
 BEGIN
-    -- Get company_id for missmv@gmail.com
+    -- Get company_id for owner@example.com
     SELECT company_id INTO v_company_id
     FROM users
-    WHERE email = 'missmv@gmail.com';
+    WHERE email = 'owner@example.com';
 
     IF v_company_id IS NULL THEN
-        RAISE EXCEPTION 'User missmv@gmail.com not found or has no company_id';
+        RAISE EXCEPTION 'User owner@example.com not found or has no company_id';
     END IF;
 
     RAISE NOTICE 'Found company_id: %', v_company_id;
@@ -51,8 +52,8 @@ BEGIN
         (
             v_worker_carlos,
             '00000000-0000-0000-0000-000000000000',
-            'carlos@taskiguana.com',
-            crypt('testpassword123', gen_salt('bf')),
+            'carlos.worker@example.com',
+            crypt(gen_random_uuid()::text, gen_salt('bf')),
             NOW(),
             NOW(),
             NOW(),
@@ -64,8 +65,8 @@ BEGIN
         (
             v_worker_maria,
             '00000000-0000-0000-0000-000000000000',
-            'maria@taskiguana.com',
-            crypt('testpassword123', gen_salt('bf')),
+            'maria.worker@example.com',
+            crypt(gen_random_uuid()::text, gen_salt('bf')),
             NOW(),
             NOW(),
             NOW(),
@@ -77,8 +78,8 @@ BEGIN
         (
             v_worker_james,
             '00000000-0000-0000-0000-000000000000',
-            'james@taskiguana.com',
-            crypt('testpassword123', gen_salt('bf')),
+            'james.worker@example.com',
+            crypt(gen_random_uuid()::text, gen_salt('bf')),
             NOW(),
             NOW(),
             NOW(),
@@ -99,7 +100,7 @@ BEGIN
         (
             v_worker_carlos,
             v_company_id,
-            'carlos@taskiguana.com',
+            'carlos.worker@example.com',
             'Carlos Ramirez',
             '310-555-0601',
             'worker',
@@ -109,7 +110,7 @@ BEGIN
         (
             v_worker_maria,
             v_company_id,
-            'maria@taskiguana.com',
+            'maria.worker@example.com',
             'Maria Santos',
             '310-555-0602',
             'worker',
@@ -119,7 +120,7 @@ BEGIN
         (
             v_worker_james,
             v_company_id,
-            'james@taskiguana.com',
+            'james.worker@example.com',
             'James Wilson',
             '310-555-0603',
             'worker',
@@ -217,7 +218,7 @@ END $$;
 -- ============================================
 
 -- View workers
--- SELECT full_name, email, role, hourly_rate FROM users WHERE email LIKE '%@taskiguana.com';
+-- SELECT full_name, email, role, hourly_rate FROM users WHERE email LIKE '%.worker@example.com';
 
 -- View job prices
 -- SELECT title, total_amount, status FROM jobs ORDER BY scheduled_date;
