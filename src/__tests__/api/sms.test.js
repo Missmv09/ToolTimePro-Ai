@@ -38,6 +38,22 @@ jest.mock('@supabase/supabase-js', () => ({
   })),
 }));
 
+// Who is signed in: a member of company co-1 whose record holds the real name
+// and email. Set to null for a request with no valid session.
+const MEMBER = { user: { id: 'user-1' }, companyId: 'co-1', company: { name: 'Green Valley Landscaping', email: 'owner@greenvalley.example' }, supabase: {} };
+let mockMember = MEMBER;
+jest.mock('@/lib/company-member', () => ({
+  requireCompanyMember: async (_request, requestedCompanyId) => {
+    const { NextResponse } = require('next/server');
+    if (!mockMember) return { error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) };
+    if (requestedCompanyId && requestedCompanyId !== mockMember.companyId) {
+      return { error: NextResponse.json({ error: 'Not allowed for this company' }, { status: 403 }) };
+    }
+    return mockMember;
+  },
+}));
+afterEach(() => { mockMember = MEMBER; });
+
 process.env.TWILIO_ACCOUNT_SID = 'ACtest123';
 process.env.TWILIO_AUTH_TOKEN = 'test_token';
 process.env.TWILIO_PHONE_NUMBER = '+15555555555';
@@ -59,6 +75,28 @@ describe('/api/sms', () => {
     jest.clearAllMocks();
     mockMessageCreate.mockResolvedValue({ sid: 'SM123', status: 'sent' });
     mockSingle.mockResolvedValue({ data: { sms_consent: true } });
+  });
+
+  describe('POST - who may send', () => {
+    it('refuses a request without a signed-in team member', async () => {
+      mockMember = null;
+      const res = await POST(makePostRequest({ to: '5551234567', customMessage: 'hi' }));
+      expect(res.status).toBe(401);
+      expect(mockMessageCreate).not.toHaveBeenCalled();
+    });
+
+    it("refuses another company's id", async () => {
+      const res = await POST(makePostRequest({ to: '5551234567', customMessage: 'hi', companyId: 'co-2' }));
+      expect(res.status).toBe(403);
+      expect(mockMessageCreate).not.toHaveBeenCalled();
+    });
+
+    it("refuses another company's customer", async () => {
+      mockSingle.mockResolvedValue({ data: { company_id: 'co-2', sms_consent: true } });
+      const res = await POST(makePostRequest({ to: '5551234567', customMessage: 'hi', customerId: 'c-9' }));
+      expect(res.status).toBe(404);
+      expect(mockMessageCreate).not.toHaveBeenCalled();
+    });
   });
 
   describe('POST - Send SMS', () => {

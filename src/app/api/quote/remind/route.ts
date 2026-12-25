@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
 
     const { data: company } = await admin
       .from('companies')
-      .select('id, name, phone, timezone, preferred_language')
+      .select('id, name, phone, email, timezone, preferred_language')
       .eq('id', caller.company_id)
       .single()
     if (!company) {

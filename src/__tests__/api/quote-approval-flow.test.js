@@ -21,6 +21,22 @@ jest.mock('@/lib/email', () => ({
   sendQuoteApprovalEmail: (...args) => mockSendQuoteApprovalEmail(...args),
 }));
 
+// Who is signed in: a member of company co-1 whose record holds the real name
+// and email. Set to null for a request with no valid session.
+const MEMBER = { user: { id: 'user-1' }, companyId: 'co-1', company: { name: 'Green Valley Landscaping', email: 'owner@greenvalley.example' }, supabase: {} };
+let mockMember = MEMBER;
+jest.mock('@/lib/company-member', () => ({
+  requireCompanyMember: async (_request, requestedCompanyId) => {
+    const { NextResponse } = require('next/server');
+    if (!mockMember) return { error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) };
+    if (requestedCompanyId && requestedCompanyId !== mockMember.companyId) {
+      return { error: NextResponse.json({ error: 'Not allowed for this company' }, { status: 403 }) };
+    }
+    return mockMember;
+  },
+}));
+afterEach(() => { mockMember = MEMBER; });
+
 // Mock Supabase for auth validation in notify-approval
 const mockSingle = jest.fn().mockResolvedValue({
   data: { id: 'q-1', status: 'pending_approval', company: { email: 'owner@company.com' } },
@@ -101,6 +117,13 @@ describe('/api/quote/send', () => {
     expect(emailArgs.quoteNumber).toBe('QT-2026-001');
     expect(emailArgs.quoteLink).toBe('https://taskiguana.com/quote/abc-123');
     expect(emailArgs.companyName).toBe('Green Valley Landscaping');
+  });
+
+  it('refuses to email a customer without a signed-in team member', async () => {
+    mockMember = null;
+    const response = await sendQuote(makeRequest({ to: 'customer@example.com', quoteLink: 'https://taskiguana.com/quote/abc' }));
+    expect(response.status).toBe(401);
+    expect(mockSendQuoteEmail).not.toHaveBeenCalled();
   });
 
   it('returns 400 when recipient email is missing', async () => {

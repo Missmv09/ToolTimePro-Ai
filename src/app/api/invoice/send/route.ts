@@ -1,28 +1,15 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 import { sendInvoiceEmail } from '@/lib/email';
+import { requireCompanyMember } from '@/lib/company-member';
 import { documentIdFrom, languageForDocument } from '@/lib/document-language';
 
 export async function POST(request: Request) {
   try {
-    // Require auth - only authenticated company users can send invoices
-    const authHeader = request.headers.get('authorization');
-    const token = authHeader?.replace('Bearer ', '');
-    if (!token) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!supabaseUrl || !supabaseServiceKey) {
-      return NextResponse.json({ error: 'Server config error' }, { status: 500 });
-    }
-
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    if (authError || !user) {
-      return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
-    }
+    // Only a signed-in team member can email a customer. The sender name and the
+    // reply address come from their company record, not from the request.
+    const member = await requireCompanyMember(request);
+    if (member.error) return member.error;
+    const { supabase, company } = member;
 
     const body = await request.json();
     const {
@@ -72,7 +59,8 @@ export async function POST(request: Request) {
       dueDate,
       notes,
       invoiceLink,
-      companyName,
+      companyName: company?.name || companyName,
+      companyEmail: company?.email,
       lang,
     });
 

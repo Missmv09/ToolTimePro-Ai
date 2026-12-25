@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { authenticateRequest } from '@/lib/server-auth';
 import { GUARDRAIL_RULES } from '@/types/workforce';
 
 export const dynamic = 'force-dynamic';
@@ -18,17 +19,16 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Server config error' }, { status: 500 });
     }
 
-    // Get auth user from header (passed by middleware) or query param
-    const authHeader = request.headers.get('x-user-id');
-    if (!authHeader) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const { user, error: authError } = await authenticateRequest(request);
+    if (authError || !user) {
+      return authError || NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     // Get user's company
     const { data: dbUser } = await supabase
       .from('users')
       .select('company_id, role')
-      .eq('id', authHeader)
+      .eq('id', user.id)
       .single();
 
     if (!dbUser?.company_id) {
@@ -145,15 +145,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Server config error' }, { status: 500 });
     }
 
-    const authHeader = request.headers.get('x-user-id');
-    if (!authHeader) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const { user, error: authError } = await authenticateRequest(request);
+    if (authError || !user) {
+      return authError || NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const { data: dbUser } = await supabase
       .from('users')
       .select('company_id, role')
-      .eq('id', authHeader)
+      .eq('id', user.id)
       .single();
 
     if (!dbUser?.company_id) {
@@ -180,7 +180,7 @@ export async function POST(request: NextRequest) {
         user_id: userId,
         company_id: dbUser.company_id,
         classification,
-        classified_by: authHeader,
+        classified_by: user.id,
         classified_at: new Date().toISOString(),
         last_review_date: new Date().toISOString(),
         next_review_date: sixMonthsFromNow.toISOString(),
@@ -218,7 +218,7 @@ export async function POST(request: NextRequest) {
         .update({
           resolved: true,
           resolved_at: new Date().toISOString(),
-          resolved_by: authHeader,
+          resolved_by: user.id,
           resolution_notes: notes,
         })
         .eq('id', guardrailId)

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { authenticateRequest } from '@/lib/server-auth';
 
 const { aiComplete } = require('@/lib/ai-client');
 const { getComplianceKnowledge, getSupportedStates } = require('@/lib/compliance-knowledge');
@@ -415,6 +416,9 @@ To get AI-powered personalized answers, ask your admin to set up the OPENAI_API_
 
 export async function POST(request: NextRequest) {
   try {
+    const { error: authError } = await authenticateRequest(request);
+    if (authError) return authError;
+
     const body = await request.json();
     const {
       messages,

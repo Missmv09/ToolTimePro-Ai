@@ -16,18 +16,21 @@ jest.mock('@/lib/email', () => ({
   sendInvoiceEmail: (...args) => mockSendInvoiceEmail(...args),
 }));
 
-// Mock Supabase for auth validation
-jest.mock('@supabase/supabase-js', () => ({
-  createClient: () => ({
-    auth: {
-      getUser: () => Promise.resolve({ data: { user: { id: 'user-1' } }, error: null }),
-    },
-  }),
+// Who is signed in: a member of company co-1 whose record holds the real name
+// and email. Set to null for a request with no valid session.
+const MEMBER = { user: { id: 'user-1' }, companyId: 'co-1', company: { name: 'Green Valley Landscaping', email: 'owner@greenvalley.example' }, supabase: {} };
+let mockMember = MEMBER;
+jest.mock('@/lib/company-member', () => ({
+  requireCompanyMember: async (_request, requestedCompanyId) => {
+    const { NextResponse } = require('next/server');
+    if (!mockMember) return { error: NextResponse.json({ error: 'Unauthorized' }, { status: 401 }) };
+    if (requestedCompanyId && requestedCompanyId !== mockMember.companyId) {
+      return { error: NextResponse.json({ error: 'Not allowed for this company' }, { status: 403 }) };
+    }
+    return mockMember;
+  },
 }));
-
-// Ensure env vars are set for the route's config check
-process.env.NEXT_PUBLIC_SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://test.supabase.co';
-process.env.SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || 'test-service-key';
+afterEach(() => { mockMember = MEMBER; });
 
 // ── Import route AFTER mocks ──────────────────────────────────────────────────
 
@@ -131,17 +134,20 @@ describe('/api/invoice/send', () => {
 
   // ── Auth ────────────────────────────────────────────────────────────────────
 
-  it('returns 401 when no auth token is provided', async () => {
-    const request = new Request('http://localhost/api/invoice/send', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(fullInvoicePayload),
-    });
-    const response = await POST(request);
+  it('returns 401 without a signed-in team member', async () => {
+    mockMember = null;
+    const response = await POST(makeRequest(fullInvoicePayload));
 
     expect(response.status).toBe(401);
-    const body = await response.json();
-    expect(body.error).toBe('Unauthorized');
+    expect(mockSendInvoiceEmail).not.toHaveBeenCalled();
+  });
+
+  it('takes the sender name and reply address from the company record', async () => {
+    await POST(makeRequest({ ...fullInvoicePayload, companyName: 'Someone Else Inc' }));
+
+    const emailArgs = mockSendInvoiceEmail.mock.calls[0][0];
+    expect(emailArgs.companyName).toBe('Green Valley Landscaping');
+    expect(emailArgs.companyEmail).toBe('owner@greenvalley.example');
   });
 
   // ── Default values ────────────────────────────────────────────────────────

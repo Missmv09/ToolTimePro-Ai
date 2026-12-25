@@ -51,6 +51,7 @@ export interface ReminderCompany {
   id: string;
   name: string | null;
   phone?: string | null;
+  email?: string | null;
   timezone?: string | null;
   preferred_language?: string | null;
 }
@@ -254,6 +255,7 @@ export async function sendQuoteReminder(args: SendQuoteReminderArgs): Promise<Se
         quoteLink,
         companyName,
         companyPhone: company.phone || undefined,
+        companyEmail: company.email,
         reminderNumber,
         lang,
       });

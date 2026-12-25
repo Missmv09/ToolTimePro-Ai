@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
+import { verifyPlatformAdmin } from '@/lib/platform-admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,9 +23,14 @@ const PRODUCTS = [
   { id: 'white_glove', name: 'White Glove Setup', description: 'Full done-for-you setup, website, training, 30-day support.', prices: [{ key: 'one_time', amount: 49900 }] },
 ];
 
+// Platform admins only (Authorization: Bearer <session token>).
 // GET /api/stripe/setup-products → shows what exists vs what's missing
 // POST /api/stripe/setup-products → creates missing products and prices
-export async function GET() {
+export async function GET(request) {
+  if (!(await verifyPlatformAdmin(request))) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) {
     return NextResponse.json({ error: 'STRIPE_SECRET_KEY not configured' }, { status: 500 });
@@ -110,7 +116,11 @@ export async function GET() {
   });
 }
 
-export async function POST() {
+export async function POST(request) {
+  if (!(await verifyPlatformAdmin(request))) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) {
     return NextResponse.json({ error: 'STRIPE_SECRET_KEY not configured' }, { status: 500 });

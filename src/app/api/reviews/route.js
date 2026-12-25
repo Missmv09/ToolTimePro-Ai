@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import Twilio from 'twilio';
 import { resolveCustomerLanguage } from '@/lib/languages';
 import { translate } from '@/lib/customer-i18n';
+import { requireCompanyMember } from '@/lib/company-member';
 
 export const dynamic = 'force-dynamic';
 
@@ -84,6 +85,9 @@ export async function POST(request) {
     if (!companyId || !customerId || !customerName) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
+
+    const member = await requireCompanyMember(request, companyId);
+    if (member.error) return member.error;
 
     const supabase = getSupabase();
 
@@ -253,6 +257,9 @@ export async function GET(request) {
     if (!companyId) {
       return NextResponse.json({ error: 'companyId required' }, { status: 400 });
     }
+
+    const member = await requireCompanyMember(request, companyId);
+    if (member.error) return member.error;
 
     const supabase = getSupabase();
 

@@ -54,6 +54,34 @@ function resolveFromEmail(): string {
 }
 
 const FROM_EMAIL = resolveFromEmail();
+const FROM_ADDRESS = FROM_EMAIL.match(/<([^<>]+)>/)?.[1] || FROM_EMAIL;
+
+/**
+ * Sender for mail a contractor sends their customer: "Acme Plumbing via Task
+ * Iguana", with replies going to the contractor. The customer has never heard
+ * of Task Iguana, and a sender that does not match the business named in the
+ * subject is what junk filters look for in a fake invoice.
+ *
+ * The address stays ours (it has to match the verified domain). The name is
+ * reduced to characters that need no quoting in a mail header.
+ */
+export function customerSender(
+  companyName: string | null | undefined,
+  companyEmail: string | null | undefined,
+  lang?: EmailLang,
+): { from: string; replyTo?: string } {
+  const name = (companyName || '')
+    .replace(/[^\p{L}\p{N} &'.\-]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60)
+    .trim();
+  const replyTo = companyEmail?.trim();
+  return {
+    from: name ? `${et(lang, 'common.senderVia', { company: name })} <${FROM_ADDRESS}>` : FROM_EMAIL,
+    ...(replyTo && /^[^\s<>@,;]+@[^\s<>@,;]+\.[^\s<>@,;]+$/.test(replyTo) ? { replyTo } : {}),
+  };
+}
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://taskiguana.com';
 
 function formatPlanName(plan: string): string {
@@ -691,6 +719,7 @@ export async function sendInvoiceEmail({
   notes,
   invoiceLink,
   companyName,
+  companyEmail,
   lang,
 }: {
   to: string;
@@ -708,6 +737,8 @@ export async function sendInvoiceEmail({
   notes?: string;
   invoiceLink: string;
   companyName?: string;
+  /** Where the customer's reply goes. */
+  companyEmail?: string | null;
   /** Customer's language ('en' | 'es'); English when omitted. */
   lang?: string | null;
 }) {
@@ -729,7 +760,7 @@ export async function sendInvoiceEmail({
   const subjectVars = { number: invoiceNumber, company: senderLabel, total: formattedTotal, date: formattedDueDate };
 
   const { data, error } = await getResend().emails.send({
-    from: FROM_EMAIL,
+    ...customerSender(companyName, companyEmail, lang),
     to,
     subject: formattedDueDate ? et(lang, 'invoice.subjectWithDue', subjectVars) : et(lang, 'invoice.subject', subjectVars),
     html: emailLayout(`
@@ -784,6 +815,7 @@ export async function sendQuoteEmail({
   notes,
   quoteLink,
   companyName,
+  companyEmail,
   lang,
 }: {
   to: string;
@@ -799,6 +831,8 @@ export async function sendQuoteEmail({
   notes?: string;
   quoteLink: string;
   companyName?: string;
+  /** Where the customer's reply goes. */
+  companyEmail?: string | null;
   /** Customer's language ('en' | 'es'); English when omitted. */
   lang?: string | null;
 }) {
@@ -816,7 +850,7 @@ export async function sendQuoteEmail({
   const senderLabel = companyName || 'Task Iguana';
 
   const { data, error } = await getResend().emails.send({
-    from: FROM_EMAIL,
+    ...customerSender(companyName, companyEmail, lang),
     to,
     subject: et(lang, 'quote.subject', { number: quoteNumber, company: senderLabel, total: formattedTotal }),
     html: emailLayout(`
@@ -988,6 +1022,7 @@ export async function sendQuoteReminderEmail({
   validUntil,
   quoteLink,
   companyName,
+  companyEmail,
   companyPhone,
   reminderNumber = 1,
   lang,
@@ -999,6 +1034,8 @@ export async function sendQuoteReminderEmail({
   validUntil?: string;
   quoteLink: string;
   companyName?: string;
+  /** Where the customer's reply goes. */
+  companyEmail?: string | null;
   companyPhone?: string;
   reminderNumber?: number;
   /** Customer's language ('en' | 'es'); English when omitted. */
@@ -1012,7 +1049,7 @@ export async function sendQuoteReminderEmail({
     : et(lang, 'quoteReminder.openerFirst', { company: from });
 
   const { data, error } = await getResend().emails.send({
-    from: FROM_EMAIL,
+    ...customerSender(companyName, companyEmail, lang),
     to,
     subject: et(lang, 'quoteReminder.subject', { total: formattedTotal, company: from }),
     html: emailLayout(`
@@ -1137,6 +1174,7 @@ export async function sendQuoteAcceptedEmail({
   quoteNumber,
   total,
   companyName,
+  companyEmail,
   companyPhone,
   lang,
 }: {
@@ -1145,6 +1183,8 @@ export async function sendQuoteAcceptedEmail({
   quoteNumber: string;
   total: number;
   companyName: string;
+  /** Where the customer's reply goes. */
+  companyEmail?: string | null;
   companyPhone?: string;
   /** Customer's language ('en' | 'es'); English when omitted. */
   lang?: string | null;
@@ -1155,7 +1195,7 @@ export async function sendQuoteAcceptedEmail({
     : '';
 
   const { data, error } = await getResend().emails.send({
-    from: FROM_EMAIL,
+    ...customerSender(companyName, companyEmail, lang),
     to,
     subject: et(lang, 'quoteAccepted.subject', { number: quoteNumber }),
     html: emailLayout(`
@@ -1276,16 +1316,19 @@ export async function sendPortalMagicLinkEmail({
   to,
   portalUrl,
   companyName,
+  companyEmail,
   lang,
 }: {
   to: string;
   portalUrl: string;
   companyName: string;
+  /** Where the customer's reply goes. */
+  companyEmail?: string | null;
   /** Customer's language ('en' | 'es'); English when omitted. */
   lang?: string | null;
 }) {
   const { data, error } = await getResend().emails.send({
-    from: FROM_EMAIL,
+    ...customerSender(companyName, companyEmail, lang),
     to,
     subject: et(lang, 'portalLink.subject', { company: companyName }),
     html: emailLayout(`
@@ -1744,7 +1787,7 @@ export async function sendPaymentReceiptEmail({
   };
 
   const { data, error } = await getResend().emails.send({
-    from: FROM_EMAIL,
+    ...customerSender(companyName, companyEmail, lang),
     to,
     subject,
     html: emailLayout(`
@@ -1803,6 +1846,7 @@ export async function sendReviewRequestEmail({
   to,
   customerName,
   companyName,
+  companyEmail,
   reviewLink,
   platformLabel,
   bookingLink,
@@ -1811,6 +1855,8 @@ export async function sendReviewRequestEmail({
   to: string;
   customerName: string;
   companyName: string;
+  /** Where the customer's reply goes. */
+  companyEmail?: string | null;
   /** Tracking link (/r/<token>); omit when the company has no review link yet. */
   reviewLink?: string | null;
   platformLabel?: string | null;
@@ -1824,7 +1870,7 @@ export async function sendReviewRequestEmail({
   const platform = platformLabel ? escape(platformLabel) : '';
 
   const { data, error } = await getResend().emails.send({
-    from: FROM_EMAIL,
+    ...customerSender(companyName, companyEmail, lang),
     to,
     subject: r('subject', { name: firstName }),
     html: emailLayout(`

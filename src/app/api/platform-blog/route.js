@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { verifyPlatformAdmin } from '@/lib/platform-admin';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +34,11 @@ export async function GET(request) {
       return NextResponse.json({ post: data });
     }
 
+    // Drafts are for platform admins only.
+    if (admin && !(await verifyPlatformAdmin(request))) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     if (!admin) {
       query = query.eq('status', 'published');
     }
@@ -59,6 +65,10 @@ export async function GET(request) {
 // POST - Create platform blog post (admin only)
 export async function POST(request) {
   try {
+    if (!(await verifyPlatformAdmin(request))) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const supabase = getSupabase();
     if (!supabase) {
       return NextResponse.json({ error: 'Database not configured' }, { status: 500 });
@@ -118,6 +128,10 @@ export async function POST(request) {
 // PATCH - Update platform blog post
 export async function PATCH(request) {
   try {
+    if (!(await verifyPlatformAdmin(request))) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const supabase = getSupabase();
     if (!supabase) {
       return NextResponse.json({ error: 'Database not configured' }, { status: 500 });
@@ -156,6 +170,10 @@ export async function PATCH(request) {
 // DELETE - Delete platform blog post
 export async function DELETE(request) {
   try {
+    if (!(await verifyPlatformAdmin(request))) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const supabase = getSupabase();
     if (!supabase) {
       return NextResponse.json({ error: 'Database not configured' }, { status: 500 });

@@ -146,6 +146,7 @@ async function sendDueRequests(supabase: SB): Promise<{ sent: number; skipped: n
 interface CompanyInfo {
   id: string
   name: string
+  email?: string | null
   google: string
   yelp: string
   enabled: boolean
@@ -156,7 +157,7 @@ async function loadCompany(supabase: SB, companyId: string, cache: Map<string, C
   if (cache.has(companyId)) return cache.get(companyId) || null
 
   const [{ data: company }, { data: settings }, { data: config }] = await Promise.all([
-    supabase.from('companies').select('id, name, google_review_link, yelp_review_link, preferred_language').eq('id', companyId).single(),
+    supabase.from('companies').select('id, name, email, google_review_link, yelp_review_link, preferred_language').eq('id', companyId).single(),
     supabase.from('jenny_pro_settings').select('review_followup_enabled').eq('company_id', companyId).maybeSingle(),
     supabase.from('jenny_action_configs').select('config').eq('company_id', companyId).eq('action_type', 'review_request').maybeSingle(),
   ])
@@ -169,6 +170,7 @@ async function loadCompany(supabase: SB, companyId: string, cache: Map<string, C
   const info: CompanyInfo = {
     id: company.id,
     name: company.name || '',
+    email: company.email || null,
     preferred_language: company.preferred_language || null,
     google: cfg.google_review_link || company.google_review_link || '',
     yelp: cfg.yelp_review_link || company.yelp_review_link || '',
@@ -253,6 +255,7 @@ async function sendOne(supabase: SB, req: PendingRequest, cache: Map<string, Com
         to: customer!.email as string,
         customerName: name,
         companyName,
+        companyEmail: company.email,
         reviewLink: trackingUrl || null,
         platformLabel: platformLabel || null,
         bookingLink,
