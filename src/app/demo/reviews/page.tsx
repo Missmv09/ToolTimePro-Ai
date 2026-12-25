@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 import {
   Star,
   Send,
@@ -26,76 +27,81 @@ const demoStats = {
   reviewed: 19,
 };
 
-const demoJobsNeedingReview = [
+const demoJobsNeedingReviewEn = [
   {
     id: '1',
-    title: 'Lawn Mowing',
+    title: 'Drain Cleaning',
     customer: { name: 'John Martinez', phone: '(555) 123-4567', email: 'john@example.com' },
-    scheduled_date: '2026-01-24',
+    scheduled_date: '2027-01-06',
   },
   {
     id: '2',
-    title: 'Landscaping Service',
+    title: 'Leak Repair',
     customer: { name: 'Sarah Chen', phone: '(555) 234-5678', email: 'sarah@example.com' },
-    scheduled_date: '2026-01-23',
+    scheduled_date: '2027-01-05',
   },
   {
     id: '3',
-    title: 'Sprinkler Repair',
+    title: 'Faucet Replacement',
     customer: { name: 'Mike Johnson', phone: '(555) 345-6789', email: null },
-    scheduled_date: '2026-01-22',
+    scheduled_date: '2027-01-05',
   },
 ];
 
-const demoSentRequests = [
+const demoSentRequestsEn = [
   {
     id: '1',
     customer_name: 'Emily Davis',
-    job_title: 'Tree Trimming',
+    job_title: 'Toilet Repair',
     channel: 'sms',
-    sent_at: '2026-01-21T14:30:00',
+    sent_at: '2026-12-19T14:30:00',
     status: 'reviewed',
   },
   {
     id: '2',
     customer_name: 'Robert Wilson',
-    job_title: 'Full Landscaping',
+    job_title: 'Garbage Disposal Install',
     channel: 'sms',
-    sent_at: '2026-01-20T10:15:00',
+    sent_at: '2027-01-04T10:15:00',
     status: 'clicked',
   },
   {
     id: '3',
     customer_name: 'Lisa Thompson',
-    job_title: 'Lawn Mowing',
+    job_title: 'Water Heater Flush',
     channel: 'email',
-    sent_at: '2026-01-19T16:45:00',
+    sent_at: '2026-12-17T16:45:00',
     status: 'sent',
   },
   {
     id: '4',
     customer_name: 'David Brown',
-    job_title: 'Hedge Trimming',
+    job_title: 'Sewer Camera Inspection',
     channel: 'sms',
-    sent_at: '2026-01-18T09:00:00',
+    sent_at: '2026-12-16T09:00:00',
     status: 'reviewed',
   },
 ];
 
-const statusConfig = {
+const statusConfigEn = {
   pending: { label: 'Pending', color: 'bg-gray-100 text-gray-700', icon: Clock },
   sent: { label: 'Sent', color: 'bg-blue-100 text-blue-700', icon: Send },
   clicked: { label: 'Clicked', color: 'bg-yellow-100 text-yellow-700', icon: ExternalLink },
   reviewed: { label: 'Reviewed', color: 'bg-green-100 text-green-700', icon: Star },
 };
 
-function formatDate(dateStr: string): string {
+function formatDate(dateStr: string, locale: string): string {
   const date = new Date(dateStr);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
 }
 
 export default function DemoReviewsPage() {
   const t = useTranslations('demo.reviews');
+  const tx = useDemoText();
+  const locale = useLocale();
+  const demoJobsNeedingReview = tx(demoJobsNeedingReviewEn);
+  const demoSentRequests = tx(demoSentRequestsEn);
+  const statusConfig = tx(statusConfigEn);
   const [sentJobs, setSentJobs] = useState<string[]>([]);
   const [showSettings, setShowSettings] = useState(false);
   const [isSending, setIsSending] = useState<string | null>(null);
@@ -211,7 +217,7 @@ export default function DemoReviewsPage() {
         <div className="bg-gradient-to-r from-[#0A0C11] to-[#2d2d44] rounded-xl p-6 mb-8 text-white">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h3 className="text-lg font-bold mb-1">{t('conversionRate')}</h3>
+              <h3 className="text-lg font-bold mb-1 text-white">{t('conversionRate')}</h3>
               <p className="text-white/70 text-sm">
                 {t('conversionDesc', { percent: Math.round((demoStats.reviewed / demoStats.sent) * 100) })}
               </p>
@@ -256,7 +262,7 @@ export default function DemoReviewsPage() {
                         <p className="font-medium text-[#0A0C11]">{job.customer.name}</p>
                       </td>
                       <td className="py-3 px-4 text-gray-600">{job.title}</td>
-                      <td className="py-3 px-4 text-gray-600">{formatDate(job.scheduled_date)}</td>
+                      <td className="py-3 px-4 text-gray-600">{formatDate(job.scheduled_date, locale)}</td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
                           {job.customer.phone && (
@@ -327,7 +333,7 @@ export default function DemoReviewsPage() {
                           {request.channel.toUpperCase()}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-gray-600">{formatDate(request.sent_at)}</td>
+                      <td className="py-3 px-4 text-gray-600">{formatDate(request.sent_at, locale)}</td>
                       <td className="py-3 px-4">
                         <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${status.color}`}>
                           <StatusIcon size={12} />

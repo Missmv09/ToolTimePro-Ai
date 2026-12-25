@@ -2,15 +2,16 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // ============================================
 // DEMO DATA
 // ============================================
 
-const DEMO_TECHS = [
+const DEMO_TECHSEn = [
   {
     id: 1,
     name: 'Miguel R.',
@@ -21,9 +22,9 @@ const DEMO_TECHS = [
     vehicle: 'Truck #1',
     location: { lat: 34.0522, lng: -118.2437 }, // LA
     color: '#4CAF50',
-    specialty: 'Lawn Care',
+    specialty: 'Water Heaters & Gas',
     rating: 4.9,
-    jobsToday: 4,
+    jobsToday: 3,
   },
   {
     id: 2,
@@ -35,9 +36,9 @@ const DEMO_TECHS = [
     vehicle: 'Truck #2',
     location: { lat: 34.0622, lng: -118.2537 },
     color: '#2196F3',
-    specialty: 'Hedge Trimming',
+    specialty: 'Drains',
     rating: 4.8,
-    jobsToday: 3,
+    jobsToday: 1,
   },
   {
     id: 3,
@@ -49,7 +50,7 @@ const DEMO_TECHS = [
     vehicle: 'Van #1',
     location: { lat: 34.0422, lng: -118.2337 },
     color: '#9C27B0',
-    specialty: 'Tree Service',
+    specialty: 'Repairs',
     rating: 4.7,
     jobsToday: 2,
   },
@@ -63,9 +64,9 @@ const DEMO_TECHS = [
     vehicle: 'Truck #3',
     location: { lat: 34.0722, lng: -118.2637 },
     color: '#FF9800',
-    specialty: 'Irrigation',
+    specialty: 'Leaks & Fixtures',
     rating: 4.9,
-    jobsToday: 3,
+    jobsToday: 1,
   },
   {
     id: 5,
@@ -77,9 +78,9 @@ const DEMO_TECHS = [
     vehicle: 'Truck #4',
     location: { lat: 34.0822, lng: -118.2237 },
     color: '#E91E63',
-    specialty: 'Hardscaping',
+    specialty: 'Repipes',
     rating: 4.6,
-    jobsToday: 2,
+    jobsToday: 1,
   },
   {
     id: 6,
@@ -91,9 +92,9 @@ const DEMO_TECHS = [
     vehicle: 'Van #2',
     location: { lat: 34.0322, lng: -118.2837 },
     color: '#00BCD4',
-    specialty: 'Lawn Care',
+    specialty: 'Repairs',
     rating: 4.8,
-    jobsToday: 3,
+    jobsToday: 0,
   },
   {
     id: 7,
@@ -105,9 +106,9 @@ const DEMO_TECHS = [
     vehicle: 'Truck #5',
     location: { lat: 34.0922, lng: -118.2137 },
     color: '#8BC34A',
-    specialty: 'Pest Control',
+    specialty: 'Sewer & Camera',
     rating: 4.7,
-    jobsToday: 4,
+    jobsToday: 1,
   },
   {
     id: 8,
@@ -119,32 +120,32 @@ const DEMO_TECHS = [
     vehicle: 'Van #3',
     location: { lat: 34.0222, lng: -118.2937 },
     color: '#607D8B',
-    specialty: 'General Maintenance',
+    specialty: 'Apprentice',
     rating: 4.5,
-    jobsToday: 2,
+    jobsToday: 0,
   },
 ];
 
-const DEMO_JOBS = [
+const DEMO_JOBSEn = [
   {
     id: 'J-1042',
     customer: 'Maria Santos',
     address: '1234 Oak Street, Los Angeles',
-    service: 'Weekly Lawn Care',
-    time: '8:00 AM',
+    service: 'Water Heater Repair',
+    time: '9:00 AM',
     duration: '1.5 hrs',
     status: 'in_progress',
     techId: 1,
-    price: '$85',
+    price: '$285',
     notes: 'Gate code: 1234',
   },
   {
     id: 'J-1043',
     customer: 'Robert Chen',
     address: '567 Pine Ave, Pasadena',
-    service: 'Hedge Trimming + Cleanup',
+    service: 'Drain Cleaning',
     time: '10:00 AM',
-    duration: '2 hrs',
+    duration: '1 hr',
     status: 'en_route',
     techId: 2,
     price: '$150',
@@ -154,125 +155,125 @@ const DEMO_JOBS = [
     id: 'J-1044',
     customer: 'Jennifer Walsh',
     address: '890 Maple Dr, Glendale',
-    service: 'Sprinkler Repair',
+    service: 'Leak Repair',
     time: '9:30 AM',
     duration: '1 hr',
     status: 'in_progress',
     techId: 4,
-    price: '$120',
-    notes: 'Zone 3 not working',
+    price: '$175',
+    notes: 'Leak under the kitchen sink',
   },
   {
     id: 'J-1045',
     customer: 'Mike Thompson',
     address: '234 Cedar Ln, Burbank',
-    service: 'Full Yard Cleanup',
+    service: 'Water Heater Installation',
     time: '1:00 PM',
     duration: '3 hrs',
     status: 'scheduled',
     techId: null,
-    price: '$275',
-    notes: 'Large property, bring extra bags',
+    price: '$1,850',
+    notes: '50-gallon gas unit is at the shop',
   },
   {
     id: 'J-1046',
     customer: 'Sarah Miller',
     address: '456 Elm St, Studio City',
-    service: 'Tree Trimming',
+    service: 'Toilet Repair',
     time: '2:30 PM',
-    duration: '2 hrs',
+    duration: '1 hr',
     status: 'scheduled',
     techId: 3,
-    price: '$200',
-    notes: 'Front yard oak tree only',
+    price: '$165',
+    notes: 'Upstairs hall bathroom',
   },
   {
     id: 'J-1047',
     customer: 'Tom Bradley',
     address: '789 Birch Rd, Sherman Oaks',
-    service: 'Weekly Lawn Care',
+    service: 'Faucet Replacement',
     time: '4:00 PM',
     duration: '1 hr',
     status: 'scheduled',
     techId: null,
-    price: '$65',
-    notes: '',
+    price: '$220',
+    notes: 'Customer bought the faucet',
   },
   {
     id: 'J-1048',
     customer: 'Linda Garcia',
     address: '321 Willow Way, Encino',
-    service: 'Patio Installation',
+    service: 'Whole-House Repipe (Day 1)',
     time: '9:00 AM',
-    duration: '4 hrs',
+    duration: '6 hrs',
     status: 'en_route',
     techId: 5,
-    price: '$450',
-    notes: 'Pavers already delivered on-site',
+    price: '$4,500',
+    notes: 'Water shut off until 3 PM',
   },
   {
     id: 'J-1049',
     customer: 'Kevin Park',
     address: '654 Sycamore St, North Hollywood',
-    service: 'Pest Treatment - Lawn',
+    service: 'Sewer Camera Inspection',
     time: '8:30 AM',
     duration: '1 hr',
     status: 'in_progress',
     techId: 7,
-    price: '$95',
-    notes: 'Grub infestation, pets inside during treatment',
+    price: '$295',
+    notes: 'Cleanout is on the left side of the house',
   },
   {
     id: 'J-1050',
     customer: 'Amanda Foster',
     address: '987 Redwood Ct, Culver City',
-    service: 'Bi-Weekly Lawn Care',
+    service: 'Garbage Disposal Install',
     time: '11:30 AM',
     duration: '1.5 hrs',
     status: 'scheduled',
-    techId: 6,
-    price: '$75',
+    techId: 1,
+    price: '$325',
     notes: 'Enter through side gate',
   },
   {
     id: 'J-1051',
     customer: 'Daniel Kim',
     address: '159 Magnolia Blvd, Toluca Lake',
-    service: 'Drip System Install',
+    service: 'Gas Line Repair',
     time: '2:00 PM',
-    duration: '3 hrs',
+    duration: '2 hrs',
     status: 'scheduled',
-    techId: 4,
+    techId: 1,
     price: '$380',
-    notes: 'Garden beds only, homeowner providing plants',
+    notes: 'Gas is off at the meter',
   },
   {
     id: 'J-1052',
     customer: 'Patricia Nguyen',
     address: '753 Acacia Dr, Pasadena',
-    service: 'Bush Removal + Mulching',
+    service: 'Sump Pump Replacement',
     time: '3:00 PM',
-    duration: '2.5 hrs',
+    duration: '2 hrs',
     status: 'scheduled',
     techId: null,
-    price: '$225',
-    notes: '3 dead bushes in front yard, replace with mulch',
+    price: '$640',
+    notes: 'Basement access from the garage',
   },
   {
     id: 'J-1053',
     customer: 'Steven Wright',
     address: '246 Poplar Ln, Glendale',
-    service: 'Emergency Tree Branch',
+    service: 'Burst Pipe Repair',
     time: '11:00 AM',
     duration: '1.5 hrs',
     status: 'scheduled',
     techId: 3,
-    price: '$175',
-    notes: 'Branch fell on fence, needs removal ASAP',
+    price: '$425',
+    notes: 'Urgent. Customer has shut off the main',
   },
 ];
 
-const STATUS_CONFIG = {
+const STATUS_CONFIGEn = {
   scheduled: { label: 'Scheduled', color: '#9E9E9E', bg: '#F5F5F5' },
   en_route: { label: 'En Route', color: '#2196F3', bg: '#E3F2FD' },
   in_progress: { label: 'On Site', color: '#4CAF50', bg: '#E8F5E9' },
@@ -286,6 +287,11 @@ const STATUS_CONFIG = {
 
 export default function DispatchBoardPage() {
   const t = useTranslations('demo.dispatch');
+  const tx = useDemoText();
+  const locale = useLocale();
+  const DEMO_TECHS = tx(DEMO_TECHSEn);
+  const DEMO_JOBS = tx(DEMO_JOBSEn);
+  const STATUS_CONFIG = tx(STATUS_CONFIGEn);
   const [jobs, setJobs] = useState(DEMO_JOBS);
   const [techs, setTechs] = useState(DEMO_TECHS);
   const [selectedTech, setSelectedTech] = useState(null);
@@ -327,7 +333,7 @@ export default function DispatchBoardPage() {
     setJobs(prev => prev.map(job =>
       job.id === jobId ? { ...job, techId, status: techId ? 'scheduled' : job.status } : job
     ));
-    showToast(`Job ${jobId} assigned to ${techs.find(t => t.id === techId)?.name}`);
+    showToast(t('toastAssigned', { job: jobId, tech: techs.find(tc => tc.id === techId)?.name ?? '' }));
     setShowAssignModal(false);
     setSelectedJob(null);
   };
@@ -336,12 +342,12 @@ export default function DispatchBoardPage() {
     setJobs(prev => prev.map(job =>
       job.id === jobId ? { ...job, status: newStatus } : job
     ));
-    showToast(`Job ${jobId} marked as ${STATUS_CONFIG[newStatus].label}`);
+    showToast(t('toastMarked', { job: jobId, status: STATUS_CONFIG[newStatus].label }));
   };
 
   const handleSendRunningLate = (jobId) => {
     const job = jobs.find(j => j.id === jobId);
-    showToast(`"Running late" SMS sent to ${job?.customer}`);
+    showToast(t('toastLate', { customer: job?.customer ?? '' }));
     handleStatusChange(jobId, 'delayed');
   };
 
@@ -382,7 +388,7 @@ export default function DispatchBoardPage() {
         </div>
         <div className="header-right">
           <div className="current-time">
-            {currentTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+            {currentTime.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })}
           </div>
           <div className="view-toggle">
             <button
@@ -435,8 +441,8 @@ export default function DispatchBoardPage() {
                   </span>
                 </div>
                 <div className="tech-actions">
-                  <button className="icon-btn" title="Call">📞</button>
-                  <button className="icon-btn" title="Message">💬</button>
+                  <button className="icon-btn" title={tx('Call')}>📞</button>
+                  <button className="icon-btn" title={tx('Message')}>💬</button>
                 </div>
               </div>
             ))}
@@ -489,7 +495,7 @@ export default function DispatchBoardPage() {
 
                   {/* Map overlay info */}
                   <div className="map-overlay">
-                    <p>📍 Los Angeles Area</p>
+                    <p>📍 {tx('Los Angeles Area')}</p>
                     <p className="update-time">{t('liveUpdated')}</p>
                   </div>
                 </div>
@@ -664,7 +670,7 @@ export default function DispatchBoardPage() {
                 style={{ left: `${((currentTime.getHours() - 8) / 10) * 100 + 10}%` }}
               >
                 <span className="time-line"></span>
-                <span className="time-now">NOW</span>
+                <span className="time-now">{tx('NOW')}</span>
               </div>
             </div>
           )}
@@ -865,6 +871,7 @@ export default function DispatchBoardPage() {
         }
 
         .header h1 {
+          color: white;
           font-size: 1.5rem;
           margin: 0;
           font-weight: 700;

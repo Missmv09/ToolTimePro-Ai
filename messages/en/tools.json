@@ -39,7 +39,10 @@
       "ctaTitle": "Ready to put your business on autopilot?",
       "ctaText": "These free tools are just the beginning. Task Iguana handles scheduling, invoicing, worker tracking, and full compliance - all in one place.",
       "seePricing": "See Pricing",
-      "tryDemo": "Try Demo"
+      "tryDemo": "Try Demo",
+      "navFreeTools": "Free Tools",
+      "navComparePlans": "Compare Plans",
+      "allRights": "© 2026 Task Iguana. All rights reserved."
     },
     "calculator": {
       "backToTools": "Back to Free Tools",
@@ -67,9 +70,9 @@
       "estimatedPenalty": "Estimated Waiting Time Penalty",
       "additionalNote": "This is in ADDITION to the unpaid wages still owed. Total liability = unpaid wages + waiting time penalty.",
       "examplesTitle": "Example Scenarios",
-      "example1Title": "Landscaper @ $20/hr",
+      "example1Title": "Plumber's helper @ $20/hr",
       "example1Text": "Final pay 10 days late\nDaily wage: $160\nPenalty: $1,600",
-      "example2Title": "Pool Tech @ $25/hr",
+      "example2Title": "Painter @ $25/hr",
       "example2Text": "Final pay 5 days late\nDaily wage: $200\nPenalty: $1,000",
       "example3Title": "Manager @ $60K/yr",
       "example3Text": "Final pay 30 days late\nDaily wage: $164.38\nPenalty: $4,931.51",
@@ -116,7 +119,8 @@
       "disclaimer": "This tool provides general information only and does not constitute legal advice. Worker classification is complex and fact-specific. Always consult with an employment attorney for your specific situation.",
       "getProtection": "Get Full Compliance Protection",
       "ctaText": "Task Iguana includes worker classification tracking, AB5 compliance alerts, and the full Shield Iguana suite.",
-      "startTrial": "Start Free Trial"
+      "startTrial": "Start Free Trial",
+      "yourAnswers": "Your Answers"
     },
     "checklist": {
       "backToTools": "Back to Free Tools",

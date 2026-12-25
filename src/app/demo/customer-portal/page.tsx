@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 import {
   Home as HomeIcon,
   Calendar,
@@ -21,32 +22,32 @@ import {
 type TabKey = 'home' | 'tracker' | 'invoices' | 'messages';
 
 const demoCustomer = { name: 'Maria Santos', firstName: 'Maria' };
-const demoCompany = { name: 'Green Scene Landscaping', phone: '(555) 123-4567' };
+const demoCompany = { name: 'Blue Oak Plumbing', phone: '(555) 123-4567' };
 
-const demoUpcoming = [
+const demoUpcomingEn = [
   {
     id: 'j1',
-    title: 'Weekly Lawn Care',
-    date: 'Thu, May 28',
+    title: 'Water Heater Repair',
+    date: 'Thu, Jan 7',
     time: '9:00 AM',
     status: 'in_progress' as const,
   },
   {
     id: 'j2',
-    title: 'Hedge Trimming + Cleanup',
-    date: 'Mon, Jun 1',
+    title: 'Annual Plumbing Inspection',
+    date: 'Mon, Jan 11',
     time: '11:00 AM',
     status: 'scheduled' as const,
   },
 ];
 
-const demoInvoices = [
-  { id: 'i1', number: '1042', total: 185.0, paid: 0, due: '2026-05-30', overdue: false },
-  { id: 'i2', number: '1038', total: 320.0, paid: 0, due: '2026-05-20', overdue: true },
-  { id: 'i3', number: '1035', total: 95.0, paid: 95.0, due: '2026-05-10', overdue: false },
+const demoInvoicesEn = [
+  { id: 'i1', number: '1042', total: 285.0, paid: 0, due: '2027-01-21', overdue: false },
+  { id: 'i2', number: '1024', total: 150.0, paid: 150.0, due: '2026-11-20', overdue: false },
+  { id: 'i3', number: '1011', total: 175.0, paid: 175.0, due: '2026-09-15', overdue: false },
 ];
 
-const demoTrackerStages = [
+const demoTrackerStagesEn = [
   { key: 'scheduled', label: 'Scheduled', time: '8:00 AM', done: true },
   { key: 'enroute', label: 'On the way', time: '8:47 AM', done: true },
   { key: 'arrived', label: 'Arrived on site', time: '9:02 AM', done: true },
@@ -54,14 +55,14 @@ const demoTrackerStages = [
   { key: 'complete', label: 'Job complete', time: '—', done: false },
 ];
 
-const demoPhotos = [
-  { id: 'p1', label: 'Before — front lawn', color: 'from-amber-200 to-amber-400', emoji: '🌾' },
-  { id: 'p2', label: 'After — front lawn', color: 'from-green-300 to-green-500', emoji: '🌿' },
-  { id: 'p3', label: 'Edged walkway', color: 'from-emerald-200 to-emerald-400', emoji: '🚶' },
+const demoPhotosEn = [
+  { id: 'p1', label: 'Before — corroded valve', color: 'from-amber-200 to-amber-400', emoji: '🔧' },
+  { id: 'p2', label: 'After — new gas valve', color: 'from-green-300 to-green-500', emoji: '✅' },
+  { id: 'p3', label: 'Water heater relit', color: 'from-emerald-200 to-emerald-400', emoji: '🔥' },
   { id: 'p4', label: 'Cleanup complete', color: 'from-teal-200 to-teal-400', emoji: '✨' },
 ];
 
-const demoMessages = [
+const demoMessagesEn = [
   { id: 'm1', from: 'company' as const, text: 'Hi Maria! Miguel is on the way and will arrive in about 15 minutes.', time: '8:47 AM' },
   { id: 'm2', from: 'customer' as const, text: 'Great, thanks! The side gate is unlocked.', time: '8:49 AM' },
   { id: 'm3', from: 'company' as const, text: 'Perfect, just arrived. We\'ll have you all set in about 90 minutes.', time: '9:02 AM' },
@@ -70,6 +71,12 @@ const demoMessages = [
 
 export default function CustomerPortalDemoPage() {
   const t = useTranslations('demo.customerPortal');
+  const tx = useDemoText();
+  const demoUpcoming = tx(demoUpcomingEn);
+  const demoInvoices = tx(demoInvoicesEn);
+  const demoTrackerStages = tx(demoTrackerStagesEn);
+  const demoPhotos = tx(demoPhotosEn);
+  const demoMessages = tx(demoMessagesEn);
   const [activeTab, setActiveTab] = useState<TabKey>('home');
   const [draft, setDraft] = useState('');
 
@@ -85,7 +92,7 @@ export default function CustomerPortalDemoPage() {
         <p className="text-sm font-medium">
           <span className="bg-[#0A0C11] text-white px-2 py-0.5 rounded font-bold mr-2">DEMO</span>
           {t('bannerText')}{' '}
-          <Link href="/auth/signup" className="underline font-bold">
+          <Link href="/auth/signup" className="underline font-bold text-[#0A0C11] hover:text-[#0A0C11]">
             {t('signUp')}
           </Link>{' '}
           {t('bannerSuffix')}
@@ -117,7 +124,7 @@ export default function CustomerPortalDemoPage() {
         {activeTab === 'home' && (
           <div className="space-y-6">
             <div className="bg-gradient-to-r from-[#0A0C11] to-[#2d2d4a] rounded-2xl p-6 text-white">
-              <h1 className="text-xl font-bold">{t('welcome', { name: demoCustomer.firstName })}</h1>
+              <h1 className="text-xl font-bold text-white">{t('welcome', { name: demoCustomer.firstName })}</h1>
               <p className="text-white/70 text-sm mt-1">
                 {t('accountDescription', { company: demoCompany.name })}
               </p>

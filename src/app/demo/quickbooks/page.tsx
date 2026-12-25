@@ -5,25 +5,26 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Demo sync data
-const demoInvoices = [
-  { id: 'INV-1042', customer: 'Martinez Residence', amount: 285, status: 'synced', date: 'Jan 25, 2026', service: 'Lawn Care' },
-  { id: 'INV-1041', customer: 'Chen Property', amount: 450, status: 'synced', date: 'Jan 24, 2026', service: 'Hedge Trimming' },
-  { id: 'INV-1040', customer: 'Walsh Home', amount: 175, status: 'syncing', date: 'Jan 24, 2026', service: 'Sprinkler Repair' },
-  { id: 'INV-1039', customer: 'Thompson Estate', amount: 875, status: 'pending', date: 'Jan 23, 2026', service: 'Full Cleanup' },
-  { id: 'INV-1038', customer: 'Miller Property', amount: 320, status: 'pending', date: 'Jan 23, 2026', service: 'Tree Service' },
+const demoInvoicesEn = [
+  { id: 'INV-1042', customer: 'Maria Santos', amount: 285, status: 'syncing', date: 'Jan 7, 2027', service: 'Water Heater Repair' },
+  { id: 'INV-1041', customer: 'John Martinez', amount: 150, status: 'synced', date: 'Jan 6, 2027', service: 'Drain Cleaning' },
+  { id: 'INV-1040', customer: 'Sarah Chen', amount: 175, status: 'synced', date: 'Jan 5, 2027', service: 'Leak Repair' },
+  { id: 'INV-1038', customer: 'Robert Wilson', amount: 325, status: 'synced', date: 'Jan 4, 2027', service: 'Garbage Disposal Install' },
+  { id: 'INV-1039', customer: 'Emily Davis', amount: 165, status: 'synced', date: 'Dec 18, 2026', service: 'Toilet Repair' },
 ];
 
 const demoPayments = [
-  { id: 'PAY-892', invoice: 'INV-1042', customer: 'Martinez Residence', amount: 285, method: 'Card', status: 'synced' },
-  { id: 'PAY-891', invoice: 'INV-1041', customer: 'Chen Property', amount: 450, method: 'ACH', status: 'synced' },
-  { id: 'PAY-890', invoice: 'INV-1038', customer: 'Miller Property', amount: 320, method: 'Card', status: 'syncing' },
+  { id: 'PAY-892', invoice: 'INV-1041', customer: 'John Martinez', amount: 150, method: 'Card', status: 'syncing' },
+  { id: 'PAY-891', invoice: 'INV-1040', customer: 'Sarah Chen', amount: 175, method: 'Card', status: 'synced' },
+  { id: 'PAY-890', invoice: 'INV-1038', customer: 'Robert Wilson', amount: 325, method: 'Card', status: 'synced' },
 ];
 
 const syncStats = {
-  invoices: { total: 1247, synced: 1243, pending: 4 },
-  payments: { total: 892, synced: 889, pending: 3 },
+  invoices: { total: 1042, synced: 1041, pending: 1 },
+  payments: { total: 892, synced: 891, pending: 1 },
   customers: { total: 156, synced: 156, pending: 0 },
 };
 
@@ -31,6 +32,8 @@ const featureIcons = ['🔄', '📊', '💰', '👥', '📈', '🔒'];
 
 export default function QuickBooksDemoPage() {
   const t = useTranslations('demo.quickbooks');
+  const tx = useDemoText();
+  const demoInvoices = tx(demoInvoicesEn);
   const [connected, setConnected] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [invoices, setInvoices] = useState(demoInvoices);
@@ -79,7 +82,7 @@ export default function QuickBooksDemoPage() {
       <div className="bg-gradient-to-r from-[#2ca01c] to-[#238c17] text-white py-3 px-4 text-center font-semibold">
         <span className="mr-2">📗</span>
         {t('demoBanner')} —
-        <Link href="/auth/signup" className="underline ml-1 font-bold">
+        <Link href="/auth/signup" className="underline ml-1 font-bold text-white hover:text-white">
           {t('startFreeTrial')}
         </Link>
         {' '}{t('toConnectAccount')}
@@ -130,7 +133,7 @@ export default function QuickBooksDemoPage() {
                   {connected ? t('connectedToQB') : t('notConnected')}
                 </h3>
                 <p className="text-gray-500 text-sm">
-                  {connected ? `${t('lastSynced')}: ${lastSync}` : t('connectToStart')}
+                  {connected ? `${t('lastSynced')}: ${tx(lastSync)}` : t('connectToStart')}
                 </p>
               </div>
             </div>
@@ -275,7 +278,7 @@ export default function QuickBooksDemoPage() {
                         <td className="px-6 py-4 text-gray-700">{payment.customer}</td>
                         <td className="px-6 py-4">
                           <span className="bg-gray-100 text-gray-700 text-xs font-medium px-2 py-1 rounded">
-                            {payment.method === 'Card' ? '💳' : '🏦'} {payment.method}
+                            {payment.method === 'Card' ? '💳' : '🏦'} {tx(payment.method)}
                           </span>
                         </td>
                         <td className="px-6 py-4 text-right font-semibold text-green-600">${payment.amount}</td>
@@ -300,7 +303,7 @@ export default function QuickBooksDemoPage() {
 
           {/* Workflow Diagram */}
           <div className="bg-white rounded-2xl p-8 shadow-lg">
-            <div className="grid md:grid-cols-5 gap-4 items-center">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-center">
               {/* Task Iguana */}
               <div className="text-center p-4">
                 <div className="w-16 h-16 bg-[#0A0C11] rounded-2xl mx-auto flex items-center justify-center text-3xl mb-3">
@@ -361,7 +364,7 @@ export default function QuickBooksDemoPage() {
             <h2 className="text-3xl font-bold text-[#0A0C11]">{t('whyConnectQB')}</h2>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {featureIcons.map((icon, index) => (
               <div key={index} className="bg-white rounded-xl p-6 border border-gray-100 hover:border-[#2ca01c] hover:shadow-lg transition-all">
                 <div className="w-12 h-12 bg-[#e6f7e6] rounded-xl flex items-center justify-center text-2xl mb-4">
@@ -391,7 +394,7 @@ export default function QuickBooksDemoPage() {
 
         {/* CTA Section */}
         <div className="bg-gradient-to-r from-[#2ca01c] to-[#238c17] rounded-2xl p-10 text-center text-white">
-          <h2 className="text-3xl font-bold mb-4">{t('ctaTitle')}</h2>
+          <h2 className="text-3xl font-bold mb-4 text-white">{t('ctaTitle')}</h2>
           <p className="text-white/80 mb-8 max-w-xl mx-auto">
             {t('ctaDescription')}
           </p>
@@ -403,7 +406,7 @@ export default function QuickBooksDemoPage() {
               {t('startFreeTrial')} →
             </Link>
             <Link
-              href="/dashboard/settings"
+              href="/pricing"
               className="border-2 border-white text-white px-8 py-4 rounded-xl font-bold hover:bg-white/10 transition-colors no-underline"
             >
               {t('goToSettings')}
