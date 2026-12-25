@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import InterestForm from '@/components/growth/InterestForm';
 import Image from 'next/image';
 import { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
@@ -786,6 +787,8 @@ export default async function IndustryPage({ params }: { params: Promise<{ slug:
           </div>
         </div>
       </section>
+
+      <InterestForm source="industry" sourceDetail={slug} trade={slug} />
 
       {/* CTA */}
       <section className="py-16 bg-gradient-to-r from-[#1FE3C4] to-[#1E7FE0]">

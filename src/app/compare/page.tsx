@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { COMPETITORS } from '@/lib/competitor-data';
 import { ArrowRight, Shield, Bot, DollarSign, Globe } from 'lucide-react';
+import InterestForm from '@/components/growth/InterestForm';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 const competitors = Object.values(COMPETITORS);
@@ -104,6 +105,8 @@ export default function ComparePage() {
           </div>
         </div>
       </section>
+
+      <InterestForm source="compare" />
 
       {/* CTA */}
       <section className="py-16 px-4 bg-[#0A0C11] text-white text-center">

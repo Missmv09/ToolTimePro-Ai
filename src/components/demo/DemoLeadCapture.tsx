@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { GROWTH_EVENTS, readAttribution, trackEvent } from '@/lib/analytics';
+import { useLocale, useTranslations } from 'next-intl';
 import { Mail, X, CheckCircle } from 'lucide-react';
 
 interface DemoLeadCaptureProps {
@@ -12,6 +13,7 @@ interface DemoLeadCaptureProps {
 export default function DemoLeadCapture({ featureName, source }: DemoLeadCaptureProps) {
   const t = useTranslations('demo.common.leadCapture');
 
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -26,24 +28,24 @@ export default function DemoLeadCapture({ featureName, source }: DemoLeadCapture
     setSending(true);
     setStatus('idle');
     try {
-      const message = [
-        `Demo interest: ${featureName}`,
-        businessName.trim() ? `Business: ${businessName.trim()}` : null,
-      ].filter(Boolean).join('\n');
-
-      const res = await fetch('/api/website-builder/leads', {
+      // Task Iguana's own lead list, not the contractors' lead form: a row there
+      // needs a company, and no dashboard shows one without it.
+      const res = await fetch('/api/growth/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name,
           email,
           phone,
-          service: featureName,
-          message,
-          source,
+          companyName: businessName,
+          source: 'demo',
+          sourceDetail: source,
+          language: locale,
+          ...readAttribution(),
         }),
       });
       if (!res.ok) throw new Error('Lead API returned ' + res.status);
+      trackEvent(GROWTH_EVENTS.LEAD_CAPTURED, { source: 'demo', source_detail: source });
       setStatus('success');
       setOpen(false);
     } catch (err) {

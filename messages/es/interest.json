@@ -1,0 +1,26 @@
+{
+  "interest": {
+    "headline": "Vea si Task Iguana es para su negocio",
+    "headlineCompare": "¿Está pensando en cambiarse de {name}?",
+    "description": "Déjenos sus datos y nos comunicaremos con usted para responder sus preguntas o mostrarle la aplicación.",
+    "name": "Su nombre",
+    "email": "Correo electrónico",
+    "phone": "Teléfono (opcional)",
+    "trade": "Su oficio",
+    "tradeChoose": "Elija uno",
+    "tradePlumbing": "Plomería",
+    "tradeElectrical": "Electricidad",
+    "tradeHvac": "HVAC",
+    "tradePainting": "Pintura",
+    "tradeOther": "Otro oficio",
+    "consentLabel": "También quiero recibir consejos ocasionales para administrar un negocio de servicios. Cancele cuando quiera.",
+    "submit": "Contáctenme",
+    "sending": "Enviando...",
+    "privacyNote": "Usamos sus datos para responderle y nunca los vendemos.",
+    "privacyLink": "Política de privacidad",
+    "successTitle": "Gracias, recibimos sus datos.",
+    "successText": "Nos comunicaremos con usted al correo que nos dio.",
+    "errorEmail": "Revise su correo electrónico e intente de nuevo.",
+    "errorGeneric": "No pudimos guardar sus datos. Intente de nuevo."
+  }
+}
