@@ -111,10 +111,12 @@ const seen = ($body) => $body[0].innerText || '';
       // ── Contractor: sees it approved, turns it into an invoice, emails it ──
       cy.viewport(...LAPTOP);
       cy.visit('/dashboard/quotes');
+      const alerts = [];
+      cy.on('window:alert', (msg) => { alerts.push(msg); });
       cy.contains('tr', name, { timeout: 25000 }).contains('button', /^\s*invoice\s*$/i).click();
-      // The page confirms with an alert once the line items are saved too.
-      cy.on('window:alert', (msg) => { expect(msg).to.match(/Invoice created|sent/i); });
-      cy.contains('tr', name).contains('button', /^\s*schedule job\s*$/i).should('be.visible');
+      // The page says so only once the line items are saved too. Leaving
+      // earlier would cancel that save.
+      cy.wrap(alerts, { timeout: 20000 }).should((all) => { expect(all.join(' ')).to.contain('Invoice created'); });
 
       cy.visit('/dashboard/invoices');
       cy.contains('tr', name, { timeout: 25000 }).should('contain.text', '$220');
@@ -135,11 +137,14 @@ const seen = ($body) => $body[0].innerText || '';
 
       // ── Cleanup: invoice, quote, customer ──────────────────────────────────
       cy.viewport(...LAPTOP);
-      ['/dashboard/invoices', '/dashboard/quotes'].forEach((page) => {
-        cy.visit(page);
-        cy.contains('tr', name, { timeout: 25000 }).contains('button', /^\s*delete\s*$/i).click();
-        cy.contains('tr', name, { timeout: 20000 }).should('not.exist');
-      });
+      cy.visit('/dashboard/invoices');
+      cy.contains('tr', name, { timeout: 25000 }).contains('button', /^\s*delete\s*$/i).click();
+      cy.contains('tr', name, { timeout: 20000 }).should('not.exist');
+      cy.visit('/dashboard/quotes');
+      // An accepted quote cannot be deleted, so take it back to draft first
+      cy.contains('tr', name, { timeout: 25000 }).find('select').select('Draft');
+      cy.contains('tr', name).contains('button', /^\s*delete\s*$/i, { timeout: 20000 }).click();
+      cy.contains('tr', name, { timeout: 20000 }).should('not.exist');
       cy.visit('/dashboard/customers');
       cy.searchCustomers(name);
       cy.contains(name).should('be.visible');

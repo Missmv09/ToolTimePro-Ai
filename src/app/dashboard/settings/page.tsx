@@ -464,7 +464,7 @@ function SettingsContent() {
       )}
 
       {/* Tabs */}
-      <div className="flex gap-2 mb-6 border-b">
+      <div className="flex gap-2 mb-6 border-b overflow-x-auto overflow-y-hidden">
         <button
           onClick={() => setActiveTab('account')}
           className={`px-4 py-2 font-medium border-b-2 -mb-px transition-colors ${
