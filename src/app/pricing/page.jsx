@@ -268,7 +268,11 @@ const ES_TEXT = {
   'Local/city compliance rules': 'Reglas de cumplimiento locales',
   '5-page website': 'Sitio web de 5 páginas',
   'Compliance dashboard & rules': 'Panel y reglas de cumplimiento',
-  'Customer Portal Pro included': 'Customer Portal Pro incluido',
+  'Customer Portal Pro included': 'Portal de Clientes Pro incluido',
+  'Customer Portal Pro': 'Portal de Clientes Pro',
+  'Compliance Autopilot': 'Piloto Automático de Cumplimiento',
+  'QuickBooks Sync': 'Sincronización con QuickBooks',
+  'All rights reserved.': 'Todos los derechos reservados.',
   'Priority support': 'Soporte prioritario',
   'Booking Only': 'Solo reservas',
   'Just need online booking? Start here.': '¿Solo necesitas reservas en línea? Empieza aquí.',
@@ -519,14 +523,14 @@ export default function PricingPage() {
                     {tier.id === 'elite' && (
                       <div className="tier-addon-row included">
                         <span className="check">✓</span>
-                        <span>Customer Portal Pro</span>
+                        <span>{tx('Customer Portal Pro')}</span>
                         <span className="included-badge">{t('included')}</span>
                       </div>
                     )}
                     {(tier.id === 'pro' || tier.id === 'elite') && (
                       <div className="tier-addon-row included">
                         <span className="check">✓</span>
-                        <span>QuickBooks Sync</span>
+                        <span>{tx('QuickBooks Sync')}</span>
                         <span className="included-badge">{t('included')}</span>
                       </div>
                     )}
@@ -891,7 +895,7 @@ export default function PricingPage() {
       {/* Footer */}
       <footer className="footer">
         <div className="footer-top">
-          <p>© 2026 Task Iguana. All rights reserved.</p>
+          <p>© 2026 Task Iguana. {tx('All rights reserved.')}</p>
         </div>
         <div className="footer-links">
           <Link href="/terms">{t('terms')}</Link>

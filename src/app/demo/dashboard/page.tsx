@@ -524,7 +524,7 @@ export default function DashboardDemoPage() {
                       </td>
                       <td className="py-3 px-4">
                         <span className={`px-2 py-0.5 rounded-full text-xs font-semibold capitalize ${getStatusColor(worker.status)}`}>
-                          {worker.status.replace('_', ' ')}
+                          {tx(`status:${worker.status === 'en_route' ? 'en route' : worker.status}`)}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-gray-600 text-sm">{worker.job || '—'}</td>

@@ -84,7 +84,7 @@
       "feature2": "Captura información del cliente (nombre, teléfono, servicio)",
       "feature3": "Agenda citas directamente",
       "feature4": "Califica clientes por presupuesto y tiempo",
-      "feature5": "Le envía notificaciones instantaneas",
+      "feature5": "Le envía notificaciones instantáneas",
       "feature6": "Transfiere a un humano cuando es necesario",
       "feature7": "Funciona noches, fines de semana y feriados",
       "alwaysOnline": "Siempre en Línea",
@@ -235,7 +235,7 @@
       "autoReminders": "Recordatorios Auto.",
       "autoRemindersDesc": "No persiga pagos",
       "emailInvoices": "Enviar Facturas",
-      "emailInvoicesDesc": "Envio con un clic",
+      "emailInvoicesDesc": "Envío con un clic",
       "mobilePayments": "Pagos Móviles",
       "mobilePaymentsDesc": "Pague por texto",
       "professionalPDFs": "PDFs Profesionales",
@@ -390,7 +390,7 @@
       "unpaidWages": "Salarios No Pagados",
       "unusedPTOPayout": "Pago de PTO No Utilizado",
       "totalDue": "Total a Pagar",
-      "caLawFinalPay": "Si un empleado es despedido, el pago final (incluyendo PTO no utilizado) debe proporcionarse inmediatamente. Pueden aplicarse multas por tiempo de espera de hasta 30 días de salario por pago tardio.",
+      "caLawFinalPay": "Si un empleado es despedido, el pago final (incluyendo PTO no utilizado) debe proporcionarse inmediatamente. Pueden aplicarse multas por tiempo de espera de hasta 30 días de salario por pago tardío.",
       "hrDocLibrary": "Biblioteca de Documentos de RR.HH.",
       "hrDocLibraryDesc": "Plantillas y formularios conformes con California",
       "downloads": "descargas",
@@ -503,13 +503,13 @@
       "customers": "Clientes",
       "productsServices": "Productos y Servicios",
       "taxRates": "Tasas de Impuestos",
-      "howItWorks": "Como Funciona",
+      "howItWorks": "Cómo Funciona",
       "seamlessTwoWaySync": "Sincronización Bidireccional Automática",
       "createInvoicesRecord": "Cree facturas, registre pagos",
       "autoSync": "Sincronización Auto.",
       "realTimeSynchronization": "Sincronización en tiempo real",
       "reportsTaxesAccounting": "Reportes, impuestos, contabilidad",
-      "whatGetsSynced": "Que Se Sincroniza",
+      "whatGetsSynced": "Qué Se Sincroniza",
       "keyBenefits": "Beneficios Clave",
       "whyConnectQB": "¿Por qué Conectar QuickBooks?",
       "features": {
@@ -534,7 +534,7 @@
           "description": "Todos sus datos de ingresos y gastos están organizados en QuickBooks, facilitando la temporada de impuestos."
         },
         "5": {
-          "title": "Conexion Segura",
+          "title": "Conexión Segura",
           "description": "Encriptación de nivel bancario mantiene sus datos financieros seguros. Integración certificada por Intuit en la que puede confiar."
         }
       },
@@ -554,7 +554,7 @@
         },
         "3": {
           "q": "¿Puedo desconectar en cualquier momento?",
-          "a": "Si. Desconectar detiene las sincronizaciones futuras pero preserva todos los datos ya existentes en ambos sistemas."
+          "a": "Sí. Desconectar detiene las sincronizaciones futuras pero preserva todos los datos ya existentes en ambos sistemas."
         }
       },
       "ctaTitle": "Deje de Ingresar Datos Dos Veces",
@@ -834,7 +834,7 @@
       "ctaDesc": "Deje de perder tratos por cotizaciones lentas. Cotización Inteligente crea una estimación profesional con precios sugeridos en menos de 60 segundos, por voz, foto o texto.",
       "getStartedFree": "Comience Gratis",
       "poweredBy": "Impulsado por",
-      "tryItTitle": "Pruebelo con su propio trabajo",
+      "tryItTitle": "Pruébelo con su propio trabajo",
       "tryItSubtitle": "Describa un trabajo real — generaremos una cotización con precios Bueno / Mejor / Premium en segundos.",
       "businessTypeLabel": "Su oficio",
       "businessTypePlaceholder": "Seleccione un oficio",
@@ -847,7 +847,7 @@
       "businessTypePainting": "Pintura",
       "businessTypePool": "Servicio de Piscina",
       "businessTypeOther": "Otro",
-      "jobDescriptionLabel": "¿Cual es el trabajo?",
+      "jobDescriptionLabel": "¿Cuál es el trabajo?",
       "jobDescriptionPlaceholder": "ej. Cambiar un calentador de gas de 50 galones, retirar el viejo y reemplazar dos llaves de paso",
       "zipLabel": "Código postal (opcional)",
       "zipPlaceholder": "78745",

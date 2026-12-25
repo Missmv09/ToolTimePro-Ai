@@ -139,7 +139,7 @@
       "paymentMethodsSkipHint": "No te preocupes — puedes configurar métodos de pago después desde Configuración. Tus facturas seguirán funcionando.",
       "phoneHelperText": "Aparece en tus facturas y cotizaciones para que los clientes te contacten.",
       "sessionExpired": "Sesión expirada. Por favor recarga la página.",
-      "invalidPhone": "Por favor ingresa un número de teléfono valido de 10 dígitos.",
+      "invalidPhone": "Por favor ingresa un número de teléfono válido de 10 dígitos.",
       "twoFaFailed": "No se pudo activar 2FA",
       "calendarFailed": "No se pudo conectar. Por favor intenta de nuevo.",
       "finishFailed": "No se pudo completar la configuración",

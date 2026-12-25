@@ -78,7 +78,7 @@ export default function ChatbotDemoPage() {
                 <div className="text-sm text-gray-500">{t('alwaysOnline')}</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold text-[#1FE3C4]">3sec</div>
+                <div className="text-3xl font-bold text-[#1FE3C4]">3 s</div>
                 <div className="text-sm text-gray-500">{t('responseTime')}</div>
               </div>
               <div className="text-center">
@@ -115,7 +115,7 @@ export default function ChatbotDemoPage() {
                       <span className="text-lg">🤖</span>
                     </div>
                     <div>
-                      <div className="font-semibold">Jenny at Blue Oak Plumbing</div>
+                      <div className="font-semibold">Jenny · Blue Oak Plumbing</div>
                       <div className="text-xs text-green-400 flex items-center gap-1">
                         <span className="w-2 h-2 bg-green-400 rounded-full"></span>
                         {t('onlineNow')}
