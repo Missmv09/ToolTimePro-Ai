@@ -9,6 +9,8 @@ QA matrix runs on every push instead of by hand.
 |-------|---------|----------------|--------------|
 | **Public / unauthenticated** | `cypress/e2e/public-pages.cy.js`, `public-extended.cy.js`, `booking-demo.cy.js` | No | Every push/PR, against a local build |
 | **Authenticated flows** | `cypress/e2e/authenticated-flows.cy.js`, `customer-portal.cy.js` | Yes | When `E2E_*` secrets are set, against the sandbox |
+| **Quote to invoice** | `cypress/e2e/customer-journey.cy.js` (English and Spanish, customer on a phone) | Yes | Same |
+| **Every main screen** | `cypress/e2e/every-screen.cy.js` (phone and laptop) | Yes | Same |
 
 The public suite covers: marketing/tools/demo pages render with no crash, auth
 pages render, invalid public links degrade gracefully (TC-NEG-05), and signup

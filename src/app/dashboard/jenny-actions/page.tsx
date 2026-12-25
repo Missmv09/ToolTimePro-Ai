@@ -156,9 +156,9 @@ export default function JennyActionsPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="bg-navy-gradient rounded-2xl p-8 text-white">
+      <div className="bg-navy-gradient rounded-2xl p-6 sm:p-8 text-white">
         <div className="flex items-center gap-4 mb-4">
-          <div className="w-14 h-14 bg-gold-500 rounded-xl flex items-center justify-center">
+          <div className="w-14 h-14 flex-shrink-0 bg-gold-500 rounded-xl flex items-center justify-center">
             <Bot className="w-8 h-8 text-navy-500" />
           </div>
           <div>
@@ -277,9 +277,9 @@ export default function JennyActionsPage() {
       )}
 
       {/* Run Status + Button */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className={`w-2.5 h-2.5 rounded-full ${lastRunAt ? 'bg-green-500 animate-pulse' : 'bg-gray-300'}`} />
+          <div className={`flex-shrink-0 w-2.5 h-2.5 rounded-full ${lastRunAt ? 'bg-green-500 animate-pulse' : 'bg-gray-300'}`} />
           <div className="text-sm text-gray-500">
             {lastRunAt ? (
               <>
@@ -318,9 +318,9 @@ export default function JennyActionsPage() {
             return (
               <div key={actionType} className={`card border-2 ${enabled ? 'border-green-200' : 'border-gray-200'}`}>
                 {/* Action Header */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${enabled ? 'bg-green-100' : 'bg-gray-100'}`}>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-4 min-w-0">
+                    <div className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center ${enabled ? 'bg-green-100' : 'bg-gray-100'}`}>
                       <IconComponent className={`w-5 h-5 ${enabled ? 'text-green-600' : 'text-gray-400'}`} />
                     </div>
                     <div>
@@ -328,7 +328,7 @@ export default function JennyActionsPage() {
                       <p className="text-sm text-gray-500">{desc.description}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-shrink-0 items-center gap-3">
                     {/* Toggle */}
                     <button
                       onClick={() => handleToggle(actionType)}

@@ -251,12 +251,12 @@ export default function TimeLogsPage() {
                   }`}
                 >
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="w-8 h-8 bg-navy-100 rounded-full flex items-center justify-center">
+                    <div className="w-8 h-8 bg-navy-100 rounded-full flex flex-shrink-0 items-center justify-center">
                       <span className="text-xs font-medium text-navy-500">
                         {getInitials(worker.name)}
                       </span>
                     </div>
-                    <span className="font-medium text-navy-500">{worker.name}</span>
+                    <span className="font-medium text-navy-500 min-w-0 break-words">{worker.name}</span>
                   </div>
                   <div className="flex items-end justify-between">
                     <div>
