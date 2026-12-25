@@ -689,7 +689,7 @@
       "readyToGetStarted": "¿Listo para Comenzar?",
       "getYourFreeQuote": "Obtenga Su Cotización Gratis",
       "whatCustomersSay": "Lo Que Dicen Nuestros Clientes",
-      "contactUs": "Contactenos",
+      "contactUs": "Contáctenos",
       "requestAQuote": "Solicitar una Cotización",
       "sendRequest": "Enviar Solicitud",
       "loveWhatYouSee": "¿Le Gusta Lo Que Ve?",
@@ -700,7 +700,7 @@
       "example": "ej.,",
       "previewIntro": "Servicio profesional de {trade} en el que puede confiar. Atendemos a la comunidad con trabajo de calidad y precios justos.",
       "previewCta": "Pida hoy una cotización gratis y vea por qué sus vecinos confían en nuestro servicio de {trade}.",
-      "previewService": "Servicio profesional de {service} con atención al detalle."
+      "previewService": "Cuente con nosotros para {service}, con atención al detalle."
     },
     "worker": {
       "demoBanner": "Esta es una vista previa de la App Móvil del Trabajador.",

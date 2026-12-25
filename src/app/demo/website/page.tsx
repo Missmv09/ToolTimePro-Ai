@@ -195,7 +195,7 @@ export default function WebsiteDemoPage() {
           <div className="relative z-10 h-full flex flex-col justify-center px-8">
             <h1 className="text-3xl md:text-5xl font-bold text-white mb-4">{displayTagline}</h1>
             <p className="text-white/80 text-lg mb-6 max-w-xl">
-              {t('previewIntro', { trade: selectedIndustry.name.toLowerCase() })}
+              {t('previewIntro', { trade: selectedIndustry.name === 'HVAC' ? 'HVAC' : selectedIndustry.name.toLowerCase() })}
             </p>
             <div className="flex gap-4">
               <button
@@ -269,7 +269,7 @@ export default function WebsiteDemoPage() {
         >
           <h2 className="text-2xl font-bold mb-4 text-white">{t('readyToGetStarted')}</h2>
           <p className="text-white/80 mb-6 max-w-xl mx-auto">
-            {t('previewCta', { trade: selectedIndustry.name.toLowerCase() })}
+            {t('previewCta', { trade: selectedIndustry.name === 'HVAC' ? 'HVAC' : selectedIndustry.name.toLowerCase() })}
           </p>
           <button
             className="px-8 py-4 rounded-lg font-bold text-lg"
