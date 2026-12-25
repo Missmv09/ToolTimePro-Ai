@@ -287,7 +287,7 @@ export default function JennyLitePage() {
           {/* Accent Color */}
           <div className="bg-white rounded-xl border border-gray-200 p-6">
             <h3 className="font-bold text-gray-900 mb-4">Widget Color</h3>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
               <input
                 type="color"
                 value={settings.accentColor}
@@ -298,7 +298,7 @@ export default function JennyLitePage() {
                 <div className="text-sm font-medium text-gray-700">{settings.accentColor}</div>
                 <div className="text-xs text-gray-400">Used for chat bubble and header</div>
               </div>
-              <div className="flex gap-2 ml-4">
+              <div className="flex flex-wrap gap-2 sm:ml-4">
                 {['#1FE3C4', '#2563eb', '#17B39B', '#dc2626', '#7c3aed', '#0A0C11'].map(color => (
                   <button
                     key={color}
