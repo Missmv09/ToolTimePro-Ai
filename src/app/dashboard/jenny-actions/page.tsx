@@ -247,16 +247,16 @@ export default function JennyActionsPage() {
           </h2>
           <div className="space-y-3">
             {pendingActions.map(action => (
-              <div key={action.id} className="bg-yellow-50 rounded-lg p-4 flex items-start gap-4">
+              <div key={action.id} className="bg-yellow-50 rounded-lg p-4 flex flex-wrap sm:flex-nowrap items-start gap-4">
                 <Zap className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
-                <div className="flex-1">
+                <div className="flex-1 min-w-[12rem]">
                   <p className="font-medium text-gray-900">{action.title}</p>
                   <p className="text-sm text-gray-600 mt-1">{action.description}</p>
                   <p className="text-xs text-gray-400 mt-1">
                     {new Date(action.created_at).toLocaleString()}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => handleApproveDispatch(action.id)}
                     className="px-3 py-1.5 bg-green-500 text-white rounded-lg text-sm font-medium hover:bg-green-600 flex items-center gap-1"
