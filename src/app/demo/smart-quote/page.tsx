@@ -316,9 +316,9 @@ export default function SmartQuoteDemo() {
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
                 <div>
                   <h2 className="text-lg font-bold text-[#0A0C11]">
-                    {t('quoteFor')} {leadName || 'your customer'}
+                    {t('quoteFor')} {leadName || t('yourCustomer')}
                   </h2>
-                  {zip && <p className="text-sm text-[#5c5c70]">ZIP {zip}</p>}
+                  {zip && <p className="text-sm text-[#5c5c70]">{t('zipShort')} {zip}</p>}
                 </div>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#fef3d6] text-[#1FE3C4] rounded-full text-sm font-semibold self-start">
                   <Sparkles size={14} />
@@ -470,7 +470,7 @@ export default function SmartQuoteDemo() {
             <button
               onClick={() => setEmailModalOpen(false)}
               className="absolute top-4 right-4 text-[#5c5c70] hover:text-[#0A0C11]"
-              aria-label="Close"
+              aria-label={t('close')}
             >
               <X size={20} />
             </button>

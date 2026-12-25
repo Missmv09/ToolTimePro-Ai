@@ -5,15 +5,16 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Demo data for worker app
-const demoUser = {
+const demoUserEn = {
   name: 'Miguel Rodriguez',
   role: 'Field Technician',
   company: 'Blue Oak Plumbing',
 };
 
-const demoJobs = [
+const demoJobsEn = [
   {
     id: '1',
     customer: 'Maria Santos',
@@ -55,6 +56,9 @@ const demoTimeLog = {
 
 export default function WorkerDemoPage() {
   const t = useTranslations('demo.worker');
+  const tx = useDemoText();
+  const demoUser = tx(demoUserEn);
+  const demoJobs = tx(demoJobsEn);
   const [activeTab, setActiveTab] = useState<'jobs' | 'clock' | 'hours' | 'profile'>('jobs');
   const [showClockInModal, setShowClockInModal] = useState(false);
   const [selectedJob, setSelectedJob] = useState<typeof demoJobs[0] | null>(null);
@@ -99,7 +103,7 @@ export default function WorkerDemoPage() {
               <div className="flex items-center justify-between mb-3">
                 <h2 className="font-bold text-lg text-white">{t('todaysJobs')}</h2>
                 <span className="bg-white/20 px-3 py-1 rounded-full text-sm">
-                  {demoJobs.length} jobs
+                  {demoJobs.length} {tx('jobs')}
                 </span>
               </div>
               <div className="flex gap-6 text-sm">
@@ -232,7 +236,7 @@ export default function WorkerDemoPage() {
                     key={day}
                     className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0"
                   >
-                    <span className="font-medium text-[#0A0C11]">{day}</span>
+                    <span className="font-medium text-[#0A0C11]">{tx(day)}</span>
                     <div className="flex items-center gap-4">
                       <span className="text-sm text-gray-500">8:00 AM - 4:30 PM</span>
                       <span className="font-bold text-[#0A0C11] w-12 text-right">

@@ -39,7 +39,10 @@
       "ctaTitle": "Ready to put your business on autopilot?",
       "ctaText": "These free tools are just the beginning. Task Iguana handles scheduling, invoicing, worker tracking, and full compliance - all in one place.",
       "seePricing": "See Pricing",
-      "tryDemo": "Try Demo"
+      "tryDemo": "Try Demo",
+      "navFreeTools": "Free Tools",
+      "navComparePlans": "Compare Plans",
+      "allRights": "© 2026 Task Iguana. All rights reserved."
     },
     "calculator": {
       "backToTools": "Back to Free Tools",
@@ -116,7 +119,8 @@
       "disclaimer": "This tool provides general information only and does not constitute legal advice. Worker classification is complex and fact-specific. Always consult with an employment attorney for your specific situation.",
       "getProtection": "Get Full Compliance Protection",
       "ctaText": "Task Iguana includes worker classification tracking, AB5 compliance alerts, and the full Shield Iguana suite.",
-      "startTrial": "Start Free Trial"
+      "startTrial": "Start Free Trial",
+      "yourAnswers": "Your Answers"
     },
     "checklist": {
       "backToTools": "Back to Free Tools",

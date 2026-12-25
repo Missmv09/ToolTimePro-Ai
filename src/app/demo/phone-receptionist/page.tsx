@@ -5,9 +5,10 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Demo call scenarios
-const demoScenarios = [
+const demoScenariosEn = [
   {
     id: 'new-quote',
     name: 'New Quote Request',
@@ -131,6 +132,8 @@ const featureIcons = ['🎯', '🗣️', '📝', '📅', '🚨', '🌐'];
 
 export default function PhoneReceptionistDemo() {
   const t = useTranslations('demo.phoneReceptionist');
+  const tx = useDemoText();
+  const demoScenarios = tx(demoScenariosEn);
   const [selectedScenario, setSelectedScenario] = useState(demoScenarios[0]);
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -310,7 +313,7 @@ export default function PhoneReceptionistDemo() {
                               : 'bg-[#1FE3C4] text-[#0A0C11] rounded-br-none'
                           }`}>
                             <div className="text-[10px] font-semibold mb-1 opacity-70">
-                              {message.speaker === 'ai' ? '🤖 Jenny Pro' : '👤 Customer'}
+                              {message.speaker === 'ai' ? '🤖 Jenny Pro' : tx('👤 Customer')}
                             </div>
                             {message.text}
                           </div>
@@ -423,7 +426,7 @@ export default function PhoneReceptionistDemo() {
                   </div>
 
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">📝 Notes</p>
+                    <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{tx('📝 Notes')}</p>
                     <p className="text-sm text-gray-700">{selectedScenario.leadCaptured.notes}</p>
                   </div>
                 </div>

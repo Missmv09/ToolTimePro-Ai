@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 import {
   Calculator,
   DollarSign,
@@ -17,13 +18,13 @@ import {
 } from 'lucide-react';
 
 // Demo trades. Each one has its own sample job below.
-const trades = [
+const tradesEn = [
   { id: 'plumbing', icon: '🔧', name: 'Plumbing', desc: 'Pipes & fixtures' },
   { id: 'electrical', icon: '⚡', name: 'Electrical', desc: 'Wiring & fixtures' },
   { id: 'painting', icon: '🎨', name: 'Painting', desc: 'Interior & exterior' },
 ] as const;
 
-type TradeId = (typeof trades)[number]['id'];
+type TradeId = (typeof tradesEn)[number]['id'];
 
 interface SampleItem {
   name: string;
@@ -44,7 +45,7 @@ interface SampleEstimate {
 const PRICE_NOTE = 'Sample prices. Actual costs vary by region and supplier.';
 
 // Totals are always added up from these lines, never typed in by hand.
-const demoEstimates: Record<TradeId, SampleEstimate> = {
+const demoEstimatesEn: Record<TradeId, SampleEstimate> = {
   plumbing: {
     job: 'Replace a 50-gallon gas water heater',
     laborHours: 3,
@@ -154,6 +155,9 @@ const markupPresets = [10, 15, 20, 25, 30, 40, 50];
 
 export default function EstimatorDemo() {
   const t = useTranslations('demo.estimator');
+  const tx = useDemoText();
+  const trades = tx(tradesEn);
+  const demoEstimates = tx(demoEstimatesEn);
   const [selectedTrade, setSelectedTrade] = useState<TradeId | null>(null);
   const [markup, setMarkup] = useState(25);
   const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>({});
@@ -240,7 +244,7 @@ export default function EstimatorDemo() {
                 <p className="text-2xl font-bold text-[#0A0C11]">${materialTotal.toFixed(2)}</p>
               </div>
               <div className="bg-white rounded-xl border border-gray-200 p-5">
-                <p className="text-sm text-[#5c5c70] mb-1">{t('labor')} ({estimate.laborHours} hrs)</p>
+                <p className="text-sm text-[#5c5c70] mb-1">{t('labor')} ({estimate.laborHours} {tx('hrs')})</p>
                 <p className="text-2xl font-bold text-[#0A0C11]">${laborEstimate.toFixed(2)}</p>
               </div>
               <div className="bg-[#0A0C11] rounded-xl p-5">
@@ -320,14 +324,14 @@ export default function EstimatorDemo() {
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
-                        <span className="font-bold text-[#0A0C11]">{tier.label}</span>
+                        <span className="font-bold text-[#0A0C11]">{tx(tier.label)}</span>
                         {tier.name === 'Standard' && (
                           <span className="bg-[#1FE3C4] text-[#0A0C11] text-xs font-bold px-2 py-0.5 rounded-full">
                             {t('mostPopular')}
                           </span>
                         )}
                       </div>
-                      <p className="text-sm text-[#5c5c70] mb-1">{tier.name}</p>
+                      <p className="text-sm text-[#5c5c70] mb-1">{tx(tier.name)}</p>
                       <p className="text-2xl font-bold text-[#0A0C11]">${tierCustomer.toFixed(2)}</p>
                       <p className="text-xs text-[#5c5c70] mt-1">{t('materialCost')}: ${tierMaterial.toFixed(2)}</p>
                     </div>

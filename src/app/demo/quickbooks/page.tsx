@@ -5,9 +5,10 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Demo sync data
-const demoInvoices = [
+const demoInvoicesEn = [
   { id: 'INV-1042', customer: 'Maria Santos', amount: 285, status: 'syncing', date: 'Jan 7, 2027', service: 'Water Heater Repair' },
   { id: 'INV-1041', customer: 'John Martinez', amount: 150, status: 'synced', date: 'Jan 6, 2027', service: 'Drain Cleaning' },
   { id: 'INV-1040', customer: 'Sarah Chen', amount: 175, status: 'synced', date: 'Jan 5, 2027', service: 'Leak Repair' },
@@ -31,6 +32,8 @@ const featureIcons = ['🔄', '📊', '💰', '👥', '📈', '🔒'];
 
 export default function QuickBooksDemoPage() {
   const t = useTranslations('demo.quickbooks');
+  const tx = useDemoText();
+  const demoInvoices = tx(demoInvoicesEn);
   const [connected, setConnected] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
   const [invoices, setInvoices] = useState(demoInvoices);
@@ -130,7 +133,7 @@ export default function QuickBooksDemoPage() {
                   {connected ? t('connectedToQB') : t('notConnected')}
                 </h3>
                 <p className="text-gray-500 text-sm">
-                  {connected ? `${t('lastSynced')}: ${lastSync}` : t('connectToStart')}
+                  {connected ? `${t('lastSynced')}: ${tx(lastSync)}` : t('connectToStart')}
                 </p>
               </div>
             </div>
@@ -275,7 +278,7 @@ export default function QuickBooksDemoPage() {
                         <td className="px-6 py-4 text-gray-700">{payment.customer}</td>
                         <td className="px-6 py-4">
                           <span className="bg-gray-100 text-gray-700 text-xs font-medium px-2 py-1 rounded">
-                            {payment.method === 'Card' ? '💳' : '🏦'} {payment.method}
+                            {payment.method === 'Card' ? '💳' : '🏦'} {tx(payment.method)}
                           </span>
                         </td>
                         <td className="px-6 py-4 text-right font-semibold text-green-600">${payment.amount}</td>

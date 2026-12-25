@@ -47,6 +47,7 @@ export default function BlogListingPage() {
               priority
             />
           </Link>
+          <div className="md:hidden"><LanguageSwitcher /></div>
           <div className="hidden md:flex items-center gap-6">
             <Link href="/jenny" className="text-[#1FE3C4] font-semibold hover:text-[#1E7FE0] no-underline">{t('navJennyAi')}</Link>
             <Link href="/#features" className="text-white/60 hover:text-white no-underline">{t('navFeatures')}</Link>

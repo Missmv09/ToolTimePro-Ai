@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 import {
   Home as HomeIcon,
   Calendar,
@@ -23,7 +24,7 @@ type TabKey = 'home' | 'tracker' | 'invoices' | 'messages';
 const demoCustomer = { name: 'Maria Santos', firstName: 'Maria' };
 const demoCompany = { name: 'Blue Oak Plumbing', phone: '(555) 123-4567' };
 
-const demoUpcoming = [
+const demoUpcomingEn = [
   {
     id: 'j1',
     title: 'Water Heater Repair',
@@ -40,13 +41,13 @@ const demoUpcoming = [
   },
 ];
 
-const demoInvoices = [
+const demoInvoicesEn = [
   { id: 'i1', number: '1042', total: 285.0, paid: 0, due: '2027-01-21', overdue: false },
   { id: 'i2', number: '1024', total: 150.0, paid: 150.0, due: '2026-11-20', overdue: false },
   { id: 'i3', number: '1011', total: 175.0, paid: 175.0, due: '2026-09-15', overdue: false },
 ];
 
-const demoTrackerStages = [
+const demoTrackerStagesEn = [
   { key: 'scheduled', label: 'Scheduled', time: '8:00 AM', done: true },
   { key: 'enroute', label: 'On the way', time: '8:47 AM', done: true },
   { key: 'arrived', label: 'Arrived on site', time: '9:02 AM', done: true },
@@ -54,14 +55,14 @@ const demoTrackerStages = [
   { key: 'complete', label: 'Job complete', time: '—', done: false },
 ];
 
-const demoPhotos = [
+const demoPhotosEn = [
   { id: 'p1', label: 'Before — corroded valve', color: 'from-amber-200 to-amber-400', emoji: '🔧' },
   { id: 'p2', label: 'After — new gas valve', color: 'from-green-300 to-green-500', emoji: '✅' },
   { id: 'p3', label: 'Water heater relit', color: 'from-emerald-200 to-emerald-400', emoji: '🔥' },
   { id: 'p4', label: 'Cleanup complete', color: 'from-teal-200 to-teal-400', emoji: '✨' },
 ];
 
-const demoMessages = [
+const demoMessagesEn = [
   { id: 'm1', from: 'company' as const, text: 'Hi Maria! Miguel is on the way and will arrive in about 15 minutes.', time: '8:47 AM' },
   { id: 'm2', from: 'customer' as const, text: 'Great, thanks! The side gate is unlocked.', time: '8:49 AM' },
   { id: 'm3', from: 'company' as const, text: 'Perfect, just arrived. We\'ll have you all set in about 90 minutes.', time: '9:02 AM' },
@@ -70,6 +71,12 @@ const demoMessages = [
 
 export default function CustomerPortalDemoPage() {
   const t = useTranslations('demo.customerPortal');
+  const tx = useDemoText();
+  const demoUpcoming = tx(demoUpcomingEn);
+  const demoInvoices = tx(demoInvoicesEn);
+  const demoTrackerStages = tx(demoTrackerStagesEn);
+  const demoPhotos = tx(demoPhotosEn);
+  const demoMessages = tx(demoMessagesEn);
   const [activeTab, setActiveTab] = useState<TabKey>('home');
   const [draft, setDraft] = useState('');
 

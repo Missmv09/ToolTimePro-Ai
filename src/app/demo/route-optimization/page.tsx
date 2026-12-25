@@ -5,9 +5,10 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Demo jobs for route optimization
-const demoJobs = [
+const demoJobsEn = [
   { id: 1, customer: 'Maria Santos', address: '1234 Oak St', time: '9:00 AM', duration: '1.5 hrs', lat: 34.0522, lng: -118.2437, service: 'Water Heater Repair', price: 285 },
   { id: 2, customer: 'Robert Chen', address: '567 Pine Ave', time: '11:00 AM', duration: '1 hr', lat: 34.0622, lng: -118.2337, service: 'Drain Cleaning', price: 150 },
   { id: 3, customer: 'Jennifer Walsh', address: '890 Maple Dr', time: '12:15 PM', duration: '1 hr', lat: 34.0422, lng: -118.2137, service: 'Leak Repair', price: 175 },
@@ -26,6 +27,8 @@ const routeStats = {
 
 export default function RouteOptimizationDemo() {
   const t = useTranslations('demo.routeOptimization');
+  const tx = useDemoText();
+  const demoJobs = tx(demoJobsEn);
   const [isOptimized, setIsOptimized] = useState(false);
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [selectedJob, setSelectedJob] = useState<typeof demoJobs[0] | null>(null);
@@ -178,7 +181,7 @@ export default function RouteOptimizationDemo() {
           <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
             <div className="bg-[#0A0C11] text-white p-4 flex justify-between items-center">
               <h3 className="font-bold text-white">{t('routeMap')}</h3>
-              <span className="text-sm text-white/60">Los Angeles Area</span>
+              <span className="text-sm text-white/60">{tx('Los Angeles Area')}</span>
             </div>
 
             {/* Simulated Map */}
@@ -385,7 +388,7 @@ export default function RouteOptimizationDemo() {
                   <div className="text-xs text-white/60">{t('revenue')}</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold">9 hrs</div>
+                  <div className="text-2xl font-bold">{tx('9 hrs')}</div>
                   <div className="text-xs text-white/60">{t('workTime')}</div>
                 </div>
               </div>

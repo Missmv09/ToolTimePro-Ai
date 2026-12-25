@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { localize } from '@/lib/site-text/localize';
+import jennyEs from '@/lib/site-text/jenny.es.json';
 
 // Jenny's capabilities
-const jennyFeatures = [
+const jennyFeaturesEn = [
   {
     id: 'answers',
     name: 'Jenny Answers',
@@ -113,7 +115,7 @@ const jennyFeatures = [
 ];
 
 // Comparison with competitors
-const competitorComparison = [
+const competitorComparisonEn = [
   { feature: '24/7 Phone Receptionist', jenny: true, jobber: '$99/mo extra', housecall: 'Paid add-on, English only' },
   { feature: 'Two-Way SMS Inbox + Auto-Reply', jenny: true, jobber: 'Limited', housecall: 'Inbox only, no auto-reply' },
   { feature: 'Missed-Call Text-Back', jenny: true, jobber: false, housecall: false },
@@ -128,6 +130,9 @@ const competitorComparison = [
 ];
 
 export default function JennyPage() {
+  const dictionary = useLocale() === 'es' ? jennyEs : null;
+  const jennyFeatures = localize(jennyFeaturesEn, dictionary);
+  const competitorComparison = localize(competitorComparisonEn, dictionary);
   const [activeFeature, setActiveFeature] = useState(jennyFeatures[0]);
   const t = useTranslations('misc.jenny');
 

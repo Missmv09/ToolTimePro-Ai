@@ -289,7 +289,13 @@
     "tradePainting": "Painting",
     "statJenny": "Jenny answers & books",
     "statTrialNum": "14 days",
-    "statTrial": "Free trial, no card needed"
+    "statTrial": "Free trial, no card needed",
+    "comparePlans": "Compare Plans",
+    "allRights": "© 2026 Task Iguana. All rights reserved.",
+    "loadingAccount": "Loading your account...",
+    "sampleJob1": "🔧 Garcia Residence",
+    "sampleJob2": "🌡️ Rivera Home",
+    "sampleJob3": "🎨 Lopez Interior"
   },
   "pricing": {
     "pageTitle": "Transparent Pricing. Powerful Tools.",
@@ -421,7 +427,8 @@
     "lastVerified": "{name} pricing and features last checked {date}.",
     "seeFullComparison": "See Full Comparison",
     "terms": "Terms",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "savePerYear": "Save {amount}/yr"
   },
   "industries": {
     "industriesNav": "Industries",
@@ -501,6 +508,9 @@
     "tradePlumbing": "Plumbing",
     "tradeElectrical": "Electrical",
     "tradeHvac": "HVAC",
-    "tradePainting": "Painting"
+    "tradePainting": "Painting",
+    "fallbackDescription": "Task Iguana works for {name} businesses. Schedule jobs, send professional quotes, manage your crew, and get paid faster.",
+    "softwareFor": "{name} Software",
+    "menu": "Menu"
   }
 }

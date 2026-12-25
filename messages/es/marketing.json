@@ -73,7 +73,7 @@
     "extraPage": "Página Web Adicional",
     "justNeedOne": "¿Solo Necesitas Una Cosa?",
     "justNeedOneDesc": "¿No estás listo para un plan completo? Comienza con lo que necesitas.",
-    "upgradeNote": "¡Actualiza a un plan completo cuando quieras — te acreditamos lo que pagaste!",
+    "upgradeNote": "¡Actualiza a un plan completo cuando quieras — ¡te acreditamos lo que pagaste!",
     "addJennyTitle": "Agrega Jenny — Tu Socia de Negocio",
     "addJennyDesc": "Jenny convierte llamadas perdidas y mensajes en trabajos agendados — contestando 24/7 en inglés y español, en tu propio número o uno nuevo.",
     "jennyLite": "Jenny Lite",
@@ -289,7 +289,13 @@
     "tradePainting": "Pintura",
     "statJenny": "Jenny contesta y agenda",
     "statTrialNum": "14 días",
-    "statTrial": "Prueba gratis, sin tarjeta"
+    "statTrial": "Prueba gratis, sin tarjeta",
+    "comparePlans": "Comparar Planes",
+    "allRights": "© 2026 Task Iguana. Todos los derechos reservados.",
+    "loadingAccount": "Cargando tu cuenta...",
+    "sampleJob1": "🔧 Residencia Garcia",
+    "sampleJob2": "🌡️ Casa Rivera",
+    "sampleJob3": "🎨 Interior Lopez"
   },
   "pricing": {
     "pageTitle": "Precios Transparentes. Herramientas Poderosas.",
@@ -309,7 +315,7 @@
     "selected": "Seleccionado",
     "justNeedOne": "¿Solo Necesitas Una Cosa?",
     "justNeedOneDesc": "¿No estás listo para un plan completo? Comienza con lo que necesitas.",
-    "upgradeNote": "¡Los productos independientes se pueden actualizar a planes completos en cualquier momento — te acreditamos lo que pagaste!",
+    "upgradeNote": "¡Los productos independientes se pueden actualizar a planes completos en cualquier momento — ¡te acreditamos lo que pagaste!",
     "addJennyTitle": "Agrega Jenny — Tu Socia de Negocio",
     "addJennyDesc": "Jenny convierte llamadas perdidas y mensajes en trabajos agendados — contestando 24/7 en inglés y español, en tu propio número o uno nuevo.",
     "jennyLiteFree": "Lite <strong>Incluido Gratis</strong> en todos los planes",
@@ -421,7 +427,8 @@
     "lastVerified": "Precios y funciones de {name} verificados por última vez: {date}.",
     "seeFullComparison": "Ver Comparación Completa",
     "terms": "Términos",
-    "privacy": "Privacidad"
+    "privacy": "Privacidad",
+    "savePerYear": "Ahorra {amount}/año"
   },
   "industries": {
     "industriesNav": "Industrias",
@@ -501,6 +508,9 @@
     "tradePlumbing": "Plomería",
     "tradeElectrical": "Electricidad",
     "tradeHvac": "HVAC",
-    "tradePainting": "Pintura"
+    "tradePainting": "Pintura",
+    "fallbackDescription": "Task Iguana funciona para negocios de {name}. Programa trabajos, envía cotizaciones profesionales, maneja a tu equipo y cobra más rápido.",
+    "softwareFor": "Software para {name}",
+    "menu": "Menú"
   }
 }

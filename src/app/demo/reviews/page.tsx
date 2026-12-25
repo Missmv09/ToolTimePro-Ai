@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 import {
   Star,
   Send,
@@ -26,7 +27,7 @@ const demoStats = {
   reviewed: 19,
 };
 
-const demoJobsNeedingReview = [
+const demoJobsNeedingReviewEn = [
   {
     id: '1',
     title: 'Drain Cleaning',
@@ -47,7 +48,7 @@ const demoJobsNeedingReview = [
   },
 ];
 
-const demoSentRequests = [
+const demoSentRequestsEn = [
   {
     id: '1',
     customer_name: 'Emily Davis',
@@ -82,20 +83,25 @@ const demoSentRequests = [
   },
 ];
 
-const statusConfig = {
+const statusConfigEn = {
   pending: { label: 'Pending', color: 'bg-gray-100 text-gray-700', icon: Clock },
   sent: { label: 'Sent', color: 'bg-blue-100 text-blue-700', icon: Send },
   clicked: { label: 'Clicked', color: 'bg-yellow-100 text-yellow-700', icon: ExternalLink },
   reviewed: { label: 'Reviewed', color: 'bg-green-100 text-green-700', icon: Star },
 };
 
-function formatDate(dateStr: string): string {
+function formatDate(dateStr: string, locale: string): string {
   const date = new Date(dateStr);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
 }
 
 export default function DemoReviewsPage() {
   const t = useTranslations('demo.reviews');
+  const tx = useDemoText();
+  const locale = useLocale();
+  const demoJobsNeedingReview = tx(demoJobsNeedingReviewEn);
+  const demoSentRequests = tx(demoSentRequestsEn);
+  const statusConfig = tx(statusConfigEn);
   const [sentJobs, setSentJobs] = useState<string[]>([]);
   const [showSettings, setShowSettings] = useState(false);
   const [isSending, setIsSending] = useState<string | null>(null);
@@ -256,7 +262,7 @@ export default function DemoReviewsPage() {
                         <p className="font-medium text-[#0A0C11]">{job.customer.name}</p>
                       </td>
                       <td className="py-3 px-4 text-gray-600">{job.title}</td>
-                      <td className="py-3 px-4 text-gray-600">{formatDate(job.scheduled_date)}</td>
+                      <td className="py-3 px-4 text-gray-600">{formatDate(job.scheduled_date, locale)}</td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
                           {job.customer.phone && (
@@ -327,7 +333,7 @@ export default function DemoReviewsPage() {
                           {request.channel.toUpperCase()}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-gray-600">{formatDate(request.sent_at)}</td>
+                      <td className="py-3 px-4 text-gray-600">{formatDate(request.sent_at, locale)}</td>
                       <td className="py-3 px-4">
                         <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${status.color}`}>
                           <StatusIcon size={12} />

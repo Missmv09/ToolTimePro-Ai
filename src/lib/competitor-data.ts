@@ -162,7 +162,7 @@ const COMPETITOR_SOURCE: Record<string, CompetitorSource> = {
     ],
     faqs: [
       { question: 'Can ServiceTitan really cost $15K+ to leave?', answer: 'It can. Contracts typically run 12 months, and customers have reported being billed the remaining contract balance when leaving early, in some cases more than $15,000. Task Iguana has zero contracts and zero termination fees.' },
-      { question: 'Will I lose features switching from ServiceTitan?', answer: 'No. Task Iguana covers scheduling, dispatch, invoicing, quoting, payments, CRM, reporting, and more — plus features ServiceTitan doesn\'t have like worker-classification tools and a 21-trade material estimator.' },
+      { question: 'Will I lose features switching from ServiceTitan?', answer: 'No. Task Iguana covers scheduling, dispatch, invoicing, quoting, payments, CRM, reporting, and more — plus features ServiceTitan doesn\'t have like worker-classification tools and a built-in material estimator.' },
       { question: 'Can you migrate my ServiceTitan data?', answer: 'Yes. We offer free migration assistance for ServiceTitan customers. Export your customer list and job history, and our team handles the import.' },
       { question: 'Is Task Iguana powerful enough for a large team?', answer: 'Absolutely. Our Elite plan has no user cap at $129/mo. Jenny handles dispatch, follow-ups, and cash flow automatically — reducing the admin overhead that ServiceTitan creates.' },
     ],

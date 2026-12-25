@@ -2,15 +2,16 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // ============================================
 // DEMO DATA
 // ============================================
 
-const DEMO_TECHS = [
+const DEMO_TECHSEn = [
   {
     id: 1,
     name: 'Miguel R.',
@@ -125,7 +126,7 @@ const DEMO_TECHS = [
   },
 ];
 
-const DEMO_JOBS = [
+const DEMO_JOBSEn = [
   {
     id: 'J-1042',
     customer: 'Maria Santos',
@@ -272,7 +273,7 @@ const DEMO_JOBS = [
   },
 ];
 
-const STATUS_CONFIG = {
+const STATUS_CONFIGEn = {
   scheduled: { label: 'Scheduled', color: '#9E9E9E', bg: '#F5F5F5' },
   en_route: { label: 'En Route', color: '#2196F3', bg: '#E3F2FD' },
   in_progress: { label: 'On Site', color: '#4CAF50', bg: '#E8F5E9' },
@@ -286,6 +287,11 @@ const STATUS_CONFIG = {
 
 export default function DispatchBoardPage() {
   const t = useTranslations('demo.dispatch');
+  const tx = useDemoText();
+  const locale = useLocale();
+  const DEMO_TECHS = tx(DEMO_TECHSEn);
+  const DEMO_JOBS = tx(DEMO_JOBSEn);
+  const STATUS_CONFIG = tx(STATUS_CONFIGEn);
   const [jobs, setJobs] = useState(DEMO_JOBS);
   const [techs, setTechs] = useState(DEMO_TECHS);
   const [selectedTech, setSelectedTech] = useState(null);
@@ -327,7 +333,7 @@ export default function DispatchBoardPage() {
     setJobs(prev => prev.map(job =>
       job.id === jobId ? { ...job, techId, status: techId ? 'scheduled' : job.status } : job
     ));
-    showToast(`Job ${jobId} assigned to ${techs.find(t => t.id === techId)?.name}`);
+    showToast(t('toastAssigned', { job: jobId, tech: techs.find(tc => tc.id === techId)?.name ?? '' }));
     setShowAssignModal(false);
     setSelectedJob(null);
   };
@@ -336,12 +342,12 @@ export default function DispatchBoardPage() {
     setJobs(prev => prev.map(job =>
       job.id === jobId ? { ...job, status: newStatus } : job
     ));
-    showToast(`Job ${jobId} marked as ${STATUS_CONFIG[newStatus].label}`);
+    showToast(t('toastMarked', { job: jobId, status: STATUS_CONFIG[newStatus].label }));
   };
 
   const handleSendRunningLate = (jobId) => {
     const job = jobs.find(j => j.id === jobId);
-    showToast(`"Running late" SMS sent to ${job?.customer}`);
+    showToast(t('toastLate', { customer: job?.customer ?? '' }));
     handleStatusChange(jobId, 'delayed');
   };
 
@@ -382,7 +388,7 @@ export default function DispatchBoardPage() {
         </div>
         <div className="header-right">
           <div className="current-time">
-            {currentTime.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+            {currentTime.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })}
           </div>
           <div className="view-toggle">
             <button
@@ -435,8 +441,8 @@ export default function DispatchBoardPage() {
                   </span>
                 </div>
                 <div className="tech-actions">
-                  <button className="icon-btn" title="Call">📞</button>
-                  <button className="icon-btn" title="Message">💬</button>
+                  <button className="icon-btn" title={tx('Call')}>📞</button>
+                  <button className="icon-btn" title={tx('Message')}>💬</button>
                 </div>
               </div>
             ))}
@@ -489,7 +495,7 @@ export default function DispatchBoardPage() {
 
                   {/* Map overlay info */}
                   <div className="map-overlay">
-                    <p>📍 Los Angeles Area</p>
+                    <p>📍 {tx('Los Angeles Area')}</p>
                     <p className="update-time">{t('liveUpdated')}</p>
                   </div>
                 </div>
@@ -664,7 +670,7 @@ export default function DispatchBoardPage() {
                 style={{ left: `${((currentTime.getHours() - 8) / 10) * 100 + 10}%` }}
               >
                 <span className="time-line"></span>
-                <span className="time-now">NOW</span>
+                <span className="time-now">{tx('NOW')}</span>
               </div>
             </div>
           )}

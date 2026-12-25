@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Demo invoice data
-const demoInvoices = [
+const demoInvoicesEn = [
   { id: 'INV-1042', customer: 'Maria Santos', amount: 285, status: 'pending', date: '2027-01-07', service: 'Water Heater Repair' },
   { id: 'INV-1041', customer: 'John Martinez', amount: 150, status: 'paid', date: '2027-01-06', service: 'Drain Cleaning' },
   { id: 'INV-1040', customer: 'Sarah Chen', amount: 175, status: 'paid', date: '2027-01-05', service: 'Leak Repair' },
@@ -24,6 +25,9 @@ const demoStats = {
 
 export default function InvoicingDemoPage() {
   const t = useTranslations('demo.invoicing');
+  const tx = useDemoText();
+  const locale = useLocale();
+  const demoInvoices = tx(demoInvoicesEn);
   const [selectedInvoice, setSelectedInvoice] = useState<typeof demoInvoices[0] | null>(null);
 
   const getStatusColor = (status: string) => {
@@ -41,7 +45,7 @@ export default function InvoicingDemoPage() {
 
   const formatDate = (dateStr: string): string => {
     const date = new Date(dateStr + 'T00:00:00');
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(locale, {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
@@ -147,7 +151,7 @@ export default function InvoicingDemoPage() {
                               invoice.status
                             )}`}
                           >
-                            {invoice.status}
+                            {tx(`status:${invoice.status}`)}
                           </span>
                         </td>
                       </tr>
@@ -203,7 +207,7 @@ export default function InvoicingDemoPage() {
                         selectedInvoice.status
                       )}`}
                     >
-                      {selectedInvoice.status}
+                      {tx(`status:${selectedInvoice.status}`)}
                     </span>
                   </div>
 
@@ -213,7 +217,7 @@ export default function InvoicingDemoPage() {
                       <div className="font-semibold text-[#0A0C11]">{selectedInvoice.customer}</div>
                     </div>
                     <div>
-                      <div className="text-xs text-gray-500 uppercase">Service</div>
+                      <div className="text-xs text-gray-500 uppercase">{tx('Service')}</div>
                       <div className="text-[#0A0C11]">{selectedInvoice.service}</div>
                     </div>
                   </div>

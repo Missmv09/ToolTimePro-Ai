@@ -71,7 +71,8 @@
       "wantThisForBusiness": "Want this for your business?",
       "wantThisDesc": "Get your own branded booking page that syncs with your calendar and sends automatic confirmations.",
       "getStartedFree": "Get Started Free",
-      "poweredBy": "Powered by"
+      "poweredBy": "Powered by",
+      "at": "at"
     },
     "chatbot": {
       "backToHome": "Back to Home",
@@ -695,7 +696,11 @@
       "ctaDescription": "A professional website comes with every plan: 1 page on Starter, 3 on Pro, 5 on Elite. We'll build it for you.",
       "startFreeTrial": "Start Free Trial",
       "scheduleDemoCall": "Schedule Demo Call",
-      "ctaFootnote": "Website included with every plan, from $49/mo"
+      "ctaFootnote": "Website included with every plan, from $49/mo",
+      "example": "e.g.,",
+      "previewIntro": "Professional {trade} services you can trust. Serving the local community with quality work and fair prices.",
+      "previewCta": "Request a free quote today and see why neighbors trust our {trade} service.",
+      "previewService": "Professional {service} service with attention to detail."
     },
     "worker": {
       "demoBanner": "This is a preview of the Worker Mobile App.",
@@ -785,7 +790,10 @@
       "cancel": "Cancel",
       "upgradeBannerTitle": "Want real-time dispatch for your crew?",
       "upgradeBannerDesc": "Track your team live, assign jobs on the fly, and manage your entire fleet from one dashboard.",
-      "upgradeToElite": "Upgrade to Elite"
+      "upgradeToElite": "Upgrade to Elite",
+      "toastAssigned": "Job {job} assigned to {tech}",
+      "toastMarked": "Job {job} marked as {status}",
+      "toastLate": "\"Running late\" text sent to {customer}"
     },
     "smartQuote": {
       "backToHome": "Back to Home",
@@ -858,7 +866,10 @@
       "sending": "Sending...",
       "emailSuccess": "Sent! Check your inbox in a minute.",
       "emailError": "Couldn't send. Please try again.",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "yourCustomer": "your customer",
+      "zipShort": "ZIP",
+      "close": "Close"
     },
     "estimator": {
       "backToHome": "Back to Home",

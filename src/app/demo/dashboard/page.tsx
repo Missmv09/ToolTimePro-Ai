@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // --- Demo Data ---
 const demoStats = {
@@ -19,14 +20,14 @@ const demoStats = {
   reviewsThisMonth: 23,
 };
 
-const demoJobs = [
+const demoJobsEn = [
   { id: '1', customer: 'Maria Santos', service: 'Water Heater Repair', time: '9:00 AM', status: 'active', tech: 'Miguel R.', amount: 285 },
   { id: '2', customer: 'Robert Chen', service: 'Drain Cleaning', time: '10:00 AM', status: 'en_route', tech: 'Carlos M.', amount: 150 },
   { id: '3', customer: 'Steven Wright', service: 'Burst Pipe Repair', time: '11:00 AM', status: 'scheduled', tech: 'David L.', amount: 425 },
   { id: '4', customer: 'Daniel Kim', service: 'Gas Line Repair', time: '2:00 PM', status: 'scheduled', tech: 'Miguel R.', amount: 380 },
 ];
 
-const demoLeads = [
+const demoLeadsEn = [
   { id: '1', name: 'Robert Wilson', service: 'Water softener estimate', time: '10 min ago', source: 'Jenny', sourceIcon: '🎧' },
   { id: '2', name: 'Nicole Adams', service: 'Bathroom repipe quote', time: '1 hour ago', source: 'Website', sourceIcon: '🌐' },
   { id: '3', name: 'James Lee', service: 'Leak repair', time: '3 hours ago', source: 'Phone', sourceIcon: '📞' },
@@ -41,20 +42,20 @@ const demoCrew = [
   { id: '5', name: 'Ricardo S.', status: 'working', job: 'Kevin Park', clockIn: '7:30 AM', breakCompliant: false },
 ];
 
-const jennyActivity = [
+const jennyActivityEn = [
   { id: '1', action: 'Answered call', detail: 'Robert Wilson — booked a water softener estimate for Friday', time: '10 min ago', icon: '📞' },
   { id: '2', action: 'Drafted quote', detail: 'Nicole Adams — $2,400 bathroom repipe quote ready to send', time: '1 hr ago', icon: '📝' },
   { id: '3', action: 'Review request', detail: 'John Martinez — 5-star review collected on Google', time: '2 hrs ago', icon: '⭐' },
   { id: '4', action: 'Lead captured', detail: 'Lisa Park, by website chat — wants a yearly maintenance plan', time: '5 hrs ago', icon: '💬' },
 ];
 
-const recentQuotes = [
+const recentQuotesEn = [
   { id: '1', customer: 'Nicole Adams', service: 'Bathroom repipe', amount: 2400, status: 'sent', date: 'Today' },
   { id: '2', customer: 'Park Family', service: 'Tankless water heater', amount: 4800, status: 'viewed', date: 'Yesterday' },
   { id: '3', customer: 'Davis Family', service: 'Whole-house repipe', amount: 8500, status: 'signed', date: '2 days ago' },
 ];
 
-const weeklyRevenue = [
+const weeklyRevenueEn = [
   { day: 'Mon', amount: 2100 },
   { day: 'Tue', amount: 3200 },
   { day: 'Wed', amount: 1800 },
@@ -64,7 +65,7 @@ const weeklyRevenue = [
   { day: 'Sun', amount: 0 },
 ];
 
-const complianceAlerts = [
+const complianceAlertsEn = [
   { id: '1', type: 'warning', message: 'Ricardo S. — meal break due by 12:30 PM', action: 'Send reminder' },
   { id: '2', type: 'info', message: 'All worker classifications up to date', action: null },
   { id: '3', type: 'success', message: '3 final pay calculations auto-completed this month', action: null },
@@ -74,6 +75,13 @@ const complianceAlerts = [
 
 export default function DashboardDemoPage() {
   const t = useTranslations('demo.dashboard');
+  const tx = useDemoText();
+  const demoJobs = tx(demoJobsEn);
+  const demoLeads = tx(demoLeadsEn);
+  const jennyActivity = tx(jennyActivityEn);
+  const recentQuotes = tx(recentQuotesEn);
+  const weeklyRevenue = tx(weeklyRevenueEn);
+  const complianceAlerts = tx(complianceAlertsEn);
   const [activeNav, setActiveNav] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -380,7 +388,7 @@ export default function DashboardDemoPage() {
                     <div className="flex items-center justify-between mb-1.5">
                       <h3 className="font-semibold text-[#0A0C11] text-sm">{job.customer}</h3>
                       <span className={`px-2 py-0.5 rounded-full text-xs font-semibold capitalize ${getStatusColor(job.status)}`}>
-                        {job.status === 'en_route' ? 'en route' : job.status}
+                        {tx(`status:${job.status === 'en_route' ? 'en route' : job.status}`)}
                       </span>
                     </div>
                     <p className="text-sm text-gray-600 mb-1.5">{job.service}</p>
@@ -405,7 +413,7 @@ export default function DashboardDemoPage() {
                     <div className="flex items-center justify-between mb-1.5">
                       <h3 className="font-semibold text-[#0A0C11] text-sm">{quote.customer}</h3>
                       <span className={`px-2 py-0.5 rounded-full text-xs font-semibold capitalize ${getQuoteStatusColor(quote.status)}`}>
-                        {quote.status}
+                        {tx(`status:${quote.status}`)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-sm">
@@ -417,7 +425,7 @@ export default function DashboardDemoPage() {
                 ))}
               </div>
               <div className="p-3 bg-gray-50 border-t border-gray-200 text-center">
-                <span className="text-xs text-gray-500">{t('closeRate')} <strong className="text-green-600">68%</strong> — {t('avgTimeToSign')} <strong>1.2 days</strong></span>
+                <span className="text-xs text-gray-500">{t('closeRate')} <strong className="text-green-600">68%</strong> — {t('avgTimeToSign')} <strong>{tx('1.2 days')}</strong></span>
               </div>
             </div>
           </div>

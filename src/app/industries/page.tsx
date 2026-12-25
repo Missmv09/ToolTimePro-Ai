@@ -3,12 +3,14 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { CORE_TRADES } from '@/lib/core-trades';
+import { localize } from '@/lib/site-text/localize';
+import tradeNamesEs from '@/lib/site-text/trade-names.es.json';
 
 // Every trade with its own page. The marketing site leads with CORE_TRADES.
-const industries = [
+const industriesEn = [
   // Outdoor & Property
   { name: 'Landscaping', icon: '🌳', slug: 'landscaping', category: 'Outdoor' },
   { name: 'Lawn Care', icon: '🌱', slug: 'lawn-care', category: 'Outdoor' },
@@ -94,9 +96,11 @@ export default function IndustriesPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const t = useTranslations('industries');
+  const tradeNames = useLocale() === 'es' ? tradeNamesEs : null;
+  const industries = industriesEn.map((industry) => ({ ...industry, name: localize(industry.name, tradeNames) }));
 
   const filteredIndustries = industries.filter(industry => {
-    const matchesSearch = industry.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = `${industry.name} ${industry.slug}`.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'All' || industry.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
@@ -130,7 +134,7 @@ export default function IndustriesPage() {
             />
           </Link>
 
-          <div className={`hidden md:flex items-center gap-6 ${mobileMenuOpen ? 'flex' : ''}`}>
+          <div className="hidden md:flex items-center gap-6">
             <Link href="/#features" className="text-white/70 font-medium text-base hover:text-white transition-colors no-underline">{t('features')}</Link>
             <Link href="/industries" className="text-[#1FE3C4] font-medium text-base transition-colors no-underline">{t('industriesNav')}</Link>
             <Link href="/pricing" className="text-white/70 font-medium text-base hover:text-white transition-colors no-underline">{t('pricing')}</Link>
@@ -156,10 +160,22 @@ export default function IndustriesPage() {
           <button
             className="md:hidden text-white text-2xl bg-transparent border-none cursor-pointer"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-expanded={mobileMenuOpen}
+            aria-label={t('menu')}
           >
-            ☰
+            {mobileMenuOpen ? '✕' : '☰'}
           </button>
         </div>
+        {mobileMenuOpen && (
+          <div className="md:hidden px-6 pb-6 flex flex-col items-start gap-4">
+            <Link href="/#features" className="text-white/70 no-underline">{t('features')}</Link>
+            <Link href="/pricing" className="text-white/70 no-underline">{t('pricing')}</Link>
+            <Link href="/tools" className="text-white/70 no-underline">{t('freeTools')}</Link>
+            <Link href="/auth/login" className="text-white/70 no-underline">{t('login')}</Link>
+            <Link href="/auth/signup" className="text-[#1FE3C4] font-semibold no-underline">{t('startFreeTrial')}</Link>
+            <LanguageSwitcher />
+          </div>
+        )}
       </nav>
 
       {/* Hero Section */}
@@ -259,7 +275,7 @@ export default function IndustriesPage() {
                       : 'bg-white/10 text-white/60 hover:bg-white/20'
                   }`}
                 >
-                  {category}
+                  {t(category.toLowerCase())}
                 </button>
               ))}
             </div>

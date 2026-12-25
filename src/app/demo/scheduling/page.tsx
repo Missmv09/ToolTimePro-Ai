@@ -2,19 +2,20 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Demo data for calendar
-const demoJobs = [
+const demoJobsEn = [
   { id: '1', title: 'Water Heater Repair', customer: 'Maria Santos', time: '9:00 AM', duration: '1.5 hrs', status: 'confirmed', tech: 'Miguel R.' },
   { id: '2', title: 'Drain Cleaning', customer: 'Robert Chen', time: '10:00 AM', duration: '1 hr', status: 'confirmed', tech: 'Carlos M.' },
   { id: '3', title: 'Burst Pipe Repair', customer: 'Steven Wright', time: '11:00 AM', duration: '1.5 hrs', status: 'pending', tech: 'David L.' },
   { id: '4', title: 'Gas Line Repair', customer: 'Daniel Kim', time: '2:00 PM', duration: '2 hrs', status: 'confirmed', tech: 'Miguel R.' },
 ];
 
-const demoWeekJobs = [
+const demoWeekJobsEn = [
   { day: 'Mon', count: 4, revenue: 1240 },
   { day: 'Tue', count: 6, revenue: 780 },
   { day: 'Wed', count: 5, revenue: 650 },
@@ -32,11 +33,15 @@ const demoTechs = [
 
 export default function SchedulingDemoPage() {
   const t = useTranslations('demo.scheduling');
+  const tx = useDemoText();
+  const locale = useLocale();
+  const demoJobs = tx(demoJobsEn);
+  const demoWeekJobs = tx(demoWeekJobsEn);
   const [selectedDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<'day' | 'week'>('day');
 
   const formatDate = (date: Date): string => {
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(locale, {
       weekday: 'long',
       year: 'numeric',
       month: 'long',

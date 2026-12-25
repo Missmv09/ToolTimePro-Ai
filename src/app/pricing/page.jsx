@@ -309,6 +309,7 @@ export default function PricingPage() {
   const t = useTranslations('pricing');
   const locale = useLocale();
   const tx = (text) => (locale === 'es' && ES_TEXT[text]) || text;
+  const perMonth = locale === 'es' ? '/mes' : '/mo';
   const { user, company, isLoading: authLoading } = useAuth();
   // A logged-in user shouldn't be able to fire Subscribe Now until their
   // company has loaded — otherwise the URL params would be missing companyId,
@@ -481,7 +482,7 @@ export default function PricingPage() {
                 <div className="tier-price">
                   <span className="currency">$</span>
                   <span className="amount">{isAnnual ? Math.round(tier.annualPrice / 12) : tier.monthlyPrice}</span>
-                  <span className="period">/mo</span>
+                  <span className="period">{perMonth}</span>
                 </div>
 
                 {isAnnual && (
@@ -537,7 +538,7 @@ export default function PricingPage() {
                           onChange={() => toggleAddon(addon.id)}
                         />
                         <span>{tx(addon.name)}</span>
-                        <span className="tier-addon-price">${addon.price}/mo</span>
+                        <span className="tier-addon-price">${addon.price}{perMonth}</span>
                       </label>
                     ))}
                   </div>
@@ -566,7 +567,7 @@ export default function PricingPage() {
                 <span className="standalone-icon">{item.icon}</span>
                 <h4>{tx(item.name)}</h4>
                 <p className="standalone-price">
-                  ${isAnnual ? Math.round(item.annualPrice / 12) : item.monthlyPrice}/mo
+                  ${isAnnual ? Math.round(item.annualPrice / 12) : item.monthlyPrice}{perMonth}
                 </p>
                 <p className="standalone-desc">{tx(item.description)}</p>
                 <div className="standalone-check">
@@ -618,7 +619,7 @@ export default function PricingPage() {
               {selectedTier && <span className="jenny-included-label">✓ {t('includedInAllPlans')}</span>}
               <div className="jenny-tier-header">
                 <h4>Jenny Lite</h4>
-                <span className="jenny-tier-price">{selectedTier ? t('included') : `+$${isAnnual ? '16' : '19'}/mo`}</span>
+                <span className="jenny-tier-price">{selectedTier ? t('included') : `+$${isAnnual ? '16' : '19'}${perMonth}`}</span>
               </div>
               <ul>
                 <li>✓ {t('jennyLiteFeature1')}</li>
@@ -642,7 +643,7 @@ export default function PricingPage() {
               <span className="best-value-badge">{t('mostPopular')}</span>
               <div className="jenny-tier-header">
                 <h4>Jenny Pro</h4>
-                <span className="jenny-tier-price">+${isAnnual ? '41' : '49'}/mo</span>
+                <span className="jenny-tier-price">+${isAnnual ? '41' : '49'}{perMonth}</span>
               </div>
               <ul>
                 <li>✓ {t('jennyProFeature0')}</li>
@@ -668,7 +669,7 @@ export default function PricingPage() {
             >
               <div className="jenny-tier-header">
                 <h4>Jenny Exec Admin</h4>
-                <span className="jenny-tier-price">+${isAnnual ? '66' : '79'}/mo</span>
+                <span className="jenny-tier-price">+${isAnnual ? '66' : '79'}{perMonth}</span>
               </div>
               <ul>
                 <li>✓ {t('jennyExecFeature1')}</li>
@@ -702,7 +703,7 @@ export default function PricingPage() {
                   </span>
                 </div>
                 <h4>{tx(addon.name)}</h4>
-                <p className="addon-price">+${addon.monthlyPrice}/mo</p>
+                <p className="addon-price">+${addon.monthlyPrice}{perMonth}</p>
                 <p className="addon-desc">{tx(addon.description)}</p>
                 {addon.paymentLinks && (
                   <a
@@ -728,7 +729,7 @@ export default function PricingPage() {
                 <span className="workers-count">{extraWorkers}</span>
                 <button onClick={() => setExtraWorkers(extraWorkers + 1)}>+</button>
               </div>
-              {extraWorkers > 0 && <p className="workers-cost">+${extraWorkers * 7}/mo</p>}
+              {extraWorkers > 0 && <p className="workers-cost">+${extraWorkers * 7}{perMonth}</p>}
             </div>
           )}
         </section>
@@ -772,13 +773,13 @@ export default function PricingPage() {
                 {selectedTier && (
                   <div className="summary-line main">
                     <span>{TIERS.find(tier => tier.id === selectedTier)?.name} {t('plan')}</span>
-                    <span>${isAnnual ? Math.round(TIERS.find(tier => tier.id === selectedTier)?.annualPrice / 12) : TIERS.find(tier => tier.id === selectedTier)?.monthlyPrice}/mo</span>
+                    <span>${isAnnual ? Math.round(TIERS.find(tier => tier.id === selectedTier)?.annualPrice / 12) : TIERS.find(tier => tier.id === selectedTier)?.monthlyPrice}{perMonth}</span>
                   </div>
                 )}
                 {selectedStandalone && (
                   <div className="summary-line main">
                     <span>{tx(STANDALONE.find(s => s.id === selectedStandalone)?.name)}</span>
-                    <span>${isAnnual ? Math.round(STANDALONE.find(s => s.id === selectedStandalone)?.annualPrice / 12) : STANDALONE.find(s => s.id === selectedStandalone)?.monthlyPrice}/mo</span>
+                    <span>${isAnnual ? Math.round(STANDALONE.find(s => s.id === selectedStandalone)?.annualPrice / 12) : STANDALONE.find(s => s.id === selectedStandalone)?.monthlyPrice}{perMonth}</span>
                   </div>
                 )}
 
@@ -788,7 +789,7 @@ export default function PricingPage() {
                   return (
                     <div key={addonId} className="summary-line">
                       <span>{addon?.icon} {tx(addon?.name)}</span>
-                      <span>{isIncludedFree ? `${t('included')} ✓` : `+$${addon?.monthlyPrice}/mo`}</span>
+                      <span>{isIncludedFree ? `${t('included')} ✓` : `+$${addon?.monthlyPrice}${perMonth}`}</span>
                     </div>
                   );
                 })}
@@ -796,7 +797,7 @@ export default function PricingPage() {
                 {extraWorkers > 0 && (
                   <div className="summary-line">
                     <span>👷 {extraWorkers} {t('extraWorkers')}</span>
-                    <span>+${extraWorkers * 7}/mo</span>
+                    <span>+${extraWorkers * 7}{perMonth}</span>
                   </div>
                 )}
               </div>
@@ -805,7 +806,7 @@ export default function PricingPage() {
 
               <div className="summary-total">
                 <span>{t('monthlyTotal')}</span>
-                <span className="total-amount">${displayPrice}<span>/mo</span></span>
+                <span className="total-amount">${displayPrice}<span>{perMonth}</span></span>
               </div>
 
               {isAnnual && (

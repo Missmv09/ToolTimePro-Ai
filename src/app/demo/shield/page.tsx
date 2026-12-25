@@ -5,11 +5,12 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Demo data
 const complianceScore = 85;
 
-const demoChecklist = [
+const demoChecklistEn = [
   { id: '1', title: 'Worker Classification', description: 'Ensure all workers are properly classified', status: 'complete', priority: 'high' },
   { id: '2', title: 'I-9 Forms on File', description: 'Verify employment eligibility for all workers', status: 'complete', priority: 'high' },
   { id: '3', title: 'Break Policy Posted', description: 'California meal/rest break requirements posted', status: 'complete', priority: 'medium' },
@@ -18,7 +19,7 @@ const demoChecklist = [
   { id: '6', title: 'Safety Training Records', description: 'Document all safety training completed', status: 'complete', priority: 'low' },
 ];
 
-const demoDocuments = [
+const demoDocumentsEn = [
   { id: '1', name: 'Offer Letter Template', type: 'HR', downloads: 145 },
   { id: '2', name: 'Termination Checklist', type: 'HR', downloads: 89 },
   { id: '3', name: 'I-9 Form Instructions', type: 'Compliance', downloads: 234 },
@@ -27,7 +28,7 @@ const demoDocuments = [
   { id: '6', name: 'Final Pay Calculator', type: 'Tool', downloads: 198 },
 ];
 
-const quizQuestions = [
+const quizQuestionsEn = [
   { question: 'Does the worker set their own hours?', yes: 'contractor', no: 'employee' },
   { question: 'Do you provide the tools/equipment?', yes: 'employee', no: 'contractor' },
   { question: 'Is this an ongoing relationship?', yes: 'employee', no: 'contractor' },
@@ -35,6 +36,10 @@ const quizQuestions = [
 
 export default function ShieldDemoPage() {
   const t = useTranslations('demo.shield');
+  const tx = useDemoText();
+  const demoChecklist = tx(demoChecklistEn);
+  const demoDocuments = tx(demoDocumentsEn);
+  const quizQuestions = tx(quizQuestionsEn);
   const [activeTab, setActiveTab] = useState<'overview' | 'checklist' | 'documents' | 'calculator' | 'quiz'>('overview');
   const [quizStep, setQuizStep] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState<string[]>([]);
@@ -247,7 +252,7 @@ export default function ShieldDemoPage() {
                       item.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                       'bg-gray-100 text-gray-700'
                     }`}>
-                      {item.priority}
+                      {tx(`status:${item.priority}`)}
                     </span>
                   </div>
                 ))}
@@ -285,7 +290,7 @@ export default function ShieldDemoPage() {
                       item.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                       'bg-gray-100 text-gray-700'
                     }`}>
-                      {item.priority}
+                      {tx(`status:${item.priority}`)}
                     </span>
                     <button className="text-blue-600 text-sm font-medium">{t('learnMore')}</button>
                   </div>
@@ -340,7 +345,7 @@ export default function ShieldDemoPage() {
                   </p>
                   <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6">
                     <p className="text-sm text-yellow-800">
-                      <strong>CA Law Note:</strong> {t('caLawNote')}
+                      <strong>{tx('CA Law Note:')}</strong> {t('caLawNote')}
                     </p>
                   </div>
                   <button
@@ -420,7 +425,7 @@ export default function ShieldDemoPage() {
 
               <div className="mt-6 bg-red-50 border border-red-200 rounded-xl p-4">
                 <p className="text-sm text-red-800">
-                  <strong>CA Law:</strong> {t('caLawFinalPay')}
+                  <strong>{tx('CA Law:')}</strong> {t('caLawFinalPay')}
                 </p>
               </div>
             </div>

@@ -39,7 +39,10 @@
       "ctaTitle": "¿Listo para poner tu negocio en piloto automático?",
       "ctaText": "Estas herramientas gratuitas son solo el comienzo. Task Iguana maneja programación, facturación, seguimiento de trabajadores y cumplimiento completo - todo en un solo lugar.",
       "seePricing": "Ver Precios",
-      "tryDemo": "Ver Demo"
+      "tryDemo": "Ver Demo",
+      "navFreeTools": "Herramientas Gratis",
+      "navComparePlans": "Comparar Planes",
+      "allRights": "© 2026 Task Iguana. Todos los derechos reservados."
     },
     "calculator": {
       "backToTools": "Volver a Herramientas Gratis",
@@ -116,7 +119,8 @@
       "disclaimer": "Esta herramienta proporciona información general solamente y no constituye asesoría legal. La clasificación de trabajadores es compleja y específica a cada caso. Siempre consulta con un abogado laboral para tu situación específica.",
       "getProtection": "Obtén Protección de Cumplimiento Completa",
       "ctaText": "Task Iguana incluye seguimiento de clasificación de trabajadores, alertas de cumplimiento AB5 y la suite completa de Shield Iguana.",
-      "startTrial": "Prueba Gratis"
+      "startTrial": "Prueba Gratis",
+      "yourAnswers": "Tus Respuestas"
     },
     "checklist": {
       "backToTools": "Volver a Herramientas Gratis",
@@ -320,7 +324,7 @@
       },
       "photo": {
         "title": "Análisis con Visión IA",
-        "badge": "GPT-4 Vision",
+        "badge": "GPT-4 Visión",
         "intro": "Toma una foto del lugar del trabajo. Nuestra visión IA analizará la propiedad y sugerirá partidas precisas con precios competitivos.",
         "tapHint": "Toca para tomar una foto o subir desde la galería",
         "alt": "Lugar del trabajo",

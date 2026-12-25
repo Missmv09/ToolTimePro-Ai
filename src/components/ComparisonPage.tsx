@@ -6,15 +6,20 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { CompetitorData } from '@/lib/competitor-data';
 import { CheckCircle, XCircle, Minus, ChevronDown, ChevronUp } from 'lucide-react';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { localize, localizePriceLabel } from '@/lib/site-text/localize';
+import compareEs from '@/lib/site-text/compare.es.json';
 
 interface Props {
   data: CompetitorData;
 }
 
-export default function ComparisonPage({ data }: Props) {
+export default function ComparisonPage({ data: source }: Props) {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const t = useTranslations('compare');
   const locale = useLocale();
+  const dictionary = locale === 'es' ? compareEs : null;
+  const data = localize(source, dictionary);
+  const label = (text: string) => localizePriceLabel(text, dictionary);
   // 'YYYY-MM' -> "November 2026". UTC so the month cannot shift by time zone.
   const lastVerified = data.lastVerified
     ? new Date(`${data.lastVerified}-01T00:00:00Z`).toLocaleDateString(locale, {
@@ -30,6 +35,7 @@ export default function ComparisonPage({ data }: Props) {
       <nav className="bg-[#0A0C11] text-white px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <Link href="/" className="font-bold text-xl no-underline text-white">Task Iguana</Link>
+          <div className="md:hidden"><LanguageSwitcher /></div>
           <div className="hidden md:flex items-center gap-6">
             <Link href="/compare" className="text-gray-300 hover:text-white text-sm no-underline">{t('allComparisons')}</Link>
             <Link href="/pricing" className="text-gray-300 hover:text-white text-sm no-underline">{t('seePricing')}</Link>
@@ -60,7 +66,7 @@ export default function ComparisonPage({ data }: Props) {
       <section className="bg-green-500/10 border-b border-green-500/20 py-6 px-4">
         <div className="max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div>
-            <p className="text-green-300 font-bold text-lg">{t('typicalSavings', { amount: data.savingsRange })}</p>
+            <p className="text-green-300 font-bold text-lg">{t('typicalSavings', { amount: label(data.savingsRange) })}</p>
             <p className="text-green-300 text-sm">{t('switchingFrom', { name: data.name })}</p>
           </div>
           <span className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium text-sm">{t('noContractsCancel')}</span>
@@ -100,8 +106,8 @@ export default function ComparisonPage({ data }: Props) {
                 {data.plans.map((plan, i) => (
                   <tr key={i} className="border-b last:border-0">
                     <td className="py-4 px-5 text-sm font-medium text-white">{plan.name}</td>
-                    <td className="py-4 px-5 text-sm font-semibold text-green-300">{plan.tooltime}</td>
-                    <td className="py-4 px-5 text-sm text-white/50">{plan.competitor}</td>
+                    <td className="py-4 px-5 text-sm font-semibold text-green-300">{label(plan.tooltime)}</td>
+                    <td className="py-4 px-5 text-sm text-white/50">{label(plan.competitor)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -132,7 +138,7 @@ export default function ComparisonPage({ data }: Props) {
                       {feature.tooltimeIncluded ? (
                         <div className="flex flex-col items-center">
                           <CheckCircle className="w-5 h-5 text-green-500" />
-                          <span className="text-xs text-green-300 mt-0.5">{feature.tooltime}</span>
+                          <span className="text-xs text-green-300 mt-0.5">{label(feature.tooltime)}</span>
                         </div>
                       ) : (
                         <XCircle className="w-5 h-5 text-red-400 mx-auto" />
@@ -142,17 +148,17 @@ export default function ComparisonPage({ data }: Props) {
                       {feature.competitorIncluded === true ? (
                         <div className="flex flex-col items-center">
                           <CheckCircle className="w-5 h-5 text-green-500" />
-                          <span className="text-xs text-white/50 mt-0.5">{feature.competitor}</span>
+                          <span className="text-xs text-white/50 mt-0.5">{label(feature.competitor)}</span>
                         </div>
                       ) : feature.competitorIncluded === 'partial' || feature.competitorIncluded === 'addon' ? (
                         <div className="flex flex-col items-center">
                           <Minus className="w-5 h-5 text-yellow-500" />
-                          <span className="text-xs text-yellow-700 mt-0.5">{feature.competitor}</span>
+                          <span className="text-xs text-yellow-700 mt-0.5">{label(feature.competitor)}</span>
                         </div>
                       ) : (
                         <div className="flex flex-col items-center">
                           <XCircle className="w-5 h-5 text-red-400" />
-                          <span className="text-xs text-red-300 mt-0.5">{feature.competitor}</span>
+                          <span className="text-xs text-red-300 mt-0.5">{label(feature.competitor)}</span>
                         </div>
                       )}
                     </td>
@@ -183,17 +189,17 @@ export default function ComparisonPage({ data }: Props) {
                   <div className="space-y-2 mb-4">
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-[#1FE3C4] font-medium">Task Iguana</span>
-                      <span className="font-bold text-green-300">${example.tooltime.toLocaleString()}/yr</span>
+                      <span className="font-bold text-green-300">${example.tooltime.toLocaleString()}{t('perYear')}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-white/50">{data.name}</span>
-                      <span className="font-bold text-white/80">${example.competitor.toLocaleString()}/yr</span>
+                      <span className="font-bold text-white/80">${example.competitor.toLocaleString()}{t('perYear')}</span>
                     </div>
                   </div>
                   {/* A scenario can tie on list price; never print "Save $0". */}
                   {savings > 0 && (
                     <div className="bg-green-500/10 rounded-lg p-3">
-                      <p className="text-green-300 font-bold text-lg">Save ${savings.toLocaleString()}/yr</p>
+                      <p className="text-green-300 font-bold text-lg">{t('savePerYear', { amount: `$${savings.toLocaleString()}` })}</p>
                     </div>
                   )}
                 </div>

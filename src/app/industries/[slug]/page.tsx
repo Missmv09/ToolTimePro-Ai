@@ -1,8 +1,13 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { localize } from '@/lib/site-text/localize';
+import tradeNamesEs from '@/lib/site-text/trade-names.es.json';
+import tradesEs from '@/lib/site-text/trades.es.json';
+
+const TRADES_ES = { ...tradeNamesEs, ...tradesEs };
 
 // Industry data - only includes marketing content, NOT fake features
 const industries: Record<string, {
@@ -523,14 +528,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function IndustryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const industry = industries[slug];
+  const locale = await getLocale();
+  const dictionary = locale === 'es' ? TRADES_ES : null;
+  const industry = localize(industries[slug], dictionary);
   const t = await getTranslations('industries');
 
   // Fallback for industries not explicitly defined
-  const displayIndustry = industry || {
-    name: slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
+  const fallbackName = localize(slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '), dictionary);
+  const displayIndustry = industry || localize({
+    name: fallbackName,
     icon: '🛠️',
-    description: `Task Iguana works perfectly for ${slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')} businesses. Schedule jobs, send professional quotes, manage your crew, and get paid faster.`,
+    description: t('fallbackDescription', { name: fallbackName }),
     painPoints: ['Managing your schedule efficiently', 'Creating professional quotes', 'Coordinating your team', 'Getting paid on time'],
     testimonial: {
       quote: "Task Iguana transformed how we run our business. Everything is organized and our customers love the professional experience.",
@@ -548,7 +556,7 @@ export default async function IndustryPage({ params }: { params: Promise<{ slug:
       { question: 'How long does setup take?', answer: 'Most businesses are up and running in under an hour. Import your customers and start scheduling right away.' },
       { question: 'Is there a contract?', answer: 'No contracts. Month-to-month billing with a 14-day free trial to make sure it\'s right for you.' }
     ]
-  };
+  }, dictionary);
 
   return (
     <main className="min-h-screen bg-[#0A0C11]">
@@ -575,6 +583,7 @@ export default async function IndustryPage({ params }: { params: Promise<{ slug:
             />
           </Link>
 
+          <div className="md:hidden"><LanguageSwitcher /></div>
           <div className="hidden md:flex items-center gap-6">
             <Link href="/#features" className="text-white/70 font-medium text-base hover:text-white transition-colors no-underline">{t('features')}</Link>
             <Link href="/industries" className="text-[#1FE3C4] font-medium text-base transition-colors no-underline">{t('industriesNav')}</Link>
@@ -607,7 +616,7 @@ export default async function IndustryPage({ params }: { params: Promise<{ slug:
             <span className="text-6xl">{displayIndustry.icon}</span>
             <div>
               <h1 className="text-4xl md:text-5xl font-extrabold text-white">
-                {displayIndustry.name} {t('software')}
+                {t('softwareFor', { name: displayIndustry.name })}
               </h1>
               <p className="text-xl text-[#1FE3C4] mt-2">{t('madeEasy')}</p>
             </div>
@@ -736,7 +745,8 @@ export default async function IndustryPage({ params }: { params: Promise<{ slug:
         </div>
       </section>
 
-      {/* Testimonial Section */}
+      {/* Testimonial Section. Quotes are only shown in the language they were given in. */}
+      {locale === 'en' && (
       <section className="py-16 bg-[#0A0C11] text-white">
         <div className="max-w-[800px] mx-auto px-6 text-center">
           <div className="text-5xl mb-6">⭐⭐⭐⭐⭐</div>
@@ -747,6 +757,7 @@ export default async function IndustryPage({ params }: { params: Promise<{ slug:
           <div className="text-white/60">{displayIndustry.testimonial.company} • {displayIndustry.testimonial.location}</div>
         </div>
       </section>
+      )}
 
       {/* FAQ Section */}
       <section className="py-16 bg-[#0A0C11]">

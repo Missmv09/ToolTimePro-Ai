@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Demo services
-const demoServices = [
+const demoServicesEn = [
   {
     id: '1',
     name: 'Drain Cleaning',
@@ -87,9 +88,9 @@ function formatTime(time: string): string {
 }
 
 // Format date for display
-function formatDate(dateStr: string): string {
+function formatDate(dateStr: string, locale: string): string {
   const date = new Date(dateStr + 'T00:00:00');
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(locale, {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -117,6 +118,9 @@ const demoBookedSlots = new Set(['10:00', '14:30']);
 
 export default function DemoBookingPage() {
   const t = useTranslations('demo.booking');
+  const tx = useDemoText();
+  const locale = useLocale();
+  const demoServices = tx(demoServicesEn);
   const [step, setStep] = useState<BookingStep>('service');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [booking, setBooking] = useState<BookingData>({
@@ -320,9 +324,9 @@ export default function DemoBookingPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {availableDates.map((date) => {
                   const d = new Date(date + 'T00:00:00');
-                  const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+                  const dayName = d.toLocaleDateString(locale, { weekday: 'short' });
                   const dayNum = d.getDate();
-                  const month = d.toLocaleDateString('en-US', { month: 'short' });
+                  const month = d.toLocaleDateString(locale, { month: 'short' });
                   const isSelected = booking.date === date;
 
                   return (
@@ -564,7 +568,7 @@ export default function DemoBookingPage() {
               {/* Date & Time */}
               <div className="p-6 border-b border-gray-200">
                 <h3 className="text-sm font-medium text-[#5c5c70] mb-2">{t('dateTimeLabel')}</h3>
-                <p className="font-bold text-[#0A0C11]">{formatDate(booking.date)}</p>
+                <p className="font-bold text-[#0A0C11]">{formatDate(booking.date, locale)}</p>
                 <p className="text-[#5c5c70]">{formatTime(booking.time)}</p>
               </div>
 
@@ -639,7 +643,7 @@ export default function DemoBookingPage() {
                 <div className="mb-4">
                   <p className="text-sm text-[#5c5c70]">{t('dateTimeSuccess')}</p>
                   <p className="font-bold text-[#0A0C11]">
-                    {formatDate(booking.date)} at {formatTime(booking.time)}
+                    {formatDate(booking.date, locale)} {t('at')} {formatTime(booking.time)}
                   </p>
                 </div>
                 <div>

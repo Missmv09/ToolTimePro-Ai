@@ -104,13 +104,13 @@ export default function FreeToolsPage() {
               {resourcesOpen && (
                 <div className="absolute top-full left-0 mt-2 w-48 bg-[#12151C] rounded-lg shadow-xl border border-white/10 py-2 z-50">
                   <Link href="/tools" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    🧰 Free Tools
+                    🧰 {t('navFreeTools')}
                   </Link>
                   <Link href="/#demos" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
                     🎮 Demos
                   </Link>
                   <Link href="/compare" className="block px-4 py-2 text-sm text-white/80 hover:bg-[#0A0C11] no-underline">
-                    ⚖️ Compare Plans
+                    ⚖️ {t('navComparePlans')}
                   </Link>
                 </div>
               )}
@@ -145,9 +145,9 @@ export default function FreeToolsPage() {
             <Link href="/pricing" className="text-white/70 font-medium hover:text-white no-underline">{t('pricing')}</Link>
             <div className="border-t border-white/10 pt-2">
               <p className="text-xs text-white/40 uppercase tracking-wide mb-2">{t('resources')}</p>
-              <Link href="/tools" className="block text-white/70 font-medium hover:text-white no-underline py-1">Free Tools</Link>
+              <Link href="/tools" className="block text-white/70 font-medium hover:text-white no-underline py-1">{t('navFreeTools')}</Link>
               <Link href="/#demos" className="block text-white/70 font-medium hover:text-white no-underline py-1">Demos</Link>
-              <Link href="/compare" className="block text-white/70 font-medium hover:text-white no-underline py-1">Compare Plans</Link>
+              <Link href="/compare" className="block text-white/70 font-medium hover:text-white no-underline py-1">{t('navComparePlans')}</Link>
             </div>
             <div className="pt-2 border-t border-white/10">
               <LanguageSwitcher />
@@ -275,7 +275,7 @@ export default function FreeToolsPage() {
             />
           </div>
           <p className="text-white/40 text-sm">
-            © 2026 Task Iguana. All rights reserved.
+            {t('allRights')}
           </p>
         </div>
       </footer>
