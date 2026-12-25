@@ -5,14 +5,15 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Demo jobs for route optimization
-const demoJobs = [
-  { id: 1, customer: 'Martinez Residence', address: '1234 Oak St', time: '8:00 AM', duration: '1.5 hrs', lat: 34.0522, lng: -118.2437, service: 'Lawn Mowing', price: 85 },
-  { id: 2, customer: 'Chen Property', address: '567 Pine Ave', time: '10:00 AM', duration: '2 hrs', lat: 34.0622, lng: -118.2337, service: 'Hedge Trimming', price: 150 },
-  { id: 3, customer: 'Walsh Home', address: '890 Maple Dr', time: '12:30 PM', duration: '1 hr', lat: 34.0422, lng: -118.2137, service: 'Sprinkler Check', price: 75 },
-  { id: 4, customer: 'Thompson Estate', address: '234 Cedar Ln', time: '2:00 PM', duration: '3 hrs', lat: 34.0722, lng: -118.2537, service: 'Full Cleanup', price: 275 },
-  { id: 5, customer: 'Miller Residence', address: '456 Elm St', time: '5:30 PM', duration: '1.5 hrs', lat: 34.0322, lng: -118.1937, service: 'Tree Trimming', price: 180 },
+const demoJobsEn = [
+  { id: 1, customer: 'Maria Santos', address: '1234 Oak St', time: '9:00 AM', duration: '1.5 hrs', lat: 34.0522, lng: -118.2437, service: 'Water Heater Repair', price: 285 },
+  { id: 2, customer: 'Robert Chen', address: '567 Pine Ave', time: '11:00 AM', duration: '1 hr', lat: 34.0622, lng: -118.2337, service: 'Drain Cleaning', price: 150 },
+  { id: 3, customer: 'Jennifer Walsh', address: '890 Maple Dr', time: '12:15 PM', duration: '1 hr', lat: 34.0422, lng: -118.2137, service: 'Leak Repair', price: 175 },
+  { id: 4, customer: 'Mike Thompson', address: '234 Cedar Ln', time: '1:30 PM', duration: '3 hrs', lat: 34.0722, lng: -118.2537, service: 'Water Heater Installation', price: 1850 },
+  { id: 5, customer: 'Sarah Miller', address: '456 Elm St', time: '5:00 PM', duration: '1 hr', lat: 34.0322, lng: -118.1937, service: 'Toilet Repair', price: 165 },
 ];
 
 // Optimized order (simulated better route)
@@ -26,6 +27,8 @@ const routeStats = {
 
 export default function RouteOptimizationDemo() {
   const t = useTranslations('demo.routeOptimization');
+  const tx = useDemoText();
+  const demoJobs = tx(demoJobsEn);
   const [isOptimized, setIsOptimized] = useState(false);
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [selectedJob, setSelectedJob] = useState<typeof demoJobs[0] | null>(null);
@@ -72,7 +75,7 @@ export default function RouteOptimizationDemo() {
       <div className="bg-gradient-to-r from-[#1FE3C4] to-[#e6991a] text-[#0A0C11] py-3 px-4 text-center font-semibold">
         <span className="mr-2">🗺️</span>
         {t('demoBanner')} —
-        <Link href="/auth/signup?plan=elite" className="underline ml-1 font-bold">
+        <Link href="/auth/signup?plan=elite" className="underline ml-1 font-bold text-[#0A0C11] hover:text-[#0A0C11]">
           {t('getElitePlan')}
         </Link>
         {' '}{t('forRouteOptimization')}
@@ -104,7 +107,7 @@ export default function RouteOptimizationDemo() {
 
       <div className="max-w-6xl mx-auto px-4 py-12">
         {/* Stats Comparison */}
-        <div className="grid md:grid-cols-3 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
           {/* Before Card */}
           <div className={`bg-white rounded-2xl p-6 border-2 transition-all ${!isOptimized ? 'border-red-200 shadow-lg' : 'border-gray-200 opacity-60'}`}>
             <div className="flex items-center gap-2 mb-4">
@@ -173,12 +176,12 @@ export default function RouteOptimizationDemo() {
         </div>
 
         {/* Main Demo Area */}
-        <div className="grid lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Map Visualization */}
           <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
             <div className="bg-[#0A0C11] text-white p-4 flex justify-between items-center">
-              <h3 className="font-bold">{t('routeMap')}</h3>
-              <span className="text-sm text-white/60">Los Angeles Area</span>
+              <h3 className="font-bold text-white">{t('routeMap')}</h3>
+              <span className="text-sm text-white/60">{tx('Los Angeles Area')}</span>
             </div>
 
             {/* Simulated Map */}
@@ -372,7 +375,7 @@ export default function RouteOptimizationDemo() {
 
             {/* Daily Summary */}
             <div className="mt-6 bg-[#0A0C11] rounded-xl p-4 text-white">
-              <h4 className="font-semibold mb-3">{t('dailySummary')}</h4>
+              <h4 className="font-semibold mb-3 text-white">{t('dailySummary')}</h4>
               <div className="grid grid-cols-3 gap-4 text-center">
                 <div>
                   <div className="text-2xl font-bold">{currentJobs.length}</div>
@@ -385,7 +388,7 @@ export default function RouteOptimizationDemo() {
                   <div className="text-xs text-white/60">{t('revenue')}</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold">9 hrs</div>
+                  <div className="text-2xl font-bold">{tx('9 hrs')}</div>
                   <div className="text-xs text-white/60">{t('workTime')}</div>
                 </div>
               </div>
@@ -402,7 +405,7 @@ export default function RouteOptimizationDemo() {
             <h2 className="text-3xl font-bold text-[#0A0C11]">{t('fitMoreJobs')}</h2>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {['⛽', '⏱️', '🌍', '😊', '📱', '🔄'].map((icon, index) => (
               <div key={index} className="bg-white rounded-xl p-6 border border-gray-100 hover:border-[#1FE3C4] hover:shadow-lg transition-all">
                 <div className="w-12 h-12 bg-[#fef3d6] rounded-xl flex items-center justify-center text-2xl mb-4">
@@ -424,7 +427,7 @@ export default function RouteOptimizationDemo() {
             <h2 className="text-3xl font-bold text-[#0A0C11]">{t('smarterTitle')}</h2>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[0, 1, 2, 3].map((index) => (
               <div key={index} className="bg-white rounded-xl p-6 border border-gray-100 hover:border-[#1FE3C4] hover:shadow-lg transition-all">
                 <div className="flex items-start gap-4">
@@ -445,7 +448,7 @@ export default function RouteOptimizationDemo() {
 
         {/* CTA Section */}
         <div className="mt-16 bg-gradient-to-r from-[#0A0C11] to-[#2d2d44] rounded-2xl p-10 text-center text-white">
-          <h2 className="text-3xl font-bold mb-4">{t('ctaTitle')}</h2>
+          <h2 className="text-3xl font-bold mb-4 text-white">{t('ctaTitle')}</h2>
           <p className="text-white/70 mb-8 max-w-xl mx-auto">
             {t('ctaDescription')}
           </p>

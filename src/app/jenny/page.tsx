@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { localize } from '@/lib/site-text/localize';
+import jennyEs from '@/lib/site-text/jenny.es.json';
 
 // Jenny's capabilities
-const jennyFeatures = [
+const jennyFeaturesEn = [
   {
     id: 'answers',
     name: 'Jenny Answers',
@@ -19,9 +21,9 @@ const jennyFeatures = [
       'Captures name, phone, address, and service details',
       'Books appointments directly into your calendar',
       'Works on your own number — or a new one in seconds',
-      'Speaks English and Spanish fluently',
+      'Talks to customers in English or Spanish',
     ],
-    stats: { value: '100%', label: 'Calls Answered' },
+    stats: { value: '24/7', label: 'Call Answering' },
     demoLink: '/demo/phone-receptionist',
     color: 'from-green-500 to-emerald-600',
   },
@@ -38,8 +40,8 @@ const jennyFeatures = [
       'Market rate pricing guidance',
       'E-signature ready quotes',
     ],
-    stats: { value: '3x', label: 'Faster Quotes' },
-    demoLink: '/dashboard/smart-quote',
+    stats: { value: '3', label: 'Ways to Start a Quote' },
+    demoLink: '/demo/smart-quote',
     color: 'from-blue-500 to-indigo-600',
   },
   {
@@ -55,7 +57,7 @@ const jennyFeatures = [
       'Tracks review metrics and trends',
       'Boosts your Google ranking',
     ],
-    stats: { value: '5x', label: 'More Reviews' },
+    stats: { value: 'SMS', label: 'Review Requests' },
     demoLink: '/demo/reviews',
     color: 'from-yellow-500 to-orange-500',
   },
@@ -81,15 +83,15 @@ const jennyFeatures = [
     name: 'Jenny Compliance',
     icon: '⚖️',
     tagline: 'Stay legal, stay protected',
-    description: 'Get instant answers to California labor law questions. Jenny knows wage rules, break requirements, AB5 classification, and more.',
+    description: 'Get answers to labor law questions for CA, TX, FL, NY, and IL. Jenny knows wage rules, break requirements, worker classification, and more.',
     capabilities: [
-      'California labor law guidance',
+      'Labor law guidance for five states',
       'Wage and overtime calculations',
       'Meal and rest break compliance',
-      'Worker classification (AB5) help',
+      'Worker classification help, including AB5',
       'Final pay requirements',
     ],
-    stats: { value: '100+', label: 'Compliance Topics' },
+    stats: { value: '5', label: 'States Covered' },
     demoLink: '/demo/shield',
     color: 'from-red-500 to-rose-600',
   },
@@ -106,15 +108,15 @@ const jennyFeatures = [
       'Tailored to your industry',
       'Ready in minutes, not days',
     ],
-    stats: { value: '<5min', label: 'Setup Time' },
+    stats: { value: '14', label: 'Days Free, No Card' },
     demoLink: '/auth/signup',
     color: 'from-teal-500 to-cyan-500',
   },
 ];
 
 // Comparison with competitors
-const competitorComparison = [
-  { feature: '24/7 Phone Receptionist', jenny: true, jobber: '$349+/mo extra', housecall: 'Paid add-on, English only' },
+const competitorComparisonEn = [
+  { feature: '24/7 Phone Receptionist', jenny: true, jobber: '$99/mo extra', housecall: 'Paid add-on, English only' },
   { feature: 'Two-Way SMS Inbox + Auto-Reply', jenny: true, jobber: 'Limited', housecall: 'Inbox only, no auto-reply' },
   { feature: 'Missed-Call Text-Back', jenny: true, jobber: false, housecall: false },
   { feature: 'Customer Win-Back Campaigns', jenny: true, jobber: false, housecall: 'Paid marketing add-on' },
@@ -124,10 +126,13 @@ const competitorComparison = [
   { feature: 'Compliance Assistant', jenny: true, jobber: false, housecall: false },
   { feature: 'Voice-to-Quote', jenny: true, jobber: false, housecall: false },
   { feature: 'Photo Quote Analysis', jenny: true, jobber: false, housecall: false },
-  { feature: 'Bilingual Support', jenny: true, jobber: 'Limited', housecall: false },
+  { feature: 'English and Spanish', jenny: true, jobber: 'Limited', housecall: false },
 ];
 
 export default function JennyPage() {
+  const dictionary = useLocale() === 'es' ? jennyEs : null;
+  const jennyFeatures = localize(jennyFeaturesEn, dictionary);
+  const competitorComparison = localize(competitorComparisonEn, dictionary);
   const [activeFeature, setActiveFeature] = useState(jennyFeatures[0]);
   const t = useTranslations('misc.jenny');
 
@@ -156,7 +161,7 @@ export default function JennyPage() {
                 {t('badge')}
               </div>
 
-              <h1 className="text-5xl lg:text-6xl font-extrabold mb-6 leading-tight">
+              <h1 className="text-5xl lg:text-6xl font-extrabold mb-6 leading-tight text-white">
                 {t('heroTitle')} <span className="text-[#1FE3C4]">Jenny</span>
               </h1>
 
@@ -235,7 +240,7 @@ export default function JennyPage() {
               <div className="text-gray-500 mt-1">{t('jennyLiteIncluded')}</div>
             </div>
             <div>
-              <div className="text-4xl font-bold text-[#0A0C11]">18x</div>
+              <div className="text-4xl font-bold text-[#0A0C11]">$49</div>
               <div className="text-gray-500 mt-1">{t('cheaperThanJobber')}</div>
             </div>
           </div>
@@ -281,7 +286,7 @@ export default function JennyPage() {
               <div className="flex items-center gap-4 mb-4">
                 <div className="text-5xl">{activeFeature.icon}</div>
                 <div>
-                  <h3 className="text-3xl font-bold">{activeFeature.name}</h3>
+                  <h3 className="text-3xl font-bold text-white">{activeFeature.name}</h3>
                   <p className="text-white/80 text-lg">{activeFeature.tagline}</p>
                 </div>
                 <div className="ml-auto text-right">

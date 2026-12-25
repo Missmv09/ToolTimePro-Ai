@@ -8,8 +8,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
 
 export const metadata: Metadata = {
-  title: 'Task Iguana | AI-Powered Field Service Management',
-  description: 'AI-powered FSM for HVAC, plumbing, electrical, landscaping, and roofing contractors. Jenny AI dispatch, Spanish language support, mobile app — starting at $49/month.',
+  title: 'Task Iguana | Meet Jenny, your business partner',
+  description: 'Field service software for plumbing, electrical, HVAC, and painting contractors. Scheduling, quotes, invoices, and a crew app, with Jenny, your business partner. Starting at $49/month.',
 };
 
 export default async function RootLayout({

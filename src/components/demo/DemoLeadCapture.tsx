@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { GROWTH_EVENTS, readAttribution, trackEvent } from '@/lib/analytics';
 import { useLocale, useTranslations } from 'next-intl';
 import { Mail, X, CheckCircle } from 'lucide-react';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 interface DemoLeadCaptureProps {
   featureName: string;
@@ -12,6 +13,7 @@ interface DemoLeadCaptureProps {
 
 export default function DemoLeadCapture({ featureName, source }: DemoLeadCaptureProps) {
   const t = useTranslations('demo.common.leadCapture');
+  const tx = useDemoText();
 
   const locale = useLocale();
   const [open, setOpen] = useState(false);
@@ -60,7 +62,7 @@ export default function DemoLeadCapture({ featureName, source }: DemoLeadCapture
     <>
       <div className="bg-white rounded-xl border border-gray-200 p-6 mb-8 text-center">
         <p className="text-sm text-[#5c5c70] mb-3">
-          {t('teaser', { feature: featureName })}
+          {t('teaser', { feature: tx(featureName) })}
         </p>
         <button
           onClick={() => {
@@ -91,7 +93,7 @@ export default function DemoLeadCapture({ featureName, source }: DemoLeadCapture
               <X size={20} />
             </button>
             <h3 className="text-lg font-bold text-[#0A0C11] mb-1">
-              {t('modalTitle', { feature: featureName })}
+              {t('modalTitle', { feature: tx(featureName) })}
             </h3>
             <p className="text-sm text-[#5c5c70] mb-4">{t('modalDesc')}</p>
 

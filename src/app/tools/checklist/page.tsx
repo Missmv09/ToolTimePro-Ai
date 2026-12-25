@@ -179,7 +179,7 @@ export default function ChecklistPage() {
 
         {/* CTA */}
         <div className="bg-gradient-to-r from-[#0A0C11] to-[#2d2d44] rounded-xl p-8 text-center text-white print:hidden">
-          <h3 className="text-xl font-bold mb-2">{t('getProtection')}</h3>
+          <h3 className="text-xl font-bold mb-2 text-white">{t('getProtection')}</h3>
           <p className="text-gray-300 mb-6">{t('ctaText')}</p>
           <Link
             href="/auth/signup"

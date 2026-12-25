@@ -5,25 +5,10 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Industry options with default content
-const industryOptions = [
-  {
-    id: 'landscaping',
-    name: 'Landscaping',
-    icon: '🌿',
-    heroImage: 'https://images.unsplash.com/photo-1558904541-efa843a96f01?w=1200&q=80',
-    defaultServices: ['Lawn Mowing', 'Tree Trimming', 'Hedge Shaping', 'Yard Cleanup', 'Irrigation Repair'],
-    defaultTagline: 'Beautiful Lawns, Happy Customers',
-  },
-  {
-    id: 'cleaning',
-    name: 'House Cleaning',
-    icon: '🧹',
-    heroImage: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=1200&q=80',
-    defaultServices: ['Deep Cleaning', 'Regular Cleaning', 'Move-In/Move-Out', 'Office Cleaning', 'Window Washing'],
-    defaultTagline: 'Spotless Homes, Every Time',
-  },
+const industryOptionsEn = [
   {
     id: 'plumbing',
     name: 'Plumbing',
@@ -41,6 +26,14 @@ const industryOptions = [
     defaultTagline: 'Powering Your Home Safely',
   },
   {
+    id: 'hvac',
+    name: 'HVAC',
+    icon: '❄️',
+    heroImage: 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=1200&q=80',
+    defaultServices: ['AC Repair', 'Furnace Service', 'Duct Cleaning', 'System Installation', 'Maintenance Plans'],
+    defaultTagline: 'Comfort in Every Season',
+  },
+  {
     id: 'painting',
     name: 'Painting',
     icon: '🎨',
@@ -49,20 +42,28 @@ const industryOptions = [
     defaultTagline: 'Color Your World Beautiful',
   },
   {
+    id: 'landscaping',
+    name: 'Landscaping',
+    icon: '🌿',
+    heroImage: 'https://images.unsplash.com/photo-1558904541-efa843a96f01?w=1200&q=80',
+    defaultServices: ['Lawn Mowing', 'Tree Trimming', 'Hedge Shaping', 'Yard Cleanup', 'Irrigation Repair'],
+    defaultTagline: 'Beautiful Lawns, Happy Customers',
+  },
+  {
+    id: 'cleaning',
+    name: 'House Cleaning',
+    icon: '🧹',
+    heroImage: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=1200&q=80',
+    defaultServices: ['Deep Cleaning', 'Regular Cleaning', 'Move-In/Move-Out', 'Office Cleaning', 'Window Washing'],
+    defaultTagline: 'Spotless Homes, Every Time',
+  },
+  {
     id: 'pool',
     name: 'Pool Service',
     icon: '🏊',
     heroImage: 'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?w=1200&q=80',
     defaultServices: ['Weekly Cleaning', 'Chemical Balancing', 'Filter Repair', 'Pump Service', 'Pool Opening/Closing'],
     defaultTagline: 'Crystal Clear Pools Year-Round',
-  },
-  {
-    id: 'hvac',
-    name: 'HVAC',
-    icon: '❄️',
-    heroImage: 'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=1200&q=80',
-    defaultServices: ['AC Repair', 'Furnace Service', 'Duct Cleaning', 'System Installation', 'Maintenance Plans'],
-    defaultTagline: 'Comfort in Every Season',
   },
   {
     id: 'detailing',
@@ -75,7 +76,7 @@ const industryOptions = [
 ];
 
 // Color scheme options
-const colorSchemes = [
+const colorSchemesEn = [
   { id: 'navy-gold', name: 'Navy & Gold', primary: '#1e3a5f', secondary: '#d4af37', bg: '#f8f9fa' },
   { id: 'green-cream', name: 'Forest Green', primary: '#2d5a27', secondary: '#8bc34a', bg: '#f5f7f2' },
   { id: 'blue-orange', name: 'Blue & Orange', primary: '#1976d2', secondary: '#ff9800', bg: '#fafafa' },
@@ -85,7 +86,7 @@ const colorSchemes = [
 ];
 
 // Demo testimonials
-const demoTestimonials = [
+const demoTestimonialsEn = [
   { name: 'John M.', text: 'Best service in town! They were on time and did an amazing job.', rating: 5 },
   { name: 'Sarah K.', text: 'Professional, affordable, and friendly. Highly recommend!', rating: 5 },
   { name: 'Mike R.', text: 'Been using them for years. Always reliable and great quality.', rating: 5 },
@@ -93,6 +94,10 @@ const demoTestimonials = [
 
 export default function WebsiteDemoPage() {
   const t = useTranslations('demo.website');
+  const tx = useDemoText();
+  const industryOptions = tx(industryOptionsEn);
+  const colorSchemes = tx(colorSchemesEn);
+  const demoTestimonials = tx(demoTestimonialsEn);
   // Step state
   const [currentStep, setCurrentStep] = useState(1);
 
@@ -152,7 +157,7 @@ export default function WebsiteDemoPage() {
           <div className="w-3 h-3 rounded-full bg-green-500"></div>
         </div>
         <div className="flex-1 bg-gray-700 rounded px-3 py-1 text-sm text-gray-300 text-center">
-          www.{displayName.toLowerCase().replace(/\s+/g, '')}.com
+          www.{displayName.normalize('NFD').replace(/[^\w]+/g, '').toLowerCase()}.com
         </div>
       </div>
 
@@ -165,11 +170,11 @@ export default function WebsiteDemoPage() {
         >
           <div className="text-white font-bold text-xl">{displayName}</div>
           <div className={`flex gap-6 text-white/90 text-sm ${previewMode === 'mobile' ? 'hidden' : ''}`}>
-            <span className="hover:text-white cursor-pointer">Home</span>
-            <span className="hover:text-white cursor-pointer">Services</span>
-            <span className="hover:text-white cursor-pointer">About</span>
-            <span className="hover:text-white cursor-pointer">Reviews</span>
-            <span className="hover:text-white cursor-pointer">Contact</span>
+            <span className="hover:text-white cursor-pointer">{tx('Home')}</span>
+            <span className="hover:text-white cursor-pointer">{tx('Services')}</span>
+            <span className="hover:text-white cursor-pointer">{tx('About')}</span>
+            <span className="hover:text-white cursor-pointer">{tx('Reviews')}</span>
+            <span className="hover:text-white cursor-pointer">{tx('Contact')}</span>
           </div>
           <a
             href="#"
@@ -190,8 +195,7 @@ export default function WebsiteDemoPage() {
           <div className="relative z-10 h-full flex flex-col justify-center px-8">
             <h1 className="text-3xl md:text-5xl font-bold text-white mb-4">{displayTagline}</h1>
             <p className="text-white/80 text-lg mb-6 max-w-xl">
-              Professional {selectedIndustry.name.toLowerCase()} services you can trust.
-              Serving the local community with quality work and fair prices.
+              {t('previewIntro', { trade: selectedIndustry.name === 'HVAC' ? 'HVAC' : selectedIndustry.name.toLowerCase() })}
             </p>
             <div className="flex gap-4">
               <button
@@ -235,7 +239,7 @@ export default function WebsiteDemoPage() {
             className="text-2xl font-bold mb-8 text-center"
             style={{ color: selectedColorScheme.primary }}
           >
-            Our Services
+            {tx('Our Services')}
           </h2>
           <div className={`grid ${previewMode === 'mobile' ? 'grid-cols-1' : 'grid-cols-3'} gap-4`}>
             {displayServices.slice(0, 6).map((service, index) => (
@@ -251,7 +255,7 @@ export default function WebsiteDemoPage() {
                 </div>
                 <h3 className="font-semibold text-gray-900 mb-2">{service}</h3>
                 <p className="text-sm text-gray-600">
-                  Professional {service.toLowerCase()} service with attention to detail.
+                  {t('previewService', { service: service.toLowerCase() })}
                 </p>
               </div>
             ))}
@@ -263,9 +267,9 @@ export default function WebsiteDemoPage() {
           className="py-12 px-8 text-center text-white"
           style={{ backgroundColor: selectedColorScheme.primary }}
         >
-          <h2 className="text-2xl font-bold mb-4">{t('readyToGetStarted')}</h2>
+          <h2 className="text-2xl font-bold mb-4 text-white">{t('readyToGetStarted')}</h2>
           <p className="text-white/80 mb-6 max-w-xl mx-auto">
-            Request a free quote today and see why we&apos;re the top-rated {selectedIndustry.name.toLowerCase()} service in the area.
+            {t('previewCta', { trade: selectedIndustry.name === 'HVAC' ? 'HVAC' : selectedIndustry.name.toLowerCase() })}
           </p>
           <button
             className="px-8 py-4 rounded-lg font-bold text-lg"
@@ -315,11 +319,11 @@ export default function WebsiteDemoPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-xl">📧</span>
-                  <span className="text-gray-700">{email || `info@${displayName.toLowerCase().replace(/\s+/g, '')}.com`}</span>
+                  <span className="text-gray-700">{email || `info@${displayName.normalize('NFD').replace(/[^\w]+/g, '').toLowerCase()}.com`}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-xl">📍</span>
-                  <span className="text-gray-700">{address || 'Serving the Greater Metro Area'}</span>
+                  <span className="text-gray-700">{address || tx('Serving the Greater Metro Area')}</span>
                 </div>
               </div>
             </div>
@@ -328,18 +332,18 @@ export default function WebsiteDemoPage() {
               <div className="space-y-3">
                 <input
                   type="text"
-                  placeholder="Your Name"
+                  placeholder={tx('Your Name')}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg"
                   disabled
                 />
                 <input
                   type="tel"
-                  placeholder="Phone Number"
+                  placeholder={tx('Phone Number')}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg"
                   disabled
                 />
                 <textarea
-                  placeholder="How can we help?"
+                  placeholder={tx('How can we help?')}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg h-20"
                   disabled
                 />
@@ -360,8 +364,8 @@ export default function WebsiteDemoPage() {
           style={{ backgroundColor: selectedColorScheme.primary }}
         >
           <p className="font-bold text-white mb-2">{displayName}</p>
-          <p>&copy; {new Date().getFullYear()} {displayName}. All rights reserved.</p>
-          <p className="mt-2 text-white/60">Powered by Task Iguana</p>
+          <p>&copy; {new Date().getFullYear()} {displayName}. {tx('All rights reserved.')}</p>
+          <p className="mt-2 text-white/60">{tx('Powered by Task Iguana')}</p>
         </footer>
       </div>
     </div>
@@ -393,7 +397,7 @@ export default function WebsiteDemoPage() {
             {[1, 2, 3].map((step) => (
               <div key={step} className="flex items-center">
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center font-bold transition-colors ${
+                  className={`w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center font-bold transition-colors ${
                     currentStep >= step
                       ? 'bg-gold-500 text-navy-900'
                       : 'bg-gray-200 text-gray-500'
@@ -401,11 +405,11 @@ export default function WebsiteDemoPage() {
                 >
                   {step}
                 </div>
-                <span className={`ml-2 font-medium ${currentStep >= step ? 'text-navy-500' : 'text-gray-400'}`}>
+                <span className={`ml-2 hidden sm:inline font-medium ${currentStep >= step ? 'text-navy-500' : 'text-gray-400'}`}>
                   {step === 1 ? t('stepIndustry') : step === 2 ? t('stepDetails') : t('stepPreview')}
                 </span>
                 {step < 3 && (
-                  <div className={`w-12 h-1 mx-4 rounded ${currentStep > step ? 'bg-gold-500' : 'bg-gray-200'}`}></div>
+                  <div className={`w-10 sm:w-12 h-1 mx-3 sm:mx-4 rounded ${currentStep > step ? 'bg-gold-500' : 'bg-gray-200'}`}></div>
                 )}
               </div>
             ))}
@@ -418,7 +422,7 @@ export default function WebsiteDemoPage() {
             <h2 className="text-2xl font-bold text-navy-500 mb-2 text-center">{t('whatTypeBusiness')}</h2>
             <p className="text-gray-600 mb-8 text-center">{t('customizeDemo')}</p>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
               {industryOptions.map((industry) => (
                 <button
                   key={industry.id}
@@ -465,7 +469,7 @@ export default function WebsiteDemoPage() {
                   type="text"
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder={`e.g., ${selectedIndustry.name} Pro`}
+                  placeholder={`${t('example')} ${selectedIndustry.name} Pro`}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
                 />
               </div>
@@ -483,7 +487,7 @@ export default function WebsiteDemoPage() {
               </div>
 
               {/* Phone & Email */}
-              <div className="grid md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">{t('phoneNumber')}</label>
                   <input
@@ -513,7 +517,7 @@ export default function WebsiteDemoPage() {
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Serving San Jose and surrounding areas"
+                  placeholder={tx('Serving San Jose and surrounding areas')}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
                 />
               </div>
@@ -540,7 +544,7 @@ export default function WebsiteDemoPage() {
                 <div className="flex gap-2">
                   <input
                     type="text"
-                    placeholder="Add a service..."
+                    placeholder={tx('Add a service...')}
                     className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && e.currentTarget.value) {
@@ -633,7 +637,7 @@ export default function WebsiteDemoPage() {
                       previewMode === 'desktop' ? 'bg-white shadow-sm' : 'text-gray-600'
                     }`}
                   >
-                    🖥️ Desktop
+                    {tx('🖥️ Desktop')}
                   </button>
                   <button
                     onClick={() => setPreviewMode('mobile')}
@@ -641,13 +645,13 @@ export default function WebsiteDemoPage() {
                       previewMode === 'mobile' ? 'bg-white shadow-sm' : 'text-gray-600'
                     }`}
                   >
-                    📱 Mobile
+                    {tx('📱 Mobile')}
                   </button>
                 </div>
               </div>
 
               <Link
-                href="/auth/register"
+                href="/auth/signup"
                 className="px-6 py-2 bg-gold-500 hover:bg-gold-600 text-navy-900 font-semibold rounded-lg transition-colors"
               >
                 {t('getThisWebsite')}
@@ -661,23 +665,23 @@ export default function WebsiteDemoPage() {
 
             {/* CTA Section */}
             <div className="mt-8 bg-gradient-to-r from-navy-500 to-navy-600 rounded-xl p-8 text-center text-white">
-              <h2 className="text-2xl font-bold mb-3">{t('loveWhatYouSee')}</h2>
+              <h2 className="text-2xl font-bold mb-3 text-white">{t('loveWhatYouSee')}</h2>
               <p className="text-white/80 mb-6 max-w-xl mx-auto">
                 {t('ctaDescription')}
               </p>
               <div className="flex flex-wrap justify-center gap-4">
                 <Link
-                  href="/auth/register"
+                  href="/auth/signup"
                   className="px-8 py-3 bg-gold-500 hover:bg-gold-600 text-navy-900 font-semibold rounded-lg transition-colors"
                 >
                   {t('startFreeTrial')}
                 </Link>
-                <Link
-                  href="/#get-started"
+                <a
+                  href="mailto:support@taskiguana.com?subject=Task%20Iguana%20demo%20call"
                   className="px-8 py-3 border-2 border-white text-white hover:bg-white/10 font-semibold rounded-lg transition-colors"
                 >
                   {t('scheduleDemoCall')}
-                </Link>
+                </a>
               </div>
               <p className="text-white/60 text-sm mt-4">{t('ctaFootnote')}</p>
             </div>

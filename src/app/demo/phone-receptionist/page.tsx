@@ -5,36 +5,37 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Demo call scenarios
-const demoScenarios = [
+const demoScenariosEn = [
   {
     id: 'new-quote',
     name: 'New Quote Request',
     icon: '💰',
-    description: 'Customer calling for a landscaping quote',
+    description: 'Customer calling about a water heater',
     transcript: [
-      { speaker: 'ai', text: "Thank you for calling Green Valley Landscaping! I'm your AI assistant. How can I help you today?" },
-      { speaker: 'customer', text: "Hi, I need a quote for lawn mowing service. My yard is about half an acre." },
-      { speaker: 'ai', text: "I'd be happy to help you get a quote for lawn mowing! A half-acre yard - that's a nice size. Let me gather a few details. What's your name?" },
-      { speaker: 'customer', text: "It's Sarah Johnson." },
-      { speaker: 'ai', text: "Great, Sarah! And what's the best phone number to reach you?" },
-      { speaker: 'customer', text: "555-123-4567" },
+      { speaker: 'ai', text: "Thank you for calling Blue Oak Plumbing! I'm Jenny, the automated assistant. How can I help you today?" },
+      { speaker: 'customer', text: "Hi, my water heater isn't heating. What does it cost to fix?" },
+      { speaker: 'ai', text: "I can help with that. Our standard water heater repair is $285, and the plumber confirms the price before starting. Let me gather a few details. What's your name?" },
+      { speaker: 'customer', text: "It's Maria Santos." },
+      { speaker: 'ai', text: "Thanks, Maria! And what's the best phone number to reach you?" },
+      { speaker: 'customer', text: "555-234-5678" },
       { speaker: 'ai', text: "Perfect. What's the address of the property that needs service?" },
-      { speaker: 'customer', text: "1234 Oak Street in Riverside" },
-      { speaker: 'ai', text: "Got it - 1234 Oak Street, Riverside. For a half-acre lawn mowing, our typical range is $65-85 depending on obstacles and terrain. Would you like me to schedule a free on-site estimate? We have availability tomorrow afternoon or Thursday morning." },
+      { speaker: 'customer', text: "1234 Oak Street in Los Angeles" },
+      { speaker: 'ai', text: "Got it: 1234 Oak Street, Los Angeles. We have openings tomorrow afternoon or Thursday morning. Which works better?" },
       { speaker: 'customer', text: "Thursday morning works for me." },
-      { speaker: 'ai', text: "Excellent! I've scheduled your free estimate for Thursday at 9:00 AM. You'll receive a text confirmation shortly. Is there anything else I can help you with today?" },
+      { speaker: 'ai', text: "You're booked for Thursday at 9:00 AM. You'll receive a text confirmation shortly. Is there anything else I can help you with today?" },
       { speaker: 'customer', text: "No, that's all. Thanks!" },
-      { speaker: 'ai', text: "Thank you for choosing Green Valley Landscaping! We'll see you Thursday. Have a great day!" },
+      { speaker: 'ai', text: "Thank you for choosing Blue Oak Plumbing! We'll see you Thursday. Have a great day!" },
     ],
     leadCaptured: {
-      name: 'Sarah Johnson',
-      phone: '555-123-4567',
-      address: '1234 Oak Street, Riverside',
-      service: 'Lawn Mowing',
-      notes: 'Half acre property, scheduled estimate Thursday 9 AM',
-      estimatedValue: '$65-85/service',
+      name: 'Maria Santos',
+      phone: '555-234-5678',
+      address: '1234 Oak Street, Los Angeles',
+      service: 'Water Heater Repair',
+      notes: 'No hot water. Visit booked for Thursday 9 AM',
+      estimatedValue: '$285',
     },
   },
   {
@@ -43,26 +44,26 @@ const demoScenarios = [
     icon: '🚨',
     description: 'Urgent plumbing call at 2 AM',
     transcript: [
-      { speaker: 'ai', text: "Thank you for calling ProFix Plumbing. Our office is currently closed, but I can help with emergencies. Is this an urgent situation?" },
+      { speaker: 'ai', text: "Thank you for calling Blue Oak Plumbing. I'm Jenny, the automated assistant. Our office is closed right now, but I can help with emergencies. Is this urgent?" },
       { speaker: 'customer', text: "Yes! I have a burst pipe in my basement. There's water everywhere!" },
-      { speaker: 'ai', text: "I understand this is an emergency. First, can you locate your main water shut-off valve and turn it off to stop the flooding? It's usually near the water meter or where the main line enters your home." },
+      { speaker: 'ai', text: "I understand this is an emergency. First, can you find your main water shut-off valve and turn it off to stop the flooding? It's usually near the water meter or where the main line enters your home." },
       { speaker: 'customer', text: "Okay, I found it. I'm turning it off now." },
-      { speaker: 'ai', text: "Great, that should stop more water from coming in. Now let me get your information so I can dispatch an emergency technician. What's your name?" },
+      { speaker: 'ai', text: "Great, that should stop more water from coming in. Now let me get your information for the on-call plumber. What's your name?" },
       { speaker: 'customer', text: "Mike Rodriguez" },
       { speaker: 'ai', text: "And the address of the emergency?" },
-      { speaker: 'customer', text: "789 Pine Lane, apartment 3B" },
-      { speaker: 'ai', text: "Got it. For after-hours emergencies, there's a $149 dispatch fee plus parts and labor. A technician can be there within 45 minutes. Should I dispatch them now?" },
+      { speaker: 'customer', text: "789 Pine Lane" },
+      { speaker: 'ai', text: "Got it. For after-hours emergencies, there's a $149 dispatch fee plus parts and labor. Should I alert the on-call plumber now?" },
       { speaker: 'customer', text: "Yes, please send someone!" },
-      { speaker: 'ai', text: "I'm dispatching a technician right now. They'll call you from 555-PROFIX within 5 minutes to confirm they're on the way. Keep your phone handy. Is there anything else?" },
+      { speaker: 'ai', text: "I'm alerting the on-call plumber right now. They'll call you back to confirm they're on the way, so keep your phone handy. Is there anything else?" },
       { speaker: 'customer', text: "No, just please hurry!" },
-      { speaker: 'ai', text: "Help is on the way, Mike. The technician will be there soon. Stay safe!" },
+      { speaker: 'ai', text: "Help is on the way, Mike. Stay safe!" },
     ],
     leadCaptured: {
       name: 'Mike Rodriguez',
       phone: 'Caller ID: 555-987-6543',
-      address: '789 Pine Lane, Apt 3B',
+      address: '789 Pine Lane',
       service: 'Emergency - Burst Pipe',
-      notes: 'After-hours emergency, technician dispatched, $149 dispatch fee quoted',
+      notes: 'After-hours emergency, on-call plumber alerted, $149 dispatch fee quoted',
       estimatedValue: '$149 + repair costs',
       priority: 'URGENT',
     },
@@ -71,66 +72,68 @@ const demoScenarios = [
     id: 'booking',
     name: 'Appointment Booking',
     icon: '📅',
-    description: 'Customer scheduling a routine service',
+    description: 'Customer scheduling an HVAC tune-up',
     transcript: [
-      { speaker: 'ai', text: "Hello! Thanks for calling Crystal Clear Pool Service. How can I assist you today?" },
-      { speaker: 'customer', text: "I'd like to schedule my regular pool cleaning." },
-      { speaker: 'ai', text: "Of course! Let me pull up your account. Can I get your name or the phone number on the account?" },
+      { speaker: 'ai', text: "Hello! Thanks for calling Summit Heating & Air. I'm Jenny, the automated assistant. How can I help you today?" },
+      { speaker: 'customer', text: "I'd like to schedule my regular furnace tune-up." },
+      { speaker: 'ai', text: "Of course! Can I get your name or the phone number on the account?" },
       { speaker: 'customer', text: "It's under Thompson, 555-456-7890." },
-      { speaker: 'ai', text: "Perfect, I found your account, Mr. Thompson at 456 Sunset Drive. You're on our bi-weekly service plan. I see your last cleaning was 12 days ago. Would you like to schedule your next regular visit?" },
-      { speaker: 'customer', text: "Yes, and can you also check the filter? It seemed a bit weak last time." },
-      { speaker: 'ai', text: "Absolutely, I'll add a filter inspection note to your appointment. Looking at our schedule, we have availability this Friday afternoon between 2-4 PM, or Monday morning. Which works better?" },
+      { speaker: 'ai', text: "Perfect, I found your account at 456 Sunset Drive. You're on our twice-a-year tune-up plan. Would you like to schedule your winter visit?" },
+      { speaker: 'customer', text: "Yes, and can you also check the filter? The airflow seemed weak last time." },
+      { speaker: 'ai', text: "Absolutely, I'll add a filter check to your appointment. We have openings this Friday afternoon between 2 and 4 PM, or Monday morning. Which works better?" },
       { speaker: 'customer', text: "Friday afternoon is perfect." },
-      { speaker: 'ai', text: "Great! You're booked for Friday between 2-4 PM. Our technician will check the filter and perform the standard cleaning. You'll get a reminder text Thursday evening. Anything else I can help with?" },
+      { speaker: 'ai', text: "Great! You're booked for Friday between 2 and 4 PM. The technician will check the filter and do the standard tune-up. You'll get a reminder text Thursday evening. Anything else I can help with?" },
       { speaker: 'customer', text: "Nope, that's it. Thanks!" },
-      { speaker: 'ai', text: "Thank you, Mr. Thompson! See you Friday. Have a wonderful day!" },
+      { speaker: 'ai', text: "Thank you! See you Friday. Have a wonderful day!" },
     ],
     leadCaptured: {
-      name: 'Mr. Thompson',
+      name: 'Thompson',
       phone: '555-456-7890',
       address: '456 Sunset Drive',
-      service: 'Bi-weekly Pool Cleaning + Filter Check',
-      notes: 'Existing customer, scheduled Friday 2-4 PM, filter inspection requested',
-      estimatedValue: 'Recurring customer - $120/month',
+      service: 'HVAC Tune-Up + Filter Check',
+      notes: 'Existing customer, scheduled Friday 2-4 PM, filter check requested',
+      estimatedValue: 'Tune-up plan - $180/year',
       existingCustomer: true,
     },
   },
   {
     id: 'spanish',
-    name: 'Cliente en Español',
-    icon: '🇲🇽',
-    description: 'Jenny books a job entirely in Spanish',
+    name: 'Llamada en Español',
+    icon: '🌐',
+    description: 'Jenny answers in the language the caller speaks',
     transcript: [
-      { speaker: 'ai', text: '¡Gracias por llamar a Jardinería Sol! Soy Jenny, la asistente virtual. ¿En qué le puedo ayudar hoy?' },
-      { speaker: 'customer', text: 'Hola, necesito que vengan a cortar el césped de mi jardín.' },
-      { speaker: 'ai', text: '¡Con mucho gusto! ¿Me puede dar su nombre, por favor?' },
-      { speaker: 'customer', text: 'Sí, soy María González.' },
-      { speaker: 'ai', text: 'Perfecto, María. ¿Y cuál es la dirección donde necesita el servicio?' },
-      { speaker: 'customer', text: 'Calle Primavera 482, en Fresno.' },
-      { speaker: 'ai', text: 'Muy bien. Tenemos disponibilidad mañana por la mañana o el jueves por la tarde. ¿Cuál le conviene más?' },
-      { speaker: 'customer', text: 'Mañana en la mañana está bien.' },
-      { speaker: 'ai', text: '¡Listo, María! Su cita para cortar el césped quedó agendada para mañana a las 9:00 AM. Le enviaré una confirmación por mensaje de texto. ¿Algo más en que le pueda ayudar?' },
-      { speaker: 'customer', text: 'No, eso es todo. ¡Muchas gracias!' },
-      { speaker: 'ai', text: '¡Gracias a usted por elegir Jardinería Sol! Nos vemos mañana. ¡Que tenga buen día!' },
+      { speaker: 'ai', text: "¡Gracias por llamar a Pinturas Sol! Soy Jenny, la asistente automatizada. ¿En qué le puedo ayudar hoy?" },
+      { speaker: 'customer', text: "Hola, necesito que me pinten la sala." },
+      { speaker: 'ai', text: "¡Con mucho gusto! ¿Me puede dar su nombre, por favor?" },
+      { speaker: 'customer', text: "Sí, soy María González." },
+      { speaker: 'ai', text: "Perfecto, María. ¿Y cuál es la dirección donde necesita el servicio?" },
+      { speaker: 'customer', text: "Calle Primavera 482, en Fresno." },
+      { speaker: 'ai', text: "Muy bien. Podemos ir a ver la sala y darle un presupuesto mañana por la mañana o el jueves por la tarde. ¿Cuál le conviene más?" },
+      { speaker: 'customer', text: "Mañana en la mañana está bien." },
+      { speaker: 'ai', text: "¡Listo, María! Su visita quedó agendada para mañana a las 9:00 AM. Le enviaré una confirmación por mensaje de texto. ¿Algo más en que le pueda ayudar?" },
+      { speaker: 'customer', text: "No, eso es todo. ¡Muchas gracias!" },
+      { speaker: 'ai', text: "¡Gracias a usted por llamar a Pinturas Sol! Nos vemos mañana. ¡Que tenga buen día!" },
     ],
     leadCaptured: {
       name: 'María González',
       phone: '555-823-4471',
       address: 'Calle Primavera 482, Fresno',
-      service: 'Corte de Césped',
-      notes: 'Cliente en español — cita agendada para mañana 9:00 AM',
-      estimatedValue: '$65-85/visita',
+      service: 'Pintura interior (sala)',
+      notes: 'Llamada en español. Visita agendada para mañana 9:00 AM',
+      estimatedValue: 'Presupuesto por confirmar',
     },
   },
 ];
 
 // Stats for the feature section - icons only, labels come from translations
-const statIcons = ['🌙', '📞', '⚡', '📈'];
-const statValues = ['24/7', '100%', '< 1s', '3x'];
+const statIcons = ['🌙', '🌐', '🎁', '💰'];
+const statValues = ['24/7', '2', '14', '$49'];
 const featureIcons = ['🎯', '🗣️', '📝', '📅', '🚨', '🌐'];
 
 export default function PhoneReceptionistDemo() {
   const t = useTranslations('demo.phoneReceptionist');
+  const tx = useDemoText();
+  const demoScenarios = tx(demoScenariosEn);
   const [selectedScenario, setSelectedScenario] = useState(demoScenarios[0]);
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -189,7 +192,7 @@ export default function PhoneReceptionistDemo() {
       <div className="bg-gradient-to-r from-[#1FE3C4] to-[#e6991a] text-[#0A0C11] py-3 px-4 text-center font-semibold">
         <span className="mr-2">📞</span>
         {t('demoBanner')} —
-        <Link href="/auth/signup?plan=pro" className="underline ml-1 font-bold">
+        <Link href="/auth/signup?plan=pro" className="underline ml-1 font-bold text-[#0A0C11] hover:text-[#0A0C11]">
           {t('getProPlan')}
         </Link>
         {' '}{t('forJennyPro')}
@@ -232,7 +235,7 @@ export default function PhoneReceptionistDemo() {
         </div>
 
         {/* Demo Section */}
-        <div className="grid lg:grid-cols-2 gap-8 mb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
           {/* Phone Simulator */}
           <div>
             <h2 className="text-xl font-bold text-[#0A0C11] mb-4">{t('tryDemoCall')}</h2>
@@ -272,7 +275,7 @@ export default function PhoneReceptionistDemo() {
                   <div className="w-20 h-20 bg-white/10 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl">
                     {selectedScenario.icon}
                   </div>
-                  <h3 className="text-xl font-semibold">{selectedScenario.name}</h3>
+                  <h3 className="text-xl font-semibold text-white">{selectedScenario.name}</h3>
                   <p className="text-white/50 text-sm mt-1">{selectedScenario.description}</p>
 
                   {/* Call Duration */}
@@ -310,7 +313,7 @@ export default function PhoneReceptionistDemo() {
                               : 'bg-[#1FE3C4] text-[#0A0C11] rounded-br-none'
                           }`}>
                             <div className="text-[10px] font-semibold mb-1 opacity-70">
-                              {message.speaker === 'ai' ? '🤖 Jenny Pro' : '👤 Customer'}
+                              {message.speaker === 'ai' ? '🤖 Jenny Pro' : tx('👤 Customer')}
                             </div>
                             {message.text}
                           </div>
@@ -363,7 +366,7 @@ export default function PhoneReceptionistDemo() {
                 <div className="flex items-center gap-3">
                   <span className="text-2xl">{selectedScenario.icon}</span>
                   <div>
-                    <h3 className="font-bold">{t('newLeadCaptured')}</h3>
+                    <h3 className="font-bold text-white">{t('newLeadCaptured')}</h3>
                     <p className="text-white/60 text-sm">{t('viaJennyPro')}</p>
                   </div>
                 </div>
@@ -423,7 +426,7 @@ export default function PhoneReceptionistDemo() {
                   </div>
 
                   <div className="bg-gray-50 rounded-lg p-3">
-                    <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">📝 Notes</p>
+                    <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{tx('📝 Notes')}</p>
                     <p className="text-sm text-gray-700">{selectedScenario.leadCaptured.notes}</p>
                   </div>
                 </div>
@@ -457,7 +460,7 @@ export default function PhoneReceptionistDemo() {
             <h2 className="text-3xl font-bold text-[#0A0C11]">{t('everyCallHandled')}</h2>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {featureIcons.map((icon, index) => (
               <div key={index} className="bg-white rounded-xl p-6 border border-gray-100 hover:border-[#1FE3C4] hover:shadow-lg transition-all">
                 <div className="w-12 h-12 bg-[#fef3d6] rounded-xl flex items-center justify-center text-2xl mb-4">
@@ -470,11 +473,11 @@ export default function PhoneReceptionistDemo() {
           </div>
         </div>
 
-        <DemoLeadCapture featureName="Jenny AI Phone Receptionist" source="phone_receptionist_demo" />
+        <DemoLeadCapture featureName="Jenny Pro Phone Demo" source="phone_receptionist_demo" />
 
         {/* CTA Section */}
         <div className="bg-gradient-to-r from-[#0A0C11] to-[#2d2d44] rounded-2xl p-10 text-center text-white">
-          <h2 className="text-3xl font-bold mb-4">{t('ctaTitle')}</h2>
+          <h2 className="text-3xl font-bold mb-4 text-white">{t('ctaTitle')}</h2>
           <p className="text-white/70 mb-8 max-w-xl mx-auto">
             {t('ctaDescription')}
           </p>
@@ -485,12 +488,12 @@ export default function PhoneReceptionistDemo() {
             >
               {t('getJennyPro')}
             </Link>
-            <Link
-              href="/#get-started"
+            <a
+              href="mailto:support@taskiguana.com?subject=Task%20Iguana%20demo%20call"
               className="border-2 border-white text-white px-8 py-4 rounded-xl font-bold hover:bg-white/10 transition-colors no-underline"
             >
               {t('scheduleDemoCall')}
-            </Link>
+            </a>
           </div>
           <p className="text-white/50 text-sm mt-4">{t('ctaFootnote')}</p>
         </div>

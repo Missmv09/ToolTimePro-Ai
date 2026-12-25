@@ -5,11 +5,12 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Demo data
 const complianceScore = 85;
 
-const demoChecklist = [
+const demoChecklistEn = [
   { id: '1', title: 'Worker Classification', description: 'Ensure all workers are properly classified', status: 'complete', priority: 'high' },
   { id: '2', title: 'I-9 Forms on File', description: 'Verify employment eligibility for all workers', status: 'complete', priority: 'high' },
   { id: '3', title: 'Break Policy Posted', description: 'California meal/rest break requirements posted', status: 'complete', priority: 'medium' },
@@ -18,7 +19,7 @@ const demoChecklist = [
   { id: '6', title: 'Safety Training Records', description: 'Document all safety training completed', status: 'complete', priority: 'low' },
 ];
 
-const demoDocuments = [
+const demoDocumentsEn = [
   { id: '1', name: 'Offer Letter Template', type: 'HR', downloads: 145 },
   { id: '2', name: 'Termination Checklist', type: 'HR', downloads: 89 },
   { id: '3', name: 'I-9 Form Instructions', type: 'Compliance', downloads: 234 },
@@ -27,7 +28,7 @@ const demoDocuments = [
   { id: '6', name: 'Final Pay Calculator', type: 'Tool', downloads: 198 },
 ];
 
-const quizQuestions = [
+const quizQuestionsEn = [
   { question: 'Does the worker set their own hours?', yes: 'contractor', no: 'employee' },
   { question: 'Do you provide the tools/equipment?', yes: 'employee', no: 'contractor' },
   { question: 'Is this an ongoing relationship?', yes: 'employee', no: 'contractor' },
@@ -35,6 +36,10 @@ const quizQuestions = [
 
 export default function ShieldDemoPage() {
   const t = useTranslations('demo.shield');
+  const tx = useDemoText();
+  const demoChecklist = tx(demoChecklistEn);
+  const demoDocuments = tx(demoDocumentsEn);
+  const quizQuestions = tx(quizQuestionsEn);
   const [activeTab, setActiveTab] = useState<'overview' | 'checklist' | 'documents' | 'calculator' | 'quiz'>('overview');
   const [quizStep, setQuizStep] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState<string[]>([]);
@@ -125,13 +130,13 @@ export default function ShieldDemoPage() {
       <div className="max-w-6xl mx-auto px-4 py-8">
         {/* Overview Tab */}
         {activeTab === 'overview' && (
-          <div className="grid lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Compliance Score */}
             <div className="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-6">
               <h2 className="text-xl font-bold text-[#0A0C11] mb-4">{t('complianceScore')}</h2>
-              <div className="flex items-center gap-8">
-                <div className="relative w-40 h-40">
-                  <svg className="w-full h-full transform -rotate-90">
+              <div className="flex flex-col sm:flex-row items-center gap-8">
+                <div className="relative flex-shrink-0 w-40 h-40">
+                  <svg viewBox="0 0 160 160" className="w-full h-full transform -rotate-90">
                     <circle
                       cx="80"
                       cy="80"
@@ -247,7 +252,7 @@ export default function ShieldDemoPage() {
                       item.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                       'bg-gray-100 text-gray-700'
                     }`}>
-                      {item.priority}
+                      {tx(`status:${item.priority}`)}
                     </span>
                   </div>
                 ))}
@@ -285,7 +290,7 @@ export default function ShieldDemoPage() {
                       item.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
                       'bg-gray-100 text-gray-700'
                     }`}>
-                      {item.priority}
+                      {tx(`status:${item.priority}`)}
                     </span>
                     <button className="text-blue-600 text-sm font-medium">{t('learnMore')}</button>
                   </div>
@@ -340,7 +345,7 @@ export default function ShieldDemoPage() {
                   </p>
                   <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6">
                     <p className="text-sm text-yellow-800">
-                      <strong>CA Law Note:</strong> {t('caLawNote')}
+                      <strong>{tx('CA Law Note:')}</strong> {t('caLawNote')}
                     </p>
                   </div>
                   <button
@@ -420,7 +425,7 @@ export default function ShieldDemoPage() {
 
               <div className="mt-6 bg-red-50 border border-red-200 rounded-xl p-4">
                 <p className="text-sm text-red-800">
-                  <strong>CA Law:</strong> {t('caLawFinalPay')}
+                  <strong>{tx('CA Law:')}</strong> {t('caLawFinalPay')}
                 </p>
               </div>
             </div>
@@ -434,7 +439,7 @@ export default function ShieldDemoPage() {
               <h2 className="font-bold text-[#0A0C11]">{t('hrDocLibrary')}</h2>
               <p className="text-sm text-gray-500">{t('hrDocLibraryDesc')}</p>
             </div>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4">
               {demoDocuments.map((doc) => (
                 <div key={doc.id} className="border border-gray-200 rounded-xl p-4 hover:border-[#1FE3C4] hover:shadow-md transition-all cursor-pointer">
                   <div className="flex items-start gap-3">
@@ -460,7 +465,7 @@ export default function ShieldDemoPage() {
 
         {/* Bottom CTA */}
         <div className="mt-8 bg-gradient-to-r from-[#0A0C11] to-[#2d2d4a] rounded-2xl p-8 text-center text-white">
-          <h2 className="text-2xl font-bold mb-4">{t('protectBusiness')}</h2>
+          <h2 className="text-2xl font-bold mb-4 text-white">{t('protectBusiness')}</h2>
           <p className="text-white/80 mb-6 max-w-2xl mx-auto">
             {t('protectBusinessDesc')}
           </p>
