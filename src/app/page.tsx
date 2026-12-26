@@ -15,6 +15,9 @@ import { PLAN_MONTHLY_PRICE, PLAN_WORKER_LIMITS } from '@/lib/plan-features';
 // Demo cards that have badge translations
 const demoCardBadgeIndices = new Set([0, 1, 2, 3, 4, 5, 6, 7, 9]);
 
+// Display order for the demo cards: the core platform first, then Jenny.
+const demoCardOrder = [11, 1, 3, 0, 2, 4, 5, 6, 7, 8, 9, 10];
+
 // Non-translatable demo card config
 const demoCardConfig = [
   { icon: '🤖', href: '/jenny' },
@@ -69,20 +72,20 @@ export default function Home() {
 
   // Translated data arrays
   const features = useMemo(() => [
-    { title: t('features_0_title'), description: t('features_0_desc'), badge: '🤖 ' + t('features_0_badge'), highlight: true },
+    { title: t('features_12_title'), description: t('features_12_desc') },
     { title: t('features_1_title'), description: t('features_1_desc'), badge: '💰 ' + t('features_1_badge'), highlight: true },
+    { title: t('features_13_title'), description: t('features_13_desc') },
+    { title: t('features_5_title'), description: t('features_5_desc'), highlight: true },
+    { title: t('features_0_title'), description: t('features_0_desc'), badge: '🤖 ' + t('features_0_badge'), highlight: true },
     { title: t('features_2_title'), description: t('features_2_desc'), badge: '💰 ' + t('features_2_badge'), highlight: true },
     { title: t('features_3_title'), description: t('features_3_desc'), badge: '🌟 ' + t('features_3_badge'), highlight: true },
     { title: t('features_4_title'), description: t('features_4_desc'), badge: '🌟 ' + t('features_4_badge'), highlight: true },
-    { title: t('features_5_title'), description: t('features_5_desc'), highlight: true },
     { title: t('features_6_title'), description: t('features_6_desc'), badge: '🛡️ ' + t('features_6_badge'), highlight: true },
     { title: t('features_7_title'), description: t('features_7_desc'), badge: '🛡️ ' + t('features_7_badge'), highlight: true },
     { title: t('features_8_title'), description: t('features_8_desc'), badge: t('features_8_badge') },
     { title: t('features_9_title'), description: t('features_9_desc'), badge: t('features_9_badge') },
     { title: t('features_10_title'), description: t('features_10_desc') },
     { title: t('features_11_title'), description: t('features_11_desc') },
-    { title: t('features_12_title'), description: t('features_12_desc') },
-    { title: t('features_13_title'), description: t('features_13_desc') },
     { title: t('features_14_title'), description: t('features_14_desc'), badge: '🚐 ' + t('features_14_badge'), highlight: true },
   ], [t]);
 
@@ -92,6 +95,7 @@ export default function Home() {
     description: t(`demoCards_${i}_desc`),
     ...(demoCardBadgeIndices.has(i) ? { badge: t(`demoCards_${i}_badge`) } : {}),
   })), [t]);
+  const orderedDemoCards = demoCardOrder.map((i) => demoCards[i]);
 
   const pricingPlans = useMemo(() => {
     const planKeys = ['starter', 'pro', 'elite'] as const;
@@ -184,10 +188,10 @@ export default function Home() {
           </Link>
 
           <div className={`hidden md:flex items-center gap-6 ${mobileMenuOpen ? 'flex' : ''}`}>
-            <Link href="/jenny" className="ml-6 text-[#1FE3C4] font-semibold text-base hover:text-[#1E7FE0] transition-colors no-underline flex items-center gap-1">
+            <Link href="#features" className="ml-6 text-white/70 font-medium text-base hover:text-white transition-colors no-underline">{t('features')}</Link>
+            <Link href="/jenny" className="text-[#1FE3C4] font-semibold text-base hover:text-[#1E7FE0] transition-colors no-underline flex items-center gap-1 whitespace-nowrap">
               🎧 Jenny
             </Link>
-            <Link href="#features" className="text-white/70 font-medium text-base hover:text-white transition-colors no-underline">{t('features')}</Link>
             <div className="relative">
               <button
                 onClick={() => setIndustriesOpen(!industriesOpen)}
@@ -254,8 +258,8 @@ export default function Home() {
         {/* Mobile menu */}
         {mobileMenuOpen && (
           <div className="md:hidden absolute top-full left-0 right-0 bg-[#12151C] shadow-lg p-6 flex flex-col gap-4">
-            <Link href="/jenny" className="text-[#1FE3C4] font-semibold text-lg hover:text-[#1E7FE0] no-underline flex items-center gap-2">🎧 Jenny</Link>
             <Link href="#features" className="text-white/70 font-medium text-lg hover:text-white no-underline">{t('features')}</Link>
+            <Link href="/jenny" className="text-[#1FE3C4] font-semibold text-lg hover:text-[#1E7FE0] no-underline flex items-center gap-2">🎧 Jenny</Link>
             <Link href="/tools" className="text-white/70 font-medium text-lg hover:text-white no-underline">🧰 {t('freeTools')}</Link>
             <Link href="#demos" className="text-white/70 font-medium text-lg hover:text-white no-underline">Demos</Link>
             <Link href="/pricing" className="text-white/70 font-medium text-lg hover:text-white no-underline">{t('pricing')}</Link>
@@ -517,7 +521,7 @@ export default function Home() {
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {demoCards.map((card, index) => (
+            {orderedDemoCards.map((card, index) => (
               <Link
                 key={index}
                 href={card.href}
