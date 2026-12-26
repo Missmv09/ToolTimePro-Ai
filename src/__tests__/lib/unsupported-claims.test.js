@@ -16,7 +16,7 @@ const files = ['en', 'es'].flatMap((lang) =>
 describe('public pages make no claims we cannot back up', () => {
   it.each(files)('%s', (file) => {
     const claims = read(file).match(
-      /join (hundreds|thousands)|únete a (cientos|miles)|\d+x faster|\d+ veces más rápido|average of \$|promedio de \$|Intuit-certified|testimonial/gi
+      /join (hundreds|thousands)|únete a (cientos|miles)|\d+x faster|\d+ veces más rápido|average of \$|promedio de \$|Intuit-certified|testimonial|win-back|automatic (review )?responses|respuestas automáticas/gi
     );
     expect(claims).toBeNull();
   });

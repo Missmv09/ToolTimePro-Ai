@@ -1720,6 +1720,7 @@ export default function PricingPage() {
           font-weight: 700;
         }
         .jenny-tier-header {
+          padding-right: 2.25rem;
           display: flex;
           justify-content: space-between;
           align-items: center;
@@ -1743,7 +1744,7 @@ export default function PricingPage() {
         .jenny-tier li {
           padding: 0.3rem 0;
           font-size: 0.9rem;
-          color: #444;
+          color: rgba(255,255,255,0.8);
         }
         .jenny-tier-check {
           position: absolute;
@@ -1776,11 +1777,11 @@ export default function PricingPage() {
           grid-template-columns: 1fr 1fr;
         }
         .jenny-tier.exec {
-          background: linear-gradient(135deg, #f8f8ff, #fff);
+          background: linear-gradient(135deg, #1A1F2B, #12151C);
         }
         .jenny-tier.included {
           border-color: #2ab09e;
-          background: linear-gradient(135deg, #f0fdf9, #fff);
+          background: linear-gradient(135deg, #10241F, #12151C);
         }
         .jenny-included-label {
           position: absolute;
