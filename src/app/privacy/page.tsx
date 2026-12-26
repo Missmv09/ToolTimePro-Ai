@@ -46,6 +46,12 @@ export default function PrivacyPolicyPage() {
               <li><strong>Business Data:</strong> Quotes, invoices, job details, scheduling information, and other business records you create.</li>
               <li><strong>Payment Information:</strong> Billing details processed through our third-party payment providers.</li>
               <li><strong>Communications:</strong> Messages sent through our platform, including SMS and email notifications.</li>
+              <li>
+                <strong>Website Forms:</strong> If you contact us, ask for a demo, or ask for the results of a free tool on
+                taskiguana.com, we collect what you enter, such as your name, email address, phone number (if you give one),
+                company name, and trade. We also record the page you used, your language, and how you reached our site,
+                such as the site or ad that linked to us.
+              </li>
             </ul>
           </section>
 
@@ -56,6 +62,8 @@ export default function PrivacyPolicyPage() {
               <li>To send transactional notifications such as quote confirmations, invoice reminders, appointment reminders, and job updates via email and SMS.</li>
               <li>To process payments and maintain billing records.</li>
               <li>To provide customer support and respond to inquiries.</li>
+              <li>To reply to you when you leave your details in a form on our website, and to see which pages and ads bring people to us.</li>
+              <li>To email you occasional tips on running a field service business, only if you tick the box that asks for them. You can unsubscribe at any time.</li>
               <li>To detect and prevent fraud or security issues.</li>
               <li>To comply with legal obligations.</li>
             </ul>
@@ -211,6 +219,11 @@ export default function PrivacyPolicyPage() {
               You may request deletion of your account and associated data by contacting us.
               Some data may be retained as required by law.
             </p>
+            <p className="mt-2">
+              If you leave your details in a form on our website and don&apos;t open an account, we keep them for as long
+              as we need them to answer you and stay in touch about Task Iguana. Email support@taskiguana.com and we will
+              delete them.
+            </p>
           </section>
 
           <section>
@@ -292,8 +305,8 @@ export default function PrivacyPolicyPage() {
                   </tr>
                   <tr className="border-b">
                     <td className="p-3">Internet/Electronic Activity</td>
-                    <td className="p-3">Login history, feature usage, device information</td>
-                    <td className="p-3">Security, service improvement, troubleshooting</td>
+                    <td className="p-3">Login history, feature usage, device information, pages visited, and the site or ad that led to us</td>
+                    <td className="p-3">Security, service improvement, troubleshooting, measuring our marketing</td>
                   </tr>
                   <tr className="border-b">
                     <td className="p-3">Geolocation Data</td>
@@ -302,8 +315,8 @@ export default function PrivacyPolicyPage() {
                   </tr>
                   <tr>
                     <td className="p-3">Professional Information</td>
-                    <td className="p-3">Business name, license numbers, service types</td>
-                    <td className="p-3">Account setup, compliance features</td>
+                    <td className="p-3">Business name, trade, license numbers, service types</td>
+                    <td className="p-3">Account setup, compliance features, replying to website inquiries</td>
                   </tr>
                 </tbody>
               </table>
