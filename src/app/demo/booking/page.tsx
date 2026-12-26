@@ -2,41 +2,42 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Demo services
-const demoServices = [
+const demoServicesEn = [
   {
     id: '1',
-    name: 'Lawn Mowing & Edging',
-    description: 'Complete lawn care including mowing, edging, and cleanup',
-    default_price: 75,
+    name: 'Drain Cleaning',
+    description: 'Clear a slow or blocked sink, tub, or main drain',
+    default_price: 150,
     price_type: 'fixed',
     duration_minutes: 60,
   },
   {
     id: '2',
-    name: 'Full Landscaping Service',
-    description: 'Comprehensive landscaping including trimming, pruning, and bed maintenance',
-    default_price: 150,
+    name: 'Water Heater Repair',
+    description: 'Diagnose and repair a tank or tankless water heater',
+    default_price: 285,
     price_type: 'fixed',
-    duration_minutes: 120,
+    duration_minutes: 90,
   },
   {
     id: '3',
-    name: 'Sprinkler System Check',
-    description: 'Inspection and adjustment of irrigation systems',
-    default_price: 95,
+    name: 'Leak Repair',
+    description: 'Find and fix a leaking pipe, valve, or fitting',
+    default_price: 175,
     price_type: 'fixed',
-    duration_minutes: 45,
+    duration_minutes: 60,
   },
   {
     id: '4',
-    name: 'Tree Trimming',
-    description: 'Professional tree and shrub trimming',
-    default_price: 85,
+    name: 'General Plumbing',
+    description: 'Faucets, toilets, disposals, and other small jobs',
+    default_price: 125,
     price_type: 'hourly',
     duration_minutes: 90,
   },
@@ -87,9 +88,9 @@ function formatTime(time: string): string {
 }
 
 // Format date for display
-function formatDate(dateStr: string): string {
+function formatDate(dateStr: string, locale: string): string {
   const date = new Date(dateStr + 'T00:00:00');
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(locale, {
     weekday: 'long',
     year: 'numeric',
     month: 'long',
@@ -117,6 +118,9 @@ const demoBookedSlots = new Set(['10:00', '14:30']);
 
 export default function DemoBookingPage() {
   const t = useTranslations('demo.booking');
+  const tx = useDemoText();
+  const locale = useLocale();
+  const demoServices = tx(demoServicesEn);
   const [step, setStep] = useState<BookingStep>('service');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [booking, setBooking] = useState<BookingData>({
@@ -195,10 +199,10 @@ export default function DemoBookingPage() {
           </div>
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-[#00c853] rounded-lg flex items-center justify-center text-xl text-white font-bold">
-              GS
+              BO
             </div>
             <div>
-              <h1 className="font-bold text-[#0A0C11]">Green Scene Landscaping</h1>
+              <h1 className="font-bold text-[#0A0C11]">Blue Oak Plumbing</h1>
               <p className="text-sm text-[#5c5c70]">{t('onlineBooking')}</p>
             </div>
           </div>
@@ -320,9 +324,9 @@ export default function DemoBookingPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {availableDates.map((date) => {
                   const d = new Date(date + 'T00:00:00');
-                  const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
+                  const dayName = d.toLocaleDateString(locale, { weekday: 'short' });
                   const dayNum = d.getDate();
-                  const month = d.toLocaleDateString('en-US', { month: 'short' });
+                  const month = d.toLocaleDateString(locale, { month: 'short' });
                   const isSelected = booking.date === date;
 
                   return (
@@ -411,7 +415,7 @@ export default function DemoBookingPage() {
                   />
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-[#0A0C11] mb-1">
                       {t('emailAddress')} *
@@ -460,7 +464,7 @@ export default function DemoBookingPage() {
                   />
                 </div>
 
-                <div className="grid md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-[#0A0C11] mb-1">{t('city')} *</label>
                     <input
@@ -564,7 +568,7 @@ export default function DemoBookingPage() {
               {/* Date & Time */}
               <div className="p-6 border-b border-gray-200">
                 <h3 className="text-sm font-medium text-[#5c5c70] mb-2">{t('dateTimeLabel')}</h3>
-                <p className="font-bold text-[#0A0C11]">{formatDate(booking.date)}</p>
+                <p className="font-bold text-[#0A0C11]">{formatDate(booking.date, locale)}</p>
                 <p className="text-[#5c5c70]">{formatTime(booking.time)}</p>
               </div>
 
@@ -639,7 +643,7 @@ export default function DemoBookingPage() {
                 <div className="mb-4">
                   <p className="text-sm text-[#5c5c70]">{t('dateTimeSuccess')}</p>
                   <p className="font-bold text-[#0A0C11]">
-                    {formatDate(booking.date)} at {formatTime(booking.time)}
+                    {formatDate(booking.date, locale)} {t('at')} {formatTime(booking.time)}
                   </p>
                 </div>
                 <div>

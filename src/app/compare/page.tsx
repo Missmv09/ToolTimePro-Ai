@@ -1,15 +1,19 @@
 'use client';
 
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { COMPETITORS } from '@/lib/competitor-data';
 import { ArrowRight, Shield, Bot, DollarSign, Globe } from 'lucide-react';
+import InterestForm from '@/components/growth/InterestForm';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { localize, localizePriceLabel } from '@/lib/site-text/localize';
+import compareEs from '@/lib/site-text/compare.es.json';
 
 const competitors = Object.values(COMPETITORS);
 
 export default function ComparePage() {
   const t = useTranslations('compare');
+  const dictionary = useLocale() === 'es' ? compareEs : null;
 
   return (
     <div className="min-h-screen bg-[#12151C]">
@@ -17,6 +21,7 @@ export default function ComparePage() {
       <nav className="bg-[#0A0C11] text-white px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <Link href="/" className="font-bold text-xl no-underline text-white">Task Iguana</Link>
+          <div className="md:hidden"><LanguageSwitcher /></div>
           <div className="hidden md:flex items-center gap-6">
             <Link href="/#features" className="text-gray-300 hover:text-white text-sm no-underline">{t('features')}</Link>
             <Link href="/pricing" className="text-gray-300 hover:text-white text-sm no-underline">{t('seePricing')}</Link>
@@ -31,7 +36,7 @@ export default function ComparePage() {
       <section className="bg-[#0A0C11] text-white py-16 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <p className="text-[#1FE3C4] font-medium mb-4 tracking-wide uppercase text-sm">{t('comparisonGuide')}</p>
-          <h1 className="text-4xl md:text-5xl font-bold mb-6">
+          <h1 className="text-4xl md:text-5xl font-bold mb-6 text-white">
             {t('heroTitle')}
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto mb-4">
@@ -87,10 +92,10 @@ export default function ComparePage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="text-xl font-bold text-white">{comp.tagline}</h3>
-                    <p className="text-white/50 mt-1">{comp.heroSubtitle}</p>
+                    <p className="text-white/50 mt-1">{localize(comp.heroSubtitle, dictionary)}</p>
                     <div className="flex items-center gap-4 mt-3">
                       <span className="bg-green-100 text-green-300 px-3 py-1 rounded-full text-sm font-medium">
-                        {t('save', { amount: comp.savingsRange })}
+                        {t('save', { amount: localizePriceLabel(comp.savingsRange, dictionary) })}
                       </span>
                       <span className="text-sm text-white/40">
                         {t('featuresTheyDontHave', { count: comp.features.filter(f => f.tooltimeIncluded && !f.competitorIncluded).length })}
@@ -105,10 +110,12 @@ export default function ComparePage() {
         </div>
       </section>
 
+      <InterestForm source="compare" />
+
       {/* CTA */}
       <section className="py-16 px-4 bg-[#0A0C11] text-white text-center">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-3xl font-bold mb-4">{t('readyToSwitch')}</h2>
+          <h2 className="text-3xl font-bold mb-4 text-white">{t('readyToSwitch')}</h2>
           <p className="text-gray-300 text-lg mb-8">
             {t('readyToSwitchDesc')}
           </p>

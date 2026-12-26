@@ -6,7 +6,10 @@ import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslations } from 'next-intl';
+import InterestForm from '@/components/growth/InterestForm';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import TradesMenu from '@/components/TradesMenu';
+import { CORE_TRADES } from '@/lib/core-trades';
 import { PLAN_MONTHLY_PRICE, PLAN_WORKER_LIMITS } from '@/lib/plan-features';
 
 // Demo cards that have badge translations
@@ -147,7 +150,7 @@ export default function Home() {
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-gray-500">Loading your account...</p>
+          <p className="text-gray-500">{t('loadingAccount')}</p>
         </div>
       </div>
     );
@@ -192,77 +195,7 @@ export default function Home() {
               >
                 {t('industries')} <span className="text-xs">▼</span>
               </button>
-              {industriesOpen && (
-                <div className="absolute top-full left-0 mt-2 w-56 bg-[#12151C] rounded-lg shadow-xl border border-white/10 py-2 z-50 max-h-[70vh] overflow-y-auto">
-                  <div className="px-4 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wide text-white/40">Built for your trade</div>
-                  <Link href="/industries/plumbing" className="block px-4 py-2 text-base text-white/90 hover:bg-white/5 no-underline">
-                    🔧 Plumbing
-                  </Link>
-                  <Link href="/industries/electrical" className="block px-4 py-2 text-base text-white/90 hover:bg-white/5 no-underline">
-                    ⚡ Electrical
-                  </Link>
-                  <Link href="/industries/hvac" className="block px-4 py-2 text-base text-white/90 hover:bg-white/5 no-underline">
-                    ❄️ HVAC
-                  </Link>
-                  <Link href="/industries/painting" className="block px-4 py-2 text-base text-white/90 hover:bg-white/5 no-underline">
-                    🎨 Painting
-                  </Link>
-                  <div className="border-t border-white/10 mt-1.5 pt-2 px-4 pb-1 text-[11px] font-semibold uppercase tracking-wide text-white/40">More trades</div>
-                  <Link href="/industries/landscaping" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🌳 Landscaping
-                  </Link>
-                  <Link href="/industries/lawn-care" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🌱 Lawn Care
-                  </Link>
-                  <Link href="/industries/pool-service" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🏊 Pool Service
-                  </Link>
-                  <Link href="/industries/cleaning" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🧹 Cleaning
-                  </Link>
-                  <Link href="/industries/roofing" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🏠 Roofing
-                  </Link>
-                  <Link href="/industries/pest-control" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🐜 Pest Control
-                  </Link>
-                  <Link href="/industries/auto-detailing" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🚗 Auto Detailing
-                  </Link>
-                  <Link href="/industries/pressure-washing" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    💦 Pressure Washing
-                  </Link>
-                  <Link href="/industries/flooring" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🪵 Flooring
-                  </Link>
-                  <Link href="/industries/handyman" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🛠️ Handyman
-                  </Link>
-                  <Link href="/industries/tree-service" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🌲 Tree Service
-                  </Link>
-                  <Link href="/industries/moving" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    📦 Moving
-                  </Link>
-                  <Link href="/industries/junk-removal" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🗑️ Junk Removal
-                  </Link>
-                  <Link href="/industries/appliance-repair" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🔌 Appliance Repair
-                  </Link>
-                  <Link href="/industries/garage-door" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🚪 Garage Door
-                  </Link>
-                  <Link href="/industries/window-cleaning" className="block px-4 py-2 text-base text-white/80 hover:bg-white/5 no-underline">
-                    🪟 Window Cleaning
-                  </Link>
-                  <div className="border-t border-white/10 mt-2 pt-2">
-                    <Link href="/industries" className="block px-4 py-2 text-base text-[#1FE3C4] font-semibold hover:bg-white/5 no-underline">
-                      View All Industries →
-                    </Link>
-                  </div>
-                </div>
-              )}
+              {industriesOpen && <TradesMenu />}
             </div>
             <Link href="/pricing" className="text-white/70 font-medium text-base hover:text-white transition-colors no-underline">{t('pricing')}</Link>
             <div className="relative">
@@ -284,7 +217,7 @@ export default function Home() {
                     🎮 Demos
                   </Link>
                   <Link href="/compare" className="block px-4 py-2 text-sm text-white/80 hover:bg-white/5 no-underline">
-                    ⚖️ Compare Plans
+                    ⚖️ {t('comparePlans')}
                   </Link>
                 </div>
               )}
@@ -306,7 +239,7 @@ export default function Home() {
               href="/auth/login"
               className="text-white/70 font-medium text-base hover:text-white transition-colors no-underline ml-1"
             >
-              Login
+              {t('login')}
             </Link>
           </div>
 
@@ -330,7 +263,7 @@ export default function Home() {
               <LanguageSwitcher />
             </div>
             <Link href="/auth/signup" className="bg-[#2E9BFF] text-white px-6 py-3 rounded-xl font-semibold text-lg text-center no-underline">{t('startTrial')}</Link>
-            <Link href="/auth/login" className="text-white/70 font-medium text-lg text-center py-3 hover:text-white no-underline">Login</Link>
+            <Link href="/auth/login" className="text-white/70 font-medium text-lg text-center py-3 hover:text-white no-underline">{t('login')}</Link>
           </div>
         )}
       </nav>
@@ -386,11 +319,11 @@ export default function Home() {
               </div>
               <div>
                 <div className="text-[2.25rem] font-extrabold text-white font-mono">24/7</div>
-                <div className="text-sm text-[#8e8e9f] mt-1.5">Jenny answers &amp; books</div>
+                <div className="text-sm text-[#8e8e9f] mt-1.5">{t('statJenny')}</div>
               </div>
               <div>
-                <div className="text-[2.25rem] font-extrabold text-white font-mono">ES/EN</div>
-                <div className="text-sm text-[#8e8e9f] mt-1.5">Bilingual built-in</div>
+                <div className="text-[2.25rem] font-extrabold text-white font-mono whitespace-nowrap">{t('statTrialNum')}</div>
+                <div className="text-sm text-[#8e8e9f] mt-1.5">{t('statTrial')}</div>
               </div>
             </div>
           </div>
@@ -426,9 +359,9 @@ export default function Home() {
                 <div className="bg-white/5 rounded-[10px] p-3.5">
                   <div className="text-[0.75rem] opacity-60 uppercase tracking-wide mb-3">{t('upcomingJobs')}</div>
                   {[
-                    { name: '🔧 Garcia Residence', type: t('lawnCare'), time: '9:00 AM', status: t('active'), statusColor: 'bg-[#00c853]' },
-                    { name: '🌡️ Rivera Home', type: t('landscaping'), time: '11:30 AM', status: t('next'), statusColor: 'bg-[#1FE3C4]' },
-                    { name: '🎨 Lopez Interior', type: t('poolService'), time: '2:00 PM', status: t('later'), statusColor: 'bg-[#1FE3C4]' },
+                    { name: t('sampleJob1'), type: t('lawnCare'), time: '9:00 AM', status: t('active'), statusColor: 'bg-[#00c853]' },
+                    { name: t('sampleJob2'), type: t('landscaping'), time: '11:30 AM', status: t('next'), statusColor: 'bg-[#1FE3C4]' },
+                    { name: t('sampleJob3'), type: t('poolService'), time: '2:00 PM', status: t('later'), statusColor: 'bg-[#1FE3C4]' },
                   ].map((job, i) => (
                     <div key={i} className={`flex justify-between items-center py-2.5 ${i < 2 ? 'border-b border-white/10' : ''}`}>
                       <div>
@@ -452,26 +385,17 @@ export default function Home() {
         <div className="max-w-[1200px] mx-auto px-6">
           <div className="text-center max-w-[640px] mx-auto mb-10">
             <span className="inline-block bg-[#0e1524] text-[#1FE3C4] px-[18px] py-2 rounded-full text-[0.8125rem] font-bold mb-5">
-              Built for your trade
+              {t('tradesBadge')}
             </span>
             <h2 className="text-[clamp(1.75rem,4vw,2.75rem)] font-extrabold text-white leading-tight tracking-tight mb-4">
-              One platform. Every trade.
+              {t('tradesTitle')}
             </h2>
             <p className="text-[1.0625rem] text-white/70">
-              From the first quote to the final invoice — Task Iguana runs the way your trade actually works.
+              {t('tradesDesc')}
             </p>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { name: 'Landscaping', emoji: '🌳', slug: 'landscaping' },
-              { name: 'Plumbing', emoji: '🔧', slug: 'plumbing' },
-              { name: 'Electrical', emoji: '⚡', slug: 'electrical' },
-              { name: 'HVAC', emoji: '❄️', slug: 'hvac' },
-              { name: 'Cleaning', emoji: '🧹', slug: 'cleaning' },
-              { name: 'Handyman', emoji: '🛠️', slug: 'handyman' },
-              { name: 'Pool Service', emoji: '🏊', slug: 'pool-service' },
-              { name: 'Roofing', emoji: '🏠', slug: 'roofing' },
-            ].map((trade) => (
+            {CORE_TRADES.map((trade) => (
               <Link
                 key={trade.slug}
                 href={`/industries/${trade.slug}`}
@@ -483,10 +407,10 @@ export default function Home() {
               >
                 {/* Emoji shows through as a subtle watermark until a real /trades/<slug>.jpg photo is dropped in */}
                 <div className="absolute inset-0 flex items-center justify-center text-[3.5rem] opacity-20">
-                  {trade.emoji}
+                  {trade.icon}
                 </div>
                 <div className="absolute bottom-0 left-0 right-0 p-4 flex items-center justify-between">
-                  <span className="text-white font-bold text-[1.05rem] [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">{trade.name}</span>
+                  <span className="text-white font-bold text-[1.05rem] [text-shadow:0_1px_6px_rgba(0,0,0,0.6)]">{t(trade.labelKey)}</span>
                   <span className="text-[#1FE3C4] group-hover:translate-x-1 transition-transform">→</span>
                 </div>
                 <div className="absolute inset-0 rounded-2xl ring-0 group-hover:ring-2 ring-[#1FE3C4]/50 transition-all pointer-events-none" />
@@ -494,8 +418,8 @@ export default function Home() {
             ))}
           </div>
           <div className="text-center mt-8">
-            <Link href="/industries" className="inline-flex items-center gap-2 text-white/70 font-semibold hover:text-[#1FE3C4] transition-colors no-underline">
-              See all 20+ trades →
+            <Link href="/industries" className="inline-flex items-center gap-2 text-sm text-white/50 hover:text-[#1FE3C4] transition-colors no-underline">
+              {t('tradesOther')} →
             </Link>
           </div>
         </div>
@@ -535,14 +459,14 @@ export default function Home() {
                   {/* Body */}
                   <div className="p-4 space-y-3">
                     <div className="bg-white rounded-2xl p-4 shadow-[0_2px_12px_rgba(26,26,46,0.08)] border border-white/10">
-                      <h5 className="text-white font-bold text-[0.9375rem] mb-1">🏠 Martinez Residence</h5>
-                      <p className="text-[0.8125rem] text-[#8e8e9f]">123 Oak Street</p>
-                      <p className="text-[#1FE3C4] font-semibold text-[0.8125rem] mt-1.5">9:00 AM - 11:00 AM</p>
+                      <h5 className="text-[#0A0C11] font-bold text-[0.9375rem] mb-1">🏠 Maria Santos</h5>
+                      <p className="text-[0.8125rem] text-[#8e8e9f]">1234 Oak Street</p>
+                      <p className="text-[#1FE3C4] font-semibold text-[0.8125rem] mt-1.5">9:00 AM - 10:30 AM</p>
                     </div>
                     <div className="bg-white rounded-2xl p-4 shadow-[0_2px_12px_rgba(26,26,46,0.08)] border border-white/10">
-                      <h5 className="text-white font-bold text-[0.9375rem] mb-1">🏢 Oak Valley HOA</h5>
-                      <p className="text-[0.8125rem] text-[#8e8e9f]">456 Pine Avenue</p>
-                      <p className="text-[#1FE3C4] font-semibold text-[0.8125rem] mt-1.5">11:30 AM - 2:00 PM</p>
+                      <h5 className="text-[#0A0C11] font-bold text-[0.9375rem] mb-1">🏠 Amanda Foster</h5>
+                      <p className="text-[0.8125rem] text-[#8e8e9f]">987 Redwood Ct</p>
+                      <p className="text-[#1FE3C4] font-semibold text-[0.8125rem] mt-1.5">11:30 AM - 1:00 PM</p>
                     </div>
                     <button className="w-full py-4 bg-gradient-to-r from-[#00c853] to-[#00e676] text-white font-bold rounded-2xl shadow-[0_4px_20px_rgba(0,200,83,0.35)] hover:shadow-[0_6px_28px_rgba(0,200,83,0.45)] transition-shadow">
                       ⏰ {t('clockInNow')}
@@ -924,7 +848,7 @@ export default function Home() {
                   </div>
                   <div className="flex items-baseline justify-between mb-4">
                     <span className="font-bold text-lg text-white">{t('jennyPro')}</span>
-                    <span className="font-extrabold text-base text-[#1FE3C4]">+$49<span className="text-xs font-medium text-white/40">/mo</span></span>
+                    <span className="font-extrabold text-base text-[#1FE3C4]">+$49<span className="text-xs font-medium text-white/40">{t('perMonth')}</span></span>
                   </div>
                   <ul className="list-none m-0 p-0">
                     {[
@@ -956,7 +880,7 @@ export default function Home() {
                 <div className="flex-1 max-w-[480px] bg-[#232b47] border-[1.5px] border-white/10 rounded-[14px] p-7 transition-all hover:border-white/20 hover:shadow-[0_8px_32px_rgba(0,0,0,0.2)] relative">
                   <div className="flex items-baseline justify-between mb-4">
                     <span className="font-bold text-lg text-white">{t('jennyExec')}</span>
-                    <span className="font-extrabold text-base text-[#1FE3C4]">+$79<span className="text-xs font-medium text-white/40">/mo</span></span>
+                    <span className="font-extrabold text-base text-[#1FE3C4]">+$79<span className="text-xs font-medium text-white/40">{t('perMonth')}</span></span>
                   </div>
                   <ul className="list-none m-0 p-0">
                     {[t('jennyExecFeature0'), t('jennyExecFeature1'), t('jennyExecFeature2'), t('jennyExecFeature3'), t('jennyExecFeature4')].map((item, i) => (
@@ -1012,6 +936,8 @@ export default function Home() {
         </div>
       </section>
 
+      <InterestForm source="home" />
+
       {/* Footer CTA */}
       <section className="bg-[#0A0C11] text-center py-[100px] px-6 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(46,155,255,0.1)_0%,transparent_60%)]" />
@@ -1046,33 +972,33 @@ export default function Home() {
                 />
               </Link>
               <p className="text-white/50 text-base leading-relaxed max-w-[300px]">
-                The all-in-one platform for service businesses. Website, scheduling, worker app, HR & compliance — we set it up, you run your business.
+                {t('footerDesc')}
               </p>
             </div>
             <div>
-              <h4 className="font-bold text-white text-lg mb-5">Product</h4>
+              <h4 className="font-bold text-white text-lg mb-5">{t('product')}</h4>
               <div className="flex flex-col gap-3">
                 <Link href="/jenny" className="text-[#1FE3C4] text-base hover:text-[#1E7FE0] transition-colors no-underline font-semibold">🎧 Jenny</Link>
-                <Link href="#features" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">Features</Link>
-                <Link href="#pricing" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">Pricing</Link>
+                <Link href="#features" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">{t('features')}</Link>
+                <Link href="#pricing" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">{t('pricing')}</Link>
                 <Link href="#demos" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">Demos</Link>
-                <Link href="/compare" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">Compare Plans</Link>
+                <Link href="/compare" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">{t('comparePlans')}</Link>
               </div>
             </div>
             <div>
-              <h4 className="font-bold text-white text-lg mb-5">Company</h4>
+              <h4 className="font-bold text-white text-lg mb-5">{t('company')}</h4>
               <div className="flex flex-col gap-3">
-                <Link href="/auth/login" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">Login</Link>
-                <Link href="/auth/signup" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">Sign Up</Link>
-                <a href="mailto:support@taskiguana.com" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">Contact</a>
-                <Link href="/privacy" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">Privacy Policy</Link>
-                <Link href="/terms" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">Terms & Conditions</Link>
-                <Link href="/sms" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">SMS Terms</Link>
+                <Link href="/auth/login" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">{t('login')}</Link>
+                <Link href="/auth/signup" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">{t('signUp')}</Link>
+                <a href="mailto:support@taskiguana.com" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">{t('contact')}</a>
+                <Link href="/privacy" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">{t('privacyPolicy')}</Link>
+                <Link href="/terms" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">{t('termsConditions')}</Link>
+                <Link href="/sms" className="text-white/50 text-base hover:text-[#1FE3C4] transition-colors no-underline">{t('smsTerms')}</Link>
               </div>
             </div>
           </div>
           <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-white/40 text-base">
-            <div>© 2026 Task Iguana. All rights reserved.</div>
+            <div>{t('allRights')}</div>
           </div>
         </div>
       </footer>

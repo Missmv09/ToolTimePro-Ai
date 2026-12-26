@@ -178,7 +178,7 @@ export default function ClassificationPage() {
 
             {/* Your Answers */}
             <div className="bg-white rounded-xl border border-gray-200 p-6">
-              <h3 className="font-semibold text-gray-900 mb-4">Your Answers</h3>
+              <h3 className="font-semibold text-gray-900 mb-4">{t('yourAnswers')}</h3>
               <div className="space-y-3">
                 {questions.map((q, i) => (
                   <div key={i} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
@@ -288,7 +288,7 @@ export default function ClassificationPage() {
 
         {/* CTA */}
         <div className="bg-gradient-to-r from-[#0A0C11] to-[#2d2d44] rounded-xl p-8 text-center text-white">
-          <h3 className="text-xl font-bold mb-2">{t('getProtection')}</h3>
+          <h3 className="text-xl font-bold mb-2 text-white">{t('getProtection')}</h3>
           <p className="text-gray-300 mb-6">{t('ctaText')}</p>
           <Link
             href="/auth/signup"

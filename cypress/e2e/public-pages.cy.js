@@ -23,7 +23,7 @@ describe('Public marketing pages', () => {
     cy.contains(/\$\d/).should('be.visible');
   });
 
-  it('Jenny AI page renders', () => {
+  it('Jenny page renders', () => {
     cy.visit('/jenny');
     cy.contains(/Jenny/i).should('be.visible');
   });

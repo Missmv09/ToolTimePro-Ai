@@ -119,6 +119,7 @@ const ATTRIBUTION_TTL_MS = 90 * 24 * 60 * 60 * 1000;
 
 const CAMPAIGN_STORAGE_KEY = 'ti_attribution';
 const CLICK_ID_STORAGE_KEY = 'ti_click_id';
+const SESSION_LANDING_KEY = 'ti_landing';
 
 /**
  * Ad platform click identifiers, in priority order.
@@ -139,6 +140,8 @@ export interface StoredClickId {
 }
 
 export interface AttributionParams {
+  /** The page the visitor is on now, i.e. where the form was sent from. */
+  page?: string;
   landingPage?: string;
   referrer?: string;
   utmSource?: string;
@@ -188,6 +191,24 @@ function writeStorage(key: string, value: unknown): void {
   }
 }
 
+/**
+ * First page of this visit, kept for the browser tab only.
+ *
+ * A direct visit stores no campaign (see captureAttribution), so without this
+ * the landing page would read as whichever page the form was sent from.
+ */
+function sessionLandingPage(): string {
+  const current = window.location.pathname;
+  try {
+    const stored = window.sessionStorage.getItem(SESSION_LANDING_KEY);
+    if (stored) return stored;
+    window.sessionStorage.setItem(SESSION_LANDING_KEY, current);
+  } catch {
+    // Storage blocked: fall back to the current page.
+  }
+  return current;
+}
+
 /** The click ID present in the current URL, if any. */
 function clickIdFromUrl(params: URLSearchParams): StoredClickId | null {
   for (const type of CLICK_ID_PARAMS) {
@@ -208,6 +229,7 @@ function clickIdFromUrl(params: URLSearchParams): StoredClickId | null {
 export function captureAttribution(): void {
   if (typeof window === 'undefined') return;
   try {
+    sessionLandingPage();
     const params = new URLSearchParams(window.location.search);
 
     // Click IDs: newest wins, because Google attributes to the last click.
@@ -262,8 +284,9 @@ export function readAttribution(): AttributionParams {
     const current = (key: string) => params.get(key)?.trim() || undefined;
 
     const attribution: AttributionParams = {
+      page: window.location.pathname,
       // The landing page is where the visit started, not where they submitted.
-      landingPage: stored?.landingPage || window.location.pathname,
+      landingPage: stored?.landingPage || sessionLandingPage(),
       referrer:
         stored?.referrer ||
         (document.referrer && !document.referrer.startsWith(window.location.origin)

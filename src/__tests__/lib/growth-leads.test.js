@@ -137,6 +137,31 @@ describe('validateLeadInput', () => {
   });
 });
 
+describe('contact details and page', () => {
+  it('keeps the phone, page and language', () => {
+    const { data } = validateLeadInput(
+      validInput({ phone: ' 555-0100 ', page: '/pricing/', language: 'es' })
+    );
+    expect(data).toMatchObject({ phone: '555-0100', page: '/pricing/', language: 'es' });
+  });
+
+  it('drops a page or language that is not one', () => {
+    const { data } = validateLeadInput(
+      validInput({ phone: '', page: 'javascript:alert(1)', language: '<b>' })
+    );
+    expect(data).toMatchObject({ phone: null, page: null, language: null });
+  });
+
+  it('does not lose a phone number when a later form leaves it blank', () => {
+    const update = buildLeadUpdate(
+      validateLeadInput(validInput()).data,
+      { metadata: { phone: '555-0100' } },
+      NOW
+    );
+    expect(update.metadata.phone).toBe('555-0100');
+  });
+});
+
 describe('click IDs', () => {
   it('accepts the identifiers Google requires on an uploaded conversion', () => {
     const result = validateLeadInput(

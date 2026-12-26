@@ -33,6 +33,8 @@ const serverEnvVars = [
   'GOOGLE_CLIENT_ID',
   'GOOGLE_CLIENT_SECRET',
   'STRIPE_CONNECT_WEBHOOK_SECRET',
+  // Adds sales tax at checkout. Set for the sandbox only (see src/lib/stripe-tax.js).
+  'STRIPE_TAX_ENABLED',
   'TWILIO_2FA_MESSAGING_SERVICE_SID',
   // Gates /api/website-builder/health. Without this line the route reads
   // undefined at runtime and answers 503 "Health check is disabled" no matter

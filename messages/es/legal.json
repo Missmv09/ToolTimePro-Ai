@@ -1,33 +1,33 @@
 {
   "legal": {
     "privacy": {
-      "title": "Politica de Privacidad",
-      "lastUpdated": "Ultima actualizacion: 15 de marzo de 2026",
+      "title": "Política de Privacidad",
+      "lastUpdated": "Última actualización: 26 de diciembre de 2026",
       "backLink": "Task Iguana",
-      "contactUsHeading": "13. Contactenos"
+      "contactUsHeading": "13. Contáctenos"
     },
     "terms": {
-      "title": "Terminos y Condiciones",
-      "lastUpdated": "Ultima actualizacion: 15 de marzo de 2026",
+      "title": "Términos y Condiciones",
+      "lastUpdated": "Última actualización: 15 de marzo de 2026",
       "backLink": "Task Iguana",
-      "contactUsHeading": "13. Contactenos"
+      "contactUsHeading": "13. Contáctenos"
     },
     "sms": {
-      "title": "Terminos de Mensajes SMS y Consentimiento",
-      "lastUpdated": "Ultima actualizacion: 26 de marzo de 2026",
+      "title": "Términos de Mensajes SMS y Consentimiento",
+      "lastUpdated": "Última actualización: 26 de marzo de 2026",
       "backLink": "Task Iguana",
       "programName": "Nombre del Programa",
-      "howYouOptIn": "Como Dar su Consentimiento",
-      "whatMessages": "Que Mensajes Recibira",
+      "howYouOptIn": "Cómo Dar su Consentimiento",
+      "whatMessages": "Qué Mensajes Recibirá",
       "messageFrequency": "Frecuencia de Mensajes",
       "messageDataRates": "Tarifas de Mensajes y Datos",
-      "howToOptOut": "Como Cancelar la Suscripcion",
-      "howToGetHelp": "Como Obtener Ayuda",
+      "howToOptOut": "Cómo Cancelar la Suscripción",
+      "howToGetHelp": "Cómo Obtener Ayuda",
       "supportedCarriers": "Operadores Compatibles",
       "dataPrivacy": "Privacidad de Datos",
-      "contactUs": "Contactenos",
-      "contactQuestion": "Si tiene preguntas sobre nuestro programa de mensajes SMS, contactenos en:",
-      "optInLabel": "Consentimiento Tal Como Aparece en la Pagina de Reservas"
+      "contactUs": "Contáctenos",
+      "contactQuestion": "Si tiene preguntas sobre nuestro programa de mensajes SMS, contáctenos en:",
+      "optInLabel": "Consentimiento Tal Como Aparece en la Página de Reservas"
     }
   }
 }

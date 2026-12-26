@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { GROWTH_EVENTS, readAttribution, trackEvent } from '@/lib/analytics';
+import { useLocale, useTranslations } from 'next-intl';
 import { Mail, X, CheckCircle } from 'lucide-react';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 interface DemoLeadCaptureProps {
   featureName: string;
@@ -11,7 +13,9 @@ interface DemoLeadCaptureProps {
 
 export default function DemoLeadCapture({ featureName, source }: DemoLeadCaptureProps) {
   const t = useTranslations('demo.common.leadCapture');
+  const tx = useDemoText();
 
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -26,24 +30,24 @@ export default function DemoLeadCapture({ featureName, source }: DemoLeadCapture
     setSending(true);
     setStatus('idle');
     try {
-      const message = [
-        `Demo interest: ${featureName}`,
-        businessName.trim() ? `Business: ${businessName.trim()}` : null,
-      ].filter(Boolean).join('\n');
-
-      const res = await fetch('/api/website-builder/leads', {
+      // Task Iguana's own lead list, not the contractors' lead form: a row there
+      // needs a company, and no dashboard shows one without it.
+      const res = await fetch('/api/growth/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name,
           email,
           phone,
-          service: featureName,
-          message,
-          source,
+          companyName: businessName,
+          source: 'demo',
+          sourceDetail: source,
+          language: locale,
+          ...readAttribution(),
         }),
       });
       if (!res.ok) throw new Error('Lead API returned ' + res.status);
+      trackEvent(GROWTH_EVENTS.LEAD_CAPTURED, { source: 'demo', source_detail: source });
       setStatus('success');
       setOpen(false);
     } catch (err) {
@@ -58,7 +62,7 @@ export default function DemoLeadCapture({ featureName, source }: DemoLeadCapture
     <>
       <div className="bg-white rounded-xl border border-gray-200 p-6 mb-8 text-center">
         <p className="text-sm text-[#5c5c70] mb-3">
-          {t('teaser', { feature: featureName })}
+          {t('teaser', { feature: tx(featureName) })}
         </p>
         <button
           onClick={() => {
@@ -89,7 +93,7 @@ export default function DemoLeadCapture({ featureName, source }: DemoLeadCapture
               <X size={20} />
             </button>
             <h3 className="text-lg font-bold text-[#0A0C11] mb-1">
-              {t('modalTitle', { feature: featureName })}
+              {t('modalTitle', { feature: tx(featureName) })}
             </h3>
             <p className="text-sm text-[#5c5c70] mb-4">{t('modalDesc')}</p>
 

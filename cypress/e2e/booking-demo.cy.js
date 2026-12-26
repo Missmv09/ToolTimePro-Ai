@@ -18,9 +18,9 @@ describe('Booking demo funnel', () => {
   });
 
   it('renders the demo business and its services', () => {
-    cy.contains('Green Scene Landscaping').should('be.visible');
-    cy.contains('Lawn Mowing & Edging').should('be.visible');
-    cy.contains('Full Landscaping Service').should('be.visible');
+    cy.contains('Blue Oak Plumbing').should('be.visible');
+    cy.contains('Drain Cleaning').should('be.visible');
+    cy.contains('Water Heater Repair').should('be.visible');
   });
 
   it('selecting a service advances to date & time selection', () => {

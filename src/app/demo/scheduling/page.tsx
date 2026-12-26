@@ -2,20 +2,21 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Demo data for calendar
-const demoJobs = [
-  { id: '1', title: 'Lawn Mowing', customer: 'John Martinez', time: '9:00 AM', duration: '1.5 hrs', status: 'confirmed', tech: 'Miguel R.' },
-  { id: '2', title: 'Landscaping Service', customer: 'Sarah Chen', time: '11:00 AM', duration: '2 hrs', status: 'confirmed', tech: 'Carlos M.' },
-  { id: '3', title: 'Sprinkler Repair', customer: 'Mike Thompson', time: '2:00 PM', duration: '1 hr', status: 'pending', tech: 'David L.' },
-  { id: '4', title: 'Tree Trimming', customer: 'Emily Davis', time: '4:00 PM', duration: '2 hrs', status: 'confirmed', tech: 'Miguel R.' },
+const demoJobsEn = [
+  { id: '1', title: 'Water Heater Repair', customer: 'Maria Santos', time: '9:00 AM', duration: '1.5 hrs', status: 'confirmed', tech: 'Miguel R.' },
+  { id: '2', title: 'Drain Cleaning', customer: 'Robert Chen', time: '10:00 AM', duration: '1 hr', status: 'confirmed', tech: 'Carlos M.' },
+  { id: '3', title: 'Burst Pipe Repair', customer: 'Steven Wright', time: '11:00 AM', duration: '1.5 hrs', status: 'pending', tech: 'David L.' },
+  { id: '4', title: 'Gas Line Repair', customer: 'Daniel Kim', time: '2:00 PM', duration: '2 hrs', status: 'confirmed', tech: 'Miguel R.' },
 ];
 
-const demoWeekJobs = [
-  { day: 'Mon', count: 4, revenue: 520 },
+const demoWeekJobsEn = [
+  { day: 'Mon', count: 4, revenue: 1240 },
   { day: 'Tue', count: 6, revenue: 780 },
   { day: 'Wed', count: 5, revenue: 650 },
   { day: 'Thu', count: 3, revenue: 390 },
@@ -32,11 +33,15 @@ const demoTechs = [
 
 export default function SchedulingDemoPage() {
   const t = useTranslations('demo.scheduling');
+  const tx = useDemoText();
+  const locale = useLocale();
+  const demoJobs = tx(demoJobsEn);
+  const demoWeekJobs = tx(demoWeekJobsEn);
   const [selectedDate] = useState(new Date());
   const [viewMode, setViewMode] = useState<'day' | 'week'>('day');
 
   const formatDate = (date: Date): string => {
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(locale, {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
@@ -115,7 +120,7 @@ export default function SchedulingDemoPage() {
           </div>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main Calendar / Job List */}
           <div className="lg:col-span-2">
             {viewMode === 'day' ? (
@@ -230,14 +235,14 @@ export default function SchedulingDemoPage() {
 
             {/* Today&apos;s Stats */}
             <div className="bg-gradient-to-br from-[#0A0C11] to-[#2d2d4a] rounded-xl p-6 text-white">
-              <h3 className="font-semibold mb-4">{t('todaysStats')}</h3>
+              <h3 className="font-semibold mb-4 text-white">{t('todaysStats')}</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <div className="text-3xl font-bold text-[#1FE3C4]">4</div>
                   <div className="text-sm text-white/70">{t('jobsScheduled')}</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-[#1FE3C4]">$520</div>
+                  <div className="text-3xl font-bold text-[#1FE3C4]">$1,240</div>
                   <div className="text-sm text-white/70">{t('estRevenue')}</div>
                 </div>
                 <div>
@@ -245,7 +250,7 @@ export default function SchedulingDemoPage() {
                   <div className="text-sm text-white/70">{t('techsWorking')}</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-[#1FE3C4]">6.5</div>
+                  <div className="text-3xl font-bold text-[#1FE3C4]">6.0</div>
                   <div className="text-sm text-white/70">{t('hoursBooked')}</div>
                 </div>
               </div>
@@ -271,7 +276,7 @@ export default function SchedulingDemoPage() {
 
         {/* Bottom CTA */}
         <div className="mt-12 bg-gradient-to-r from-[#0A0C11] to-[#2d2d4a] rounded-2xl p-8 text-center text-white">
-          <h2 className="text-2xl font-bold mb-4">{t('takeControl')}</h2>
+          <h2 className="text-2xl font-bold mb-4 text-white">{t('takeControl')}</h2>
           <p className="text-white/80 mb-6 max-w-2xl mx-auto">
             {t('takeControlDesc')}
           </p>

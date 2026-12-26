@@ -5,56 +5,60 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import DemoLeadCapture from '@/components/demo/DemoLeadCapture';
+import { useDemoText } from '@/lib/site-text/use-demo-text';
 
 // Demo data for worker app
-const demoUser = {
+const demoUserEn = {
   name: 'Miguel Rodriguez',
   role: 'Field Technician',
-  company: 'Green Scene Landscaping',
+  company: 'Blue Oak Plumbing',
 };
 
-const demoJobs = [
+const demoJobsEn = [
   {
     id: '1',
     customer: 'Maria Santos',
     address: '1234 Oak Street, Los Angeles, CA',
-    service: 'Weekly Lawn Care',
+    service: 'Water Heater Repair',
     time: '9:00 AM - 10:30 AM',
     status: 'current',
-    notes: 'Gate code: 1234. Dog in backyard - friendly.',
-    price: '$85',
+    notes: 'Gate code: 1234. New gas valve is in the truck.',
+    price: '$285',
   },
   {
     id: '2',
-    customer: 'Robert Chen',
-    address: '567 Pine Ave, Pasadena, CA',
-    service: 'Hedge Trimming + Cleanup',
-    time: '11:00 AM - 1:00 PM',
+    customer: 'Amanda Foster',
+    address: '987 Redwood Ct, Culver City, CA',
+    service: 'Garbage Disposal Install',
+    time: '11:30 AM - 1:00 PM',
     status: 'upcoming',
-    notes: 'Use side gate. Customer will be home.',
-    price: '$150',
+    notes: 'Enter through side gate. Customer will be home.',
+    price: '$325',
   },
   {
     id: '3',
-    customer: 'Jennifer Walsh',
-    address: '890 Maple Dr, Glendale, CA',
-    service: 'Sprinkler Repair',
-    time: '2:00 PM - 3:00 PM',
+    customer: 'Daniel Kim',
+    address: '159 Magnolia Blvd, Toluca Lake, CA',
+    service: 'Gas Line Repair',
+    time: '2:00 PM - 4:00 PM',
     status: 'upcoming',
-    notes: 'Zone 3 not working. Parts in truck.',
-    price: '$120',
+    notes: 'Gas is off at the meter. Parts in truck.',
+    price: '$380',
   },
 ];
 
 const demoTimeLog = {
   clockedIn: true,
-  clockInTime: '8:47 AM',
-  hoursToday: 3.5,
-  breaksTaken: 1,
+  clockInTime: '8:30 AM',
+  hoursToday: 1.5,
+  breaksTaken: 0,
 };
 
 export default function WorkerDemoPage() {
   const t = useTranslations('demo.worker');
+  const tx = useDemoText();
+  const demoUser = tx(demoUserEn);
+  const demoJobs = tx(demoJobsEn);
   const [activeTab, setActiveTab] = useState<'jobs' | 'clock' | 'hours' | 'profile'>('jobs');
   const [showClockInModal, setShowClockInModal] = useState(false);
   const [selectedJob, setSelectedJob] = useState<typeof demoJobs[0] | null>(null);
@@ -66,7 +70,7 @@ export default function WorkerDemoPage() {
         <p className="text-sm font-medium">
           <span className="bg-[#0A0C11] text-white px-2 py-0.5 rounded font-bold mr-2">DEMO</span>
           {t('demoBanner')}{' '}
-          <Link href="/auth/signup" className="underline font-bold">
+          <Link href="/auth/signup" className="underline font-bold text-[#0A0C11] hover:text-[#0A0C11]">
             {t('signUp')}
           </Link>{' '}
           {t('toGetTeamStarted')}
@@ -99,17 +103,17 @@ export default function WorkerDemoPage() {
               <div className="flex items-center justify-between mb-3">
                 <h2 className="font-bold text-lg text-white">{t('todaysJobs')}</h2>
                 <span className="bg-white/20 px-3 py-1 rounded-full text-sm">
-                  {demoJobs.length} jobs
+                  {demoJobs.length} {tx('jobs')}
                 </span>
               </div>
               <div className="flex gap-6 text-sm">
                 <div>
                   <div className="text-white/70">{t('estHours')}</div>
-                  <div className="font-bold text-lg">5.5</div>
+                  <div className="font-bold text-lg">5.0</div>
                 </div>
                 <div>
                   <div className="text-white/70">{t('revenue')}</div>
-                  <div className="font-bold text-lg text-[#1FE3C4]">$355</div>
+                  <div className="font-bold text-lg text-[#1FE3C4]">$990</div>
                 </div>
               </div>
             </div>
@@ -232,7 +236,7 @@ export default function WorkerDemoPage() {
                     key={day}
                     className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0"
                   >
-                    <span className="font-medium text-[#0A0C11]">{day}</span>
+                    <span className="font-medium text-[#0A0C11]">{tx(day)}</span>
                     <div className="flex items-center gap-4">
                       <span className="text-sm text-gray-500">8:00 AM - 4:30 PM</span>
                       <span className="font-bold text-[#0A0C11] w-12 text-right">

@@ -79,13 +79,13 @@ export default function SmartQuoteDemo() {
   const [leadStatus, setLeadStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
   const businessTypes = [
-    { value: 'landscaping', label: t('businessTypeLandscaping') },
     { value: 'plumbing', label: t('businessTypePlumbing') },
-    { value: 'hvac', label: t('businessTypeHvac') },
     { value: 'electrical', label: t('businessTypeElectrical') },
+    { value: 'hvac', label: t('businessTypeHvac') },
+    { value: 'painting', label: t('businessTypePainting') },
+    { value: 'landscaping', label: t('businessTypeLandscaping') },
     { value: 'cleaning', label: t('businessTypeCleaning') },
     { value: 'handyman', label: t('businessTypeHandyman') },
-    { value: 'painting', label: t('businessTypePainting') },
     { value: 'pool', label: t('businessTypePool') },
     { value: 'other', label: t('businessTypeOther') },
   ];
@@ -232,7 +232,7 @@ export default function SmartQuoteDemo() {
           </div>
 
           <form onSubmit={handleGenerate} className="mt-5 space-y-4">
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-semibold text-[#0A0C11] mb-1.5">
                   {t('businessTypeLabel')}
@@ -316,9 +316,9 @@ export default function SmartQuoteDemo() {
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
                 <div>
                   <h2 className="text-lg font-bold text-[#0A0C11]">
-                    {t('quoteFor')} {leadName || 'your customer'}
+                    {t('quoteFor')} {leadName || t('yourCustomer')}
                   </h2>
-                  {zip && <p className="text-sm text-[#5c5c70]">ZIP {zip}</p>}
+                  {zip && <p className="text-sm text-[#5c5c70]">{t('zipShort')} {zip}</p>}
                 </div>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#fef3d6] text-[#1FE3C4] rounded-full text-sm font-semibold self-start">
                   <Sparkles size={14} />
@@ -382,7 +382,7 @@ export default function SmartQuoteDemo() {
             {quote.tiers && (
               <div className="mb-8">
                 <h3 className="text-lg font-bold text-[#0A0C11] mb-4">{t('tiersTitle')}</h3>
-                <div className="grid md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {[quote.tiers.good, quote.tiers.better, quote.tiers.best].map((tier, index) => {
                     const tierTotal = Math.round(subtotal * tier.multiplier * 100) / 100;
                     const tierTax = Math.round(tierTotal * TAX_RATE * 100) / 100;
@@ -470,7 +470,7 @@ export default function SmartQuoteDemo() {
             <button
               onClick={() => setEmailModalOpen(false)}
               className="absolute top-4 right-4 text-[#5c5c70] hover:text-[#0A0C11]"
-              aria-label="Close"
+              aria-label={t('close')}
             >
               <X size={20} />
             </button>

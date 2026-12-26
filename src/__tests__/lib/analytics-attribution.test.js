@@ -26,6 +26,7 @@ function setReferrer(value) {
 
 beforeEach(() => {
   window.localStorage.clear();
+  window.sessionStorage.clear();
   visit('https://taskiguana.com/');
   setReferrer('');
 });
@@ -128,6 +129,17 @@ describe('campaign attribution', () => {
     visit('https://taskiguana.com/pricing?utm_source=google');
     captureAttribution();
     expect(readAttribution().utmSource).toBe('google');
+  });
+
+  it('tells the page the form was on from the page a direct visit began on', () => {
+    visit('https://taskiguana.com/blog');
+    captureAttribution();
+    visit('https://taskiguana.com/compare/jobber');
+    captureAttribution();
+
+    const attribution = readAttribution();
+    expect(attribution.landingPage).toBe('/blog');
+    expect(attribution.page).toBe('/compare/jobber');
   });
 
   it('reads parameters from the current URL when nothing is stored', () => {
