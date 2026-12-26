@@ -189,7 +189,7 @@ export default function Home() {
 
           <div className={`hidden md:flex items-center gap-6 ${mobileMenuOpen ? 'flex' : ''}`}>
             <Link href="#features" className="ml-6 text-white/70 font-medium text-base hover:text-white transition-colors no-underline">{t('features')}</Link>
-            <Link href="/jenny" className="text-[#1FE3C4] font-semibold text-base hover:text-[#1E7FE0] transition-colors no-underline flex items-center gap-1">
+            <Link href="/jenny" className="text-[#1FE3C4] font-semibold text-base hover:text-[#1E7FE0] transition-colors no-underline flex items-center gap-1 whitespace-nowrap">
               🎧 Jenny
             </Link>
             <div className="relative">
