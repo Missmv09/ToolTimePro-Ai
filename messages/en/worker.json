@@ -37,7 +37,11 @@
       "needAccount": "Need an account? Ask your employer to add you.",
       "accountNotFound": "Account not found. Contact your employer.",
       "connectionError": "Unable to connect. Please check your internet connection and try again.",
-      "unexpectedError": "An unexpected error occurred"
+      "unexpectedError": "An unexpected error occurred",
+      "accountInactive": "Your access has been turned off. Contact your employer.",
+      "verifyError": "Unable to verify your identity. Please try again.",
+      "smsError": "Unable to send your verification code. Please try again later.",
+      "forgotPassword": "Forgot your password?"
     },
     "timeclock": {
       "clockIn": "CLOCK IN",

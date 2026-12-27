@@ -1,69 +1,53 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { requireUser } from '@/lib/request-user'
+import { markSessionVerified } from '@/lib/two-factor'
 
 export const dynamic = 'force-dynamic'
 
-function getSupabaseAdmin() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!url || !key) return null
-  return createClient(url, key)
-}
-
+/**
+ * POST - Called right after every sign-in (owner, worker, Google). Says whether
+ * the account is active and whether this device still owes a text code.
+ */
 export async function POST(request: Request) {
   try {
-    const authHeader = request.headers.get('authorization')
-    const token = authHeader?.replace('Bearer ', '')
-    if (!token) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    }
+    const auth = await requireUser(request)
+    if (auth.error) return auth.error
+    const { db, user, token } = auth
 
-    const supabase = getSupabaseAdmin()
-    if (!supabase) {
-      return NextResponse.json({ error: 'Server config error' }, { status: 500 })
-    }
-
-    const { data: { user }, error } = await supabase.auth.getUser(token)
-    if (error || !user) {
-      return NextResponse.json({ error: 'Invalid token' }, { status: 401 })
-    }
-
-    // Check if user has 2FA enabled
-    const { data: userData } = await supabase
+    // No row is normal for a brand-new Google user or a platform admin.
+    const { data: account, error: accountError } = await db
       .from('users')
-      .select('two_fa_enabled')
+      .select('is_active, two_fa_enabled')
       .eq('id', user.id)
-      .single()
+      .maybeSingle()
+    if (accountError) throw accountError
 
-    if (!userData?.two_fa_enabled) {
-      return NextResponse.json({ required: false })
+    if (account?.is_active === false) {
+      return NextResponse.json({ error: 'account_inactive' }, { status: 403 })
     }
 
-    // Check device token
-    const { deviceToken } = await request.json()
+    if (account?.two_fa_enabled) {
+      const { deviceToken } = await request.json()
+      const { data: device } = deviceToken
+        ? await db
+            .from('trusted_devices')
+            .select('id')
+            .eq('user_id', user.id)
+            .eq('device_token', deviceToken)
+            .maybeSingle()
+        : { data: null }
 
-    if (!deviceToken) {
-      return NextResponse.json({ required: true, trusted: false })
+      if (!device) return NextResponse.json({ required: true, trusted: false })
+
+      await db.from('trusted_devices').update({ last_used_at: new Date().toISOString() }).eq('id', device.id)
+      if (!(await markSessionVerified(db, user.id, token))) {
+        return NextResponse.json({ error: 'Device check failed' }, { status: 500 })
+      }
     }
 
-    const { data: device } = await supabase
-      .from('trusted_devices')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('device_token', deviceToken)
-      .single()
-
-    if (device) {
-      // Update last used timestamp
-      await supabase
-        .from('trusted_devices')
-        .update({ last_used_at: new Date().toISOString() })
-        .eq('id', device.id)
-
-      return NextResponse.json({ required: true, trusted: true })
-    }
-
-    return NextResponse.json({ required: true, trusted: false })
+    // Clears "Pending Activation" on the team page
+    await db.from('users').update({ last_login_at: new Date().toISOString() }).eq('id', user.id)
+    return NextResponse.json({ required: !!account?.two_fa_enabled, trusted: !!account?.two_fa_enabled })
   } catch (err) {
     console.error('2FA check-device error:', err)
     // Fail closed — require 2FA if check fails to prevent bypass

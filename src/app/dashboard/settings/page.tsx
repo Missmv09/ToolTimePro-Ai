@@ -1370,7 +1370,9 @@ function TwoFactorCard() {
   const [showSetup, setShowSetup] = useState(false)
   const [smsConsent, setSmsConsent] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [disabling, setDisabling] = useState(false)
+  // Set while we wait for the code that turns 2FA on or off
+  const [codeFor, setCodeFor] = useState<'enable' | 'disable' | null>(null)
+  const [code, setCode] = useState('')
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
   useEffect(() => {
@@ -1412,65 +1414,65 @@ function TwoFactorCard() {
       return
     }
 
+    if (await call('/api/auth/2fa/settings', 'POST', { phone: editPhone })) setCodeFor('enable')
+  }
+
+  const call = async (path: string, method: 'POST' | 'DELETE', body: object): Promise<boolean> => {
     setSaving(true)
+    setMessage(null)
     try {
       const { data: { session } } = await supabase.auth.getSession()
-      if (!session?.access_token) return
-
-      const res = await fetch('/api/auth/2fa/settings', {
-        method: 'POST',
+      if (!session?.access_token) throw new Error('No session')
+      const res = await fetch(path, {
+        method,
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({ phone: editPhone }),
+        body: JSON.stringify(body),
       })
-
+      if (res.ok) return true
       const data = await res.json()
-      if (res.ok) {
-        setEnabled(true)
-        setPhone(editPhone)
-        setShowSetup(false)
-        setMessage({ type: 'success', text: 'Two-factor authentication enabled! You will receive a code on your next login from a new device.' })
-        setTimeout(() => setMessage(null), 8000)
-      } else {
-        setMessage({ type: 'error', text: data.error || 'Failed to enable 2FA' })
-      }
+      setMessage({ type: 'error', text: data.error || 'Something went wrong. Please try again.' })
     } catch {
-      setMessage({ type: 'error', text: 'Failed to enable 2FA' })
+      setMessage({ type: 'error', text: 'Something went wrong. Please try again.' })
     } finally {
       setSaving(false)
     }
+    return false
   }
 
   const handleDisable = async () => {
-    if (!confirm('Are you sure you want to disable two-factor authentication? This will remove all trusted devices.')) return
+    if (!confirm('Turn off two-factor authentication? We will text you a code to confirm. This will remove all trusted devices.')) return
+    if (await call('/api/auth/2fa/send-code', 'POST', {})) setCodeFor('disable')
+  }
 
-    setDisabling(true)
+  const handleCode = async (e: FormEvent) => {
+    e.preventDefault()
+    const enabling = codeFor === 'enable'
+    const done = enabling
+      ? await call('/api/auth/2fa/settings', 'POST', { phone: editPhone, code })
+      : await call('/api/auth/2fa/settings', 'DELETE', { code })
+    if (!done) return
+
+    setEnabled(enabling)
+    setPhone(enabling ? editPhone : '')
+    if (!enabling) setEditPhone('')
+    setShowSetup(false)
+    cancelCode()
+    setMessage({
+      type: 'success',
+      text: enabling
+        ? 'Two-factor authentication enabled! You will receive a code on your next login from a new device.'
+        : 'Two-factor authentication disabled.',
+    })
+    setTimeout(() => setMessage(null), 8000)
+  }
+
+  const cancelCode = () => {
+    setCodeFor(null)
+    setCode('')
     setMessage(null)
-    try {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session?.access_token) return
-
-      const res = await fetch('/api/auth/2fa/settings', {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      })
-
-      if (res.ok) {
-        setEnabled(false)
-        setPhone('')
-        setEditPhone('')
-        setMessage({ type: 'success', text: 'Two-factor authentication disabled.' })
-        setTimeout(() => setMessage(null), 5000)
-      } else {
-        setMessage({ type: 'error', text: 'Failed to disable 2FA' })
-      }
-    } catch {
-      setMessage({ type: 'error', text: 'Failed to disable 2FA' })
-    } finally {
-      setDisabling(false)
-    }
   }
 
   if (loading) {
@@ -1509,17 +1511,48 @@ function TwoFactorCard() {
         </div>
       )}
 
-      {enabled ? (
+      {codeFor ? (
+        <form onSubmit={handleCode} className="space-y-4 max-w-md">
+          <label className="block text-sm font-medium text-gray-700">
+            Enter the 6-digit code we texted to ***-***-{(codeFor === 'enable' ? editPhone : phone).slice(-4)}
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className="mt-1 w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              required
+            />
+          </label>
+          <div className="flex gap-3">
+            <button
+              type="submit"
+              disabled={saving || code.length !== 6}
+              className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+            >
+              {saving ? 'Checking...' : 'Confirm'}
+            </button>
+            <button
+              type="button"
+              onClick={cancelCode}
+              className="px-4 py-2 text-gray-600 border rounded-lg hover:bg-gray-50 transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : enabled ? (
         <div className="space-y-3">
           <p className="text-sm text-gray-700">
             Verification codes are sent to: <strong>***-***-{phone.slice(-4)}</strong>
           </p>
           <button
             onClick={handleDisable}
-            disabled={disabling}
+            disabled={saving}
             className="px-4 py-2 text-sm text-red-600 border border-red-300 rounded-lg hover:bg-red-50 disabled:opacity-50 transition-colors"
           >
-            {disabling ? 'Disabling...' : 'Disable 2FA'}
+            {saving ? 'Sending code...' : 'Disable 2FA'}
           </button>
         </div>
       ) : showSetup ? (
@@ -1560,7 +1593,7 @@ function TwoFactorCard() {
               disabled={saving}
               className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
             >
-              {saving ? 'Enabling...' : 'Enable 2FA'}
+              {saving ? 'Sending code...' : 'Enable 2FA'}
             </button>
             <button
               type="button"
