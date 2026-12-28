@@ -60,6 +60,12 @@ export default function WorkerLayout({ children }: { children: React.ReactNode }
         .eq('id', authUser.id)
         .single()
 
+      // No row: turned off, or the text code was never entered. Start over.
+      if (userErr?.code === 'PGRST116') {
+        await supabase.auth.signOut()
+        router.push('/worker/login')
+        return
+      }
       if (userErr) throw userErr
       if (!userData) throw new Error('No worker profile found for this account')
 

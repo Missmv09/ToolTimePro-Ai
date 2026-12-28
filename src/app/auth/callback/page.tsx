@@ -3,13 +3,22 @@
 import { Suspense, useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import { useTranslations } from 'next-intl'
 import { registerSession } from '@/hooks/useSessionGuard'
+import { startSecondStep } from '@/lib/second-step'
+import TwoFactorStep from '@/components/auth/TwoFactorStep'
 
 function AuthCallbackContent() {
   const router = useRouter()
-  const [status, setStatus] = useState<'confirming' | 'redirecting' | 'error'>('confirming')
+  const [status, setStatus] = useState<'confirming' | 'redirecting' | 'code' | 'error'>('confirming')
   const [errorMessage, setErrorMessage] = useState('')
   const handled = useRef(false)
+  const [codePhone, setCodePhone] = useState('')
+  // Resolves once the text code has been entered
+  const codeEntered = useRef<() => void>(() => {})
+  const t = useTranslations('auth.login')
+  const translate = useRef(t)
+  translate.current = t
 
   // Single sequential flow — no race conditions, no competing useEffects,
   // no reliance on client-side JWT metadata (which Supabase may clear).
@@ -67,6 +76,23 @@ function AuthCallbackContent() {
 
         // Register this as the active session (single-session enforcement)
         await registerSession()
+
+        // Google and email links owe the text code just like a password does
+        const step = await startSecondStep()
+        if (step.status === 'code') {
+          setCodePhone(step.phoneLast4)
+          setStatus('code')
+          await new Promise<void>((resolve) => { codeEntered.current = resolve })
+        } else if (step.status !== 'done') {
+          const messages = {
+            account_inactive: 'accountInactive',
+            verify_error: 'verifyError',
+            sms_error: 'smsError',
+          } as const
+          setErrorMessage(translate.current(messages[step.status]))
+          setStatus('error')
+          return
+        }
 
         // Step 3: Server-side password check — reads app_metadata directly
         // from the database via admin API.  This is the ONLY reliable check;
@@ -166,6 +192,16 @@ function AuthCallbackContent() {
 
     handleCallback()
   }, [router])
+
+  if (status === 'code') {
+    return (
+      <TwoFactorStep
+        phoneLast4={codePhone}
+        onVerified={() => codeEntered.current()}
+        onCancel={() => router.replace('/auth/login')}
+      />
+    )
+  }
 
   if (status === 'error') {
     return (

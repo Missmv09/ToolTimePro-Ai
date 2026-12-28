@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { tokenClaims } from '@/lib/two-factor';
 
 /**
  * Creates a Supabase admin client using the service role key.
@@ -49,10 +50,14 @@ export async function isPlatformAdmin(email: string): Promise<boolean> {
 }
 
 /**
- * Extracts the user's email from the Authorization header (Bearer token).
- * Returns null if invalid or not a platform admin.
+ * Is the caller a platform admin, and has this session passed the
+ * authenticator code? Supabase puts that in the token as `aal2`.
+ * Only /api/admin/verify should use this: it is how the admin area knows to
+ * ask for the code. Everything else goes through verifyPlatformAdmin.
  */
-export async function verifyPlatformAdmin(request: Request): Promise<{ email: string; userId: string } | null> {
+export async function checkPlatformAdmin(
+  request: Request
+): Promise<{ email: string; userId: string; secondStep: boolean } | null> {
   const authHeader = request.headers.get('authorization');
   if (!authHeader?.startsWith('Bearer ')) return null;
 
@@ -67,8 +72,17 @@ export async function verifyPlatformAdmin(request: Request): Promise<{ email: st
     const isAdmin = await isPlatformAdmin(user.email);
     if (!isAdmin) return null;
 
-    return { email: user.email, userId: user.id };
+    return { email: user.email, userId: user.id, secondStep: tokenClaims(token).aal === 'aal2' };
   } catch {
     return null;
   }
+}
+
+/**
+ * The platform admin making this request, or null when they are not one or
+ * have not entered their authenticator code.
+ */
+export async function verifyPlatformAdmin(request: Request): Promise<{ email: string; userId: string } | null> {
+  const admin = await checkPlatformAdmin(request);
+  return admin?.secondStep ? { email: admin.email, userId: admin.userId } : null;
 }

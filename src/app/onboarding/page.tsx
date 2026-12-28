@@ -228,6 +228,9 @@ export default function OnboardingPage() {
   const [twoFaPhone, setTwoFaPhone] = useState('')
   const [twoFaEnabled, setTwoFaEnabled] = useState(false)
   const [twoFaSaving, setTwoFaSaving] = useState(false)
+  // The phone a code was texted to, and the code typed back
+  const [twoFaCodePhone, setTwoFaCodePhone] = useState('')
+  const [twoFaCode, setTwoFaCode] = useState('')
   const [memberEmail, setMemberEmail] = useState('')
   const [memberRole, setMemberRole] = useState<'admin' | 'worker' | 'worker_admin'>('worker')
 
@@ -396,6 +399,7 @@ export default function OnboardingPage() {
     }
   }
 
+  // Two presses of Finish: the first texts a code, the second turns it on.
   const handleEnable2FA = async () => {
     const digits = twoFaPhone.replace(/\D/g, '')
     if (digits.length < 10) {
@@ -419,19 +423,23 @@ export default function OnboardingPage() {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify({ phone: twoFaPhone }),
+        // The code only counts for the phone it was sent to
+        body: JSON.stringify({ phone: twoFaPhone, code: twoFaCodePhone === twoFaPhone ? twoFaCode : '' }),
       })
 
-      if (res.ok) {
-        setTwoFaEnabled(true)
-        setTwoFaSaving(false)
-        return true
-      } else {
-        const data = await res.json()
-        setError(data.error || t('twoFaFailed'))
-        setTwoFaSaving(false)
+      const data = await res.json()
+      setTwoFaSaving(false)
+      if (data.codeSent) {
+        setTwoFaCodePhone(twoFaPhone)
+        setTwoFaCode('')
         return false
       }
+      if (!res.ok) {
+        setError(data.error || t('twoFaFailed'))
+        return false
+      }
+      setTwoFaEnabled(true)
+      return true
     } catch {
       setError(t('twoFaFailed'))
       setTwoFaSaving(false)
@@ -1126,6 +1134,20 @@ export default function OnboardingPage() {
                       {t('twoFaCodeHint')}
                     </p>
                   </div>
+
+                  {twoFaCodePhone && twoFaCodePhone === twoFaPhone && (
+                    <label className="block text-sm font-medium text-gray-700">
+                      {t('twoFaEnterCode')}
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        value={twoFaCode}
+                        onChange={(e) => setTwoFaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        className="mt-1 w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                    </label>
+                  )}
 
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                     <p className="text-sm text-blue-700">
