@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
 import { useTranslations } from 'next-intl'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
+import { readAttribution } from '@/lib/analytics'
+import { snapshotSignupAttribution } from '@/lib/signup-attribution'
 
 export default function SignupPage() {
   const [email, setEmail] = useState('')
@@ -23,7 +25,11 @@ export default function SignupPage() {
     setError(null)
 
     try {
-      const { error: signUpError } = await signUp(email, fullName, companyName)
+      // Taken here, not after confirmation: the confirmation link often opens
+      // in a new tab or on a phone, where how they arrived is no longer known.
+      const attribution = readAttribution()
+      snapshotSignupAttribution(attribution)
+      const { error: signUpError } = await signUp(email, fullName, companyName, attribution)
 
       if (signUpError) {
         const message = signUpError.message
@@ -198,6 +204,7 @@ export default function SignupPage() {
           onClick={async () => {
             setGoogleLoading(true)
             setError(null)
+            snapshotSignupAttribution(readAttribution())
             const { error: googleError } = await signInWithGoogle()
             if (googleError) {
               setError(googleError.message)

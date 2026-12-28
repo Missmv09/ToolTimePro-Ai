@@ -87,7 +87,7 @@ export async function GET(request: NextRequest) {
     // worse than one reasoning over honest zeroes.
     const { data: companies, error: companiesError } = await supabase
       .from('companies')
-      .select('id, plan, subscription_status, onboarding_completed, trial_starts_at, created_at')
+      .select('id, plan, subscription_status, onboarding_completed, trial_starts_at, created_at, signup_attribution')
       .eq('is_test', false);
 
     if (companiesError) {
@@ -99,7 +99,18 @@ export async function GET(request: NextRequest) {
     const isToday = (value: string | null) =>
       Boolean(value && value >= dayStart && value < dayEnd);
 
-    const signups = rows.filter((c) => isToday(c.created_at)).length;
+    const todaysSignups = rows.filter((c) => isToday(c.created_at));
+    const signups = todaysSignups.length;
+    // Which page or campaign brought each of today's signups in. 'unknown'
+    // is a real answer: an account with no record (checkout auto-provisioning,
+    // or a browser that blocked storage), not one we should guess at.
+    const signupsBySource: Record<string, number> = {};
+    for (const company of todaysSignups) {
+      const attribution = company.signup_attribution as { source?: unknown } | null;
+      const source =
+        attribution && typeof attribution.source === 'string' ? attribution.source : 'unknown';
+      signupsBySource[source] = (signupsBySource[source] || 0) + 1;
+    }
     const trialsStarted = rows.filter((c) => isToday(c.trial_starts_at)).length;
     const trialsActive = rows.filter((c) => c.subscription_status === 'trialing').length;
     const paidActive = rows.filter((c) => c.subscription_status === 'active').length;
@@ -137,6 +148,7 @@ export async function GET(request: NextRequest) {
       lead_to_signup_rate: rate(signups, leadsCaptured),
       trial_to_paid_rate: rate(paidActive, paidActive + expired),
       by_source: bySource,
+      signups_by_source: signupsBySource,
       by_plan: byPlan,
       computed_at: now.toISOString(),
     };
