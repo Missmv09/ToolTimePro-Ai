@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
+import AuthenticatorStep from '@/components/auth/AuthenticatorStep';
 import SessionTimeoutWarning from '@/components/auth/SessionTimeoutWarning';
 import { useSessionTimeout } from '@/hooks/useSessionTimeout';
 
@@ -43,6 +44,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
   const [verifying, setVerifying] = useState(true);
+  const [needsCode, setNeedsCode] = useState(false);
 
   // Verify platform admin access
   useEffect(() => {
@@ -61,17 +63,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         return;
       }
 
-      const userEmail = user.email?.toLowerCase() || '';
-
-      // Client-side check: verify email against public admin list
-      const adminEmails = (process.env.NEXT_PUBLIC_PLATFORM_ADMIN_EMAILS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean);
-      if (adminEmails.includes(userEmail)) {
-        setIsVerified(true);
-        setVerifying(false);
-        return;
-      }
-
-      // Fallback: server-side check (handles database-based admins)
+      // The server decides, from the admin list and the authenticator code
       try {
         const { data: { session } } = await supabase.auth.getSession();
         if (!session?.access_token) {
@@ -84,7 +76,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         });
 
         if (res.ok) {
-          setIsVerified(true);
+          const { secondStep } = await res.json();
+          setNeedsCode(!secondStep);
+          setIsVerified(secondStep);
         } else {
           // Not a platform admin - redirect to regular dashboard
           router.push('/dashboard');
@@ -116,6 +110,20 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
           <p className="text-gray-400">Verifying admin access...</p>
         </div>
+      </div>
+    );
+  }
+
+  if (needsCode) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-900 p-4">
+        <AuthenticatorStep
+          onDone={() => {
+            setNeedsCode(false);
+            setIsVerified(true);
+          }}
+          onCancel={handleSignOut}
+        />
       </div>
     );
   }

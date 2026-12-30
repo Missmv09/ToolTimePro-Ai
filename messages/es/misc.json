@@ -113,6 +113,7 @@
       "twoFaEnabled": "¡2FA Activado!",
       "twoFaEnabledMessage": "Recibirás un código de verificación por SMS cada vez que inicies sesión desde un nuevo dispositivo.",
       "mobilePhone": "Número de Teléfono Móvil",
+      "twoFaEnterCode": "Te enviamos un código de 6 dígitos por mensaje. Ingrésalo aquí para activar 2FA.",
       "twoFaCodeHint": "Enviaremos un código de 6 dígitos a este número cuando inicies sesión desde un dispositivo no reconocido.",
       "twoFaSecurityHint": "La autenticación de dos factores agrega una capa extra de seguridad. También puedes configurarla después desde",
       "settings": "Configuración",

@@ -10,7 +10,7 @@
  */
 
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 jest.mock('next-intl', () => {
@@ -107,6 +107,16 @@ it('shows an error rather than a blank page when the profile row is missing', as
   render(<WorkerLayout><p>timeclock goes here</p></WorkerLayout>);
 
   expect(await screen.findByText(/couldn't load your account/i)).toBeInTheDocument();
+  expect(screen.queryByText('timeclock goes here')).not.toBeInTheDocument();
+});
+
+it('signs out an account the database no longer shows to itself', async () => {
+  // Turned off by the employer, or the text code was never entered.
+  usersResult = { data: null, error: { code: 'PGRST116', message: 'no rows' } };
+
+  render(<WorkerLayout><p>timeclock goes here</p></WorkerLayout>);
+
+  await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/worker/login'));
   expect(screen.queryByText('timeclock goes here')).not.toBeInTheDocument();
 });
 
