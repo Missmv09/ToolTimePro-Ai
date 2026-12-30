@@ -37,7 +37,11 @@
       "needAccount": "¿Necesitas una cuenta? Pídele a tu empleador que te agregue.",
       "accountNotFound": "Cuenta no encontrada. Contacta a tu empleador.",
       "connectionError": "No se pudo conectar. Revisa tu conexión a internet e inténtalo de nuevo.",
-      "unexpectedError": "Ocurrió un error inesperado"
+      "unexpectedError": "Ocurrió un error inesperado",
+      "accountInactive": "Tu acceso fue desactivado. Contacta a tu empleador.",
+      "verifyError": "No se pudo verificar tu identidad. Intenta de nuevo.",
+      "smsError": "No se pudo enviar tu código de verificación. Intenta más tarde.",
+      "forgotPassword": "¿Olvidaste tu contraseña?"
     },
     "timeclock": {
       "clockIn": "REGISTRAR ENTRADA",

@@ -6,6 +6,8 @@ import Link from 'next/link'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
 import { registerSession } from '@/hooks/useSessionGuard'
+import { needsNewPassword, startSecondStep } from '@/lib/second-step'
+import TwoFactorStep from '@/components/auth/TwoFactorStep'
 import { useTranslations } from 'next-intl'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 
@@ -15,12 +17,8 @@ function LoginContent() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
-  // 2FA state
-  const [twoFaRequired, setTwoFaRequired] = useState(false)
-  const [twoFaCode, setTwoFaCode] = useState('')
-  const [twoFaPhoneLast4, setTwoFaPhoneLast4] = useState('')
-  const [trustDevice, setTrustDevice] = useState(true)
-  const [verifying2FA, setVerifying2FA] = useState(false)
+  // Last digits of the phone a text code went to, once one is owed
+  const [codePhone, setCodePhone] = useState<string | null>(null)
 
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -34,40 +32,15 @@ function LoginContent() {
   // Display either local error or auth context error
   const displayError = error || authError
 
-  // Get device token from cookie
-  const getDeviceToken = () => {
-    const match = document.cookie.match(/ttp_2fa_device=([^;]+)/)
-    return match ? match[1] : null
-  }
-
-  // Save device token as cookie (90 days)
-  const saveDeviceToken = (token: string) => {
-    const maxAge = 90 * 24 * 60 * 60 // 90 days in seconds
-    document.cookie = `ttp_2fa_device=${token};max-age=${maxAge};path=/;samesite=strict`
-  }
-
   // Navigate to the correct destination after login
   const navigateAfterLogin = useCallback(async () => {
     // Determine the correct destination after login:
     //   needs_password -> /auth/set-password
     //   onboarding not done -> /onboarding
     //   otherwise -> /dashboard
-    try {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (session?.access_token) {
-        const pwRes = await fetch('/api/auth/check-needs-password', {
-          headers: { Authorization: `Bearer ${session.access_token}` },
-        })
-        if (pwRes.ok) {
-          const { needsPassword } = await pwRes.json()
-          if (needsPassword) {
-            router.push('/auth/set-password')
-            return
-          }
-        }
-      }
-    } catch {
-      // If the check fails, fall through to dashboard
+    if (await needsNewPassword()) {
+      router.push('/auth/set-password')
+      return
     }
 
     // Check user role and onboarding status
@@ -134,6 +107,8 @@ function LoginContent() {
           setError('too_many_attempts')
         } else if (msgLower.includes('invalid login credentials')) {
           setError('invalid_credentials')
+        } else if (msgLower.includes('banned')) {
+          setError('account_inactive')
         } else if (msgLower.includes('email not confirmed')) {
           setError('email_not_confirmed')
         } else {
@@ -144,54 +119,14 @@ function LoginContent() {
         // Register this browser as the single active session
         await registerSession()
 
-        // Check if 2FA is required
-        try {
-          const { data: { session } } = await supabase.auth.getSession()
-          if (session?.access_token) {
-            const deviceToken = getDeviceToken()
-            const checkRes = await fetch('/api/auth/2fa/check-device', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${session.access_token}`,
-              },
-              body: JSON.stringify({ deviceToken }),
-            })
-
-            if (!checkRes.ok) {
-              // 2FA check failed — fail closed, don't let user through
-              await supabase.auth.signOut()
-              setError('verify_error')
-              setLoading(false)
-              return
-            }
-
-            const { required, trusted } = await checkRes.json()
-            if (required && !trusted) {
-              // Send 2FA code
-              const sendRes = await fetch('/api/auth/2fa/send-code', {
-                method: 'POST',
-                headers: { Authorization: `Bearer ${session.access_token}` },
-              })
-              if (sendRes.ok) {
-                const { phoneLast4 } = await sendRes.json()
-                setTwoFaPhoneLast4(phoneLast4)
-                setTwoFaRequired(true)
-                setLoading(false)
-                return
-              } else {
-                // SMS failed to send — sign out and show error
-                await supabase.auth.signOut()
-                setError('sms_error')
-                setLoading(false)
-                return
-              }
-            }
-          }
-        } catch {
-          // 2FA check failed — fail closed, sign out
-          await supabase.auth.signOut()
-          setError('verify_error')
+        const step = await startSecondStep()
+        if (step.status === 'code') {
+          setCodePhone(step.phoneLast4)
+          setLoading(false)
+          return
+        }
+        if (step.status !== 'done') {
+          setError(step.status)
           setLoading(false)
           return
         }
@@ -210,82 +145,6 @@ function LoginContent() {
       }
       setLoading(false)
     }
-  }
-
-  const handleVerify2FA = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setVerifying2FA(true)
-    setError(null)
-
-    try {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session?.access_token) {
-        setError('session_expired')
-        setTwoFaRequired(false)
-        setVerifying2FA(false)
-        return
-      }
-
-      const res = await fetch('/api/auth/2fa/verify-code', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          code: twoFaCode,
-          trustDevice,
-          deviceLabel: navigator.userAgent.substring(0, 100),
-        }),
-      })
-
-      const data = await res.json()
-
-      if (!res.ok) {
-        setError(data.error || 'verification_failed')
-        setVerifying2FA(false)
-        return
-      }
-
-      // Save device token if trusting this device
-      if (data.deviceToken) {
-        saveDeviceToken(data.deviceToken)
-      }
-
-      await navigateAfterLogin()
-    } catch {
-      setError('verification_failed')
-      setVerifying2FA(false)
-    }
-  }
-
-  const handleResend2FA = async () => {
-    setError(null)
-    try {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session?.access_token) return
-
-      const res = await fetch('/api/auth/2fa/send-code', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      })
-      if (res.ok) {
-        const { phoneLast4 } = await res.json()
-        setTwoFaPhoneLast4(phoneLast4)
-        setError(null)
-      } else {
-        setError('resend_failed')
-      }
-    } catch {
-      setError('resend_failed_short')
-    }
-  }
-
-  const handleCancel2FA = async () => {
-    await supabase.auth.signOut()
-    setTwoFaRequired(false)
-    setTwoFaCode('')
-    setError(null)
   }
 
   // Helper to render translated error messages
@@ -319,104 +178,15 @@ function LoginContent() {
         return t('verifyError')
       case 'sms_error':
         return t('smsError')
-      case 'session_expired':
-        return t('twoFa.sessionExpired')
-      case 'verification_failed':
-        return t('twoFa.verificationFailed')
-      case 'resend_failed':
-        return t('twoFa.resendFailed')
-      case 'resend_failed_short':
-        return t('twoFa.resendFailedShort')
+      case 'account_inactive':
+        return t('accountInactive')
       default:
         return err
     }
   }
 
-  // 2FA verification screen
-  if (twoFaRequired) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-md w-full space-y-8">
-          <div className="flex justify-end">
-            <LanguageSwitcher />
-          </div>
-          <div>
-            <h1 className="text-3xl font-bold text-center text-gray-900">{t('title')}</h1>
-            <h2 className="mt-6 text-center text-2xl font-semibold text-gray-900">
-              {t('twoFa.title')}
-            </h2>
-            <p className="mt-2 text-center text-sm text-gray-600">
-              {t('twoFa.description', { phoneLast4: twoFaPhoneLast4 || '****' })}
-            </p>
-          </div>
-
-          <form className="mt-8 space-y-6" onSubmit={handleVerify2FA}>
-            {displayError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-                {renderError(displayError)}
-              </div>
-            )}
-
-            <div>
-              <label htmlFor="twofa-code" className="block text-sm font-medium text-gray-700">
-                {t('twoFa.codeLabel')}
-              </label>
-              <input
-                id="twofa-code"
-                type="text"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                required
-                value={twoFaCode}
-                onChange={(e) => setTwoFaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                className="mt-1 block w-full px-3 py-3 border border-gray-300 rounded-lg shadow-sm text-center text-2xl tracking-widest focus:outline-none focus:ring-2 focus:ring-[#1FE3C4] focus:border-[#1FE3C4]"
-                placeholder="000000"
-                autoFocus
-              />
-            </div>
-
-            <div className="flex items-center">
-              <input
-                id="trust-device"
-                type="checkbox"
-                checked={trustDevice}
-                onChange={(e) => setTrustDevice(e.target.checked)}
-                className="h-4 w-4 text-[#1FE3C4] border-gray-300 rounded focus:ring-[#1FE3C4]"
-              />
-              <label htmlFor="trust-device" className="ml-2 block text-sm text-gray-700">
-                {t('twoFa.trustDevice')}
-              </label>
-            </div>
-
-            <button
-              type="submit"
-              disabled={verifying2FA || twoFaCode.length !== 6}
-              className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-[#0A0C11] font-bold bg-[#1FE3C4] hover:bg-[#e6991a] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#1FE3C4] disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {verifying2FA ? t('twoFa.verifying') : t('twoFa.verifyButton')}
-            </button>
-
-            <div className="flex items-center justify-between text-sm">
-              <button
-                type="button"
-                onClick={handleResend2FA}
-                className="text-[#1FE3C4] hover:text-[#e6991a]"
-              >
-                {t('twoFa.resendCode')}
-              </button>
-              <button
-                type="button"
-                onClick={handleCancel2FA}
-                className="text-gray-500 hover:text-gray-700"
-              >
-                {t('twoFa.cancel')}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    )
+  if (codePhone !== null) {
+    return <TwoFactorStep phoneLast4={codePhone} onVerified={navigateAfterLogin} onCancel={() => setCodePhone(null)} />
   }
 
   return (

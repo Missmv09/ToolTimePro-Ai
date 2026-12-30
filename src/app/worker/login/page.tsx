@@ -4,15 +4,28 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { useTranslations } from 'next-intl'
+import Link from 'next/link'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
+import TwoFactorStep from '@/components/auth/TwoFactorStep'
+import { needsNewPassword, startSecondStep } from '@/lib/second-step'
 
 export default function WorkerLoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  // Last digits of the phone a text code went to, once one is owed
+  const [codePhone, setCodePhone] = useState<string | null>(null)
   const router = useRouter()
   const t = useTranslations('worker.login')
+
+  // Workers and admins/owners can access worker app.
+  // No router.refresh() after the push: see src/app/auth/login/page.tsx —
+  // a refresh racing a push crashes React's commit with removeChild and
+  // shows the error boundary instead of the timeclock.
+  const enterApp = async () => {
+    router.push((await needsNewPassword()) ? '/auth/set-password' : '/worker/timeclock')
+  }
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -26,7 +39,24 @@ export default function WorkerLoginPage() {
       })
 
       if (authError) {
-        setError(authError.message)
+        setError(authError.message.toLowerCase().includes('banned') ? t('accountInactive') : authError.message)
+        setLoading(false)
+        return
+      }
+
+      const step = await startSecondStep()
+      if (step.status === 'code') {
+        setCodePhone(step.phoneLast4)
+        setLoading(false)
+        return
+      }
+      if (step.status !== 'done') {
+        const messages = {
+          account_inactive: 'accountInactive',
+          verify_error: 'verifyError',
+          sms_error: 'smsError',
+        } as const
+        setError(t(messages[step.status]))
         setLoading(false)
         return
       }
@@ -45,21 +75,7 @@ export default function WorkerLoginPage() {
         return
       }
 
-      // Update last_login_at timestamp to clear "Pending Activation" status
-      const { error: updateError } = await supabase
-        .from('users')
-        .update({ last_login_at: new Date().toISOString() })
-        .eq('id', data.user?.id)
-
-      if (updateError) {
-        console.error('Failed to update last_login_at:', updateError)
-      }
-
-      // Workers and admins/owners can access worker app.
-      // No router.refresh() after the push: see src/app/auth/login/page.tsx —
-      // a refresh racing a push crashes React's commit with removeChild and
-      // shows the error boundary instead of the timeclock.
-      router.push('/worker/timeclock')
+      await enterApp()
     } catch (err) {
       const message = err instanceof Error ? err.message : 'An unexpected error occurred'
       if (message === 'Failed to fetch') {
@@ -69,6 +85,10 @@ export default function WorkerLoginPage() {
       }
       setLoading(false)
     }
+  }
+
+  if (codePhone !== null) {
+    return <TwoFactorStep phoneLast4={codePhone} onVerified={enterApp} onCancel={() => setCodePhone(null)} />
   }
 
   return (
@@ -133,6 +153,12 @@ export default function WorkerLoginPage() {
             >
               {loading ? t('signingIn') : t('signIn')}
             </button>
+
+            <p className="text-center">
+              <Link href="/auth/forgot-password" className="text-sm text-blue-600 hover:text-blue-700">
+                {t('forgotPassword')}
+              </Link>
+            </p>
           </form>
         </div>
 

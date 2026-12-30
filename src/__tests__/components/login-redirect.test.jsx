@@ -41,6 +41,7 @@ jest.mock('@/lib/supabase', () => ({
       getSession: async () => ({ data: { session: { access_token: 'tok', user: USER } } }),
       getUser: async () => ({ data: { user: USER } }),
       signOut: jest.fn(async () => ({ error: null })),
+      refreshSession: jest.fn(async () => ({ error: null })),
     },
     from: (table) => {
       const b = {
@@ -72,11 +73,14 @@ jest.mock('@/contexts/AuthContext', () => {
   };
 });
 
+let device;
+let needsPassword;
 global.fetch = jest.fn(async (url) => {
   const ok = (json) => ({ ok: true, status: 200, json: async () => json });
   const u = String(url);
-  if (u.includes('/api/auth/2fa/check-device')) return ok({ required: false, trusted: true });
-  if (u.includes('/api/auth/check-needs-password')) return ok({ needsPassword: false });
+  if (u.includes('/api/auth/2fa/check-device')) return device ? device() : ok({ required: false, trusted: true });
+  if (u.includes('/api/auth/2fa/send-code')) return ok({ sent: true, phoneLast4: '0100' });
+  if (u.includes('/api/auth/check-needs-password')) return ok({ needsPassword });
   return ok({});
 });
 
@@ -89,6 +93,8 @@ function submit(container, email, password) {
 beforeEach(() => {
   jest.clearAllMocks();
   searchParams = new URLSearchParams();
+  device = undefined;
+  needsPassword = false;
 });
 
 describe('owner/admin login (src/app/auth/login)', () => {
@@ -135,5 +141,36 @@ describe('worker login (src/app/worker/login)', () => {
     await waitFor(() => expect(router.push).toHaveBeenCalledWith('/worker/timeclock'));
     expect(router.push).toHaveBeenCalledTimes(1);
     expect(router.refresh).not.toHaveBeenCalled();
+  });
+
+  it('asks for the text code before letting anyone in', async () => {
+    device = () => ({ ok: true, status: 200, json: async () => ({ required: true, trusted: false }) });
+    const { container } = render(<Page />);
+    submit(container, 'worker@example.com', 'hunter22');
+
+    await waitFor(() => expect(container.querySelector('#twofa-code')).toBeInTheDocument());
+    expect(router.push).not.toHaveBeenCalled();
+
+    fireEvent.change(container.querySelector('#twofa-code'), { target: { value: '123456' } });
+    fireEvent.click(container.querySelector('button[type="submit"]'));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/worker/timeclock'));
+  });
+
+  it('keeps out a worker who was turned off', async () => {
+    device = () => ({ ok: false, status: 403, json: async () => ({ error: 'account_inactive' }) });
+    const { container } = render(<Page />);
+    submit(container, 'worker@example.com', 'hunter22');
+
+    await waitFor(() => expect(container.querySelector('.bg-red-50')).toBeInTheDocument());
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it('sends a worker with the emailed password to set their own', async () => {
+    needsPassword = true;
+    const { container } = render(<Page />);
+    submit(container, 'worker@example.com', 'hunter22');
+
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/auth/set-password'));
+    expect(router.push).toHaveBeenCalledTimes(1);
   });
 });

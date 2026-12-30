@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { HardHat, Lock, Eye, EyeOff, CheckCircle } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useTranslations } from 'next-intl';
+import AuthenticatorStep from '@/components/auth/AuthenticatorStep';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 export default function ResetPasswordPage() {
@@ -18,6 +19,7 @@ export default function ResetPasswordPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [needsCode, setNeedsCode] = useState(false);
   const [isValidSession, setIsValidSession] = useState(false);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
 
@@ -122,7 +124,9 @@ export default function ResetPasswordPage() {
     });
 
     if (error) {
-      setError(error.message);
+      // An account with an authenticator app needs its code to change password
+      if (error.code === 'insufficient_aal') setNeedsCode(true);
+      else setError(error.message);
       setIsLoading(false);
       return;
     }
@@ -167,6 +171,14 @@ export default function ResetPasswordPage() {
             {t('successMessage')}
           </p>
         </div>
+      </div>
+    );
+  }
+
+  if (needsCode) {
+    return (
+      <div className="min-h-screen bg-navy-gradient flex items-center justify-center p-6">
+        <AuthenticatorStep onDone={() => setNeedsCode(false)} onCancel={() => setNeedsCode(false)} />
       </div>
     );
   }
