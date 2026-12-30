@@ -65,7 +65,7 @@ export function normalizeEmail(email: string): string {
 }
 
 /** Trim a free-text field to a bounded length, or drop it if empty. */
-function cleanText(value: unknown, maxLength: number): string | null {
+export function cleanText(value: unknown, maxLength: number): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   if (trimmed.length === 0) return null;
@@ -73,7 +73,7 @@ function cleanText(value: unknown, maxLength: number): string | null {
 }
 
 /** Optional URL-ish field. Stored for attribution, so cap it and drop junk. */
-function cleanUrl(value: unknown): string | null {
+export function cleanUrl(value: unknown): string | null {
   const text = cleanText(value, MAX_TEXT_LENGTH);
   if (!text) return null;
   // Accept absolute URLs and root-relative paths; anything else is noise.
@@ -89,7 +89,7 @@ function cleanUrl(value: unknown): string | null {
  */
 const CLICK_ID_PATTERN = /^[A-Za-z0-9_.\-]{1,512}$/;
 
-function cleanClickId(value: unknown): string | null {
+export function cleanClickId(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   if (!trimmed || !CLICK_ID_PATTERN.test(trimmed)) return null;

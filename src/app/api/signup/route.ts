@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { sendSignupConfirmationEmail } from '@/lib/email';
+import { cleanSignupAttribution } from '@/lib/signup-attribution';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +18,7 @@ function getSupabaseAdmin() {
 
 export async function POST(request: Request) {
   try {
-    const { email, fullName, companyName } = await request.json();
+    const { email, fullName, companyName, attribution } = await request.json();
 
     if (!email || !fullName || !companyName) {
       return NextResponse.json(
@@ -113,6 +114,30 @@ export async function POST(request: Request) {
         { error: `Account setup failed: ${setupError.message}` },
         { status: 500 }
       );
+    }
+
+    // Step 2b: Record how they arrived. Never fails the signup: an account
+    // without a source is a reporting gap, an account that wasn't created is a
+    // lost customer.
+    const signupAttribution = cleanSignupAttribution(attribution, new Date().toISOString());
+    if (signupAttribution) {
+      const { data: profile, error: profileError } = await supabaseAdmin
+        .from('users')
+        .select('company_id')
+        .eq('id', userData.user.id)
+        .maybeSingle();
+      if (profileError || !profile?.company_id) {
+        console.error('Signup attribution skipped, no company found:', profileError?.message);
+      } else {
+        const { error: attributionError } = await supabaseAdmin
+          .from('companies')
+          .update({ signup_attribution: signupAttribution })
+          .eq('id', profile.company_id)
+          .is('signup_attribution', null);
+        if (attributionError) {
+          console.error('Error saving signup attribution:', attributionError.message);
+        }
+      }
     }
 
     // Step 3: Generate a confirmation link and send the branded email.

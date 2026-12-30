@@ -6,6 +6,9 @@ import { User, Session } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { User as DbUser, Company } from '@/types/database';
 import { LAST_ACTIVITY_KEY, DEFAULT_TIMEOUT_MS } from '@/hooks/useSessionTimeout';
+import type { AttributionParams } from '@/lib/analytics';
+import { authedFetch } from '@/lib/authed-fetch';
+import { clearSignupSnapshot, readSignupSnapshot } from '@/lib/signup-attribution';
 
 // Timeout for auth initialization to prevent infinite loading
 const AUTH_TIMEOUT_MS = 5000;
@@ -25,7 +28,12 @@ interface AuthContextType {
   isLoading: boolean;
   authError: string | null;
   isConfigured: boolean;
-  signUp: (email: string, fullName: string, companyName: string) => Promise<{ error: Error | null }>;
+  signUp: (
+    email: string,
+    fullName: string,
+    companyName: string,
+    attribution?: AttributionParams
+  ) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signInWithGoogle: () => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
@@ -56,6 +64,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       Sentry.setUser(null);
     }
   }, [user]);
+
+  // Google sign-in creates the company after the redirect, so /api/signup
+  // never saw how they arrived. Send the snapshot the signup page took, once.
+  // The route ignores it for non-owners and accounts that already have one.
+  const companyId = company?.id;
+  const companyHasAttribution = Boolean(
+    (company as { signup_attribution?: unknown } | null)?.signup_attribution
+  );
+  useEffect(() => {
+    if (!companyId) return;
+    const snapshot = readSignupSnapshot();
+    if (!snapshot) return;
+    if (companyHasAttribution) {
+      clearSignupSnapshot();
+      return;
+    }
+    authedFetch('/api/growth/signup-attribution', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ attribution: snapshot }),
+    })
+      .then((res) => {
+        // Keep it for a retry on server errors only; a 4xx will not improve.
+        if (res.status < 500) clearSignupSnapshot();
+      })
+      .catch(() => {
+        // Offline: try again on the next load.
+      });
+  }, [companyId, companyHasAttribution]);
 
   // Fetch user profile and company data
   const fetchUserData = async (userId: string) => {
@@ -256,7 +293,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUp = async (
     email: string,
     fullName: string,
-    companyName: string
+    companyName: string,
+    attribution?: AttributionParams
   ): Promise<{ error: Error | null }> => {
     if (!isSupabaseConfigured) {
       return { error: new Error('Authentication is not configured') };
@@ -270,7 +308,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const res = await fetch('/api/signup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, fullName, companyName }),
+        body: JSON.stringify({ email, fullName, companyName, attribution }),
       });
 
       const data = await res.json();

@@ -51,6 +51,8 @@ export interface MetricsRow {
   trials_active: number;
   paid_active: number;
   by_source: Record<string, number> | null;
+  /** Absent on rows from before signups were attributed. */
+  signups_by_source?: Record<string, number> | null;
 }
 
 export interface ExperimentRow {
@@ -144,6 +146,17 @@ function summarizeMetrics(metrics: MetricsRow[]): string {
     .map(([source, count]) => `  ${source}: ${count}`)
     .join('\n');
 
+  const signupTotals: Record<string, number> = {};
+  for (const row of recent) {
+    for (const [source, count] of Object.entries(row.signups_by_source || {})) {
+      signupTotals[source] = (signupTotals[source] || 0) + (typeof count === 'number' ? count : 0);
+    }
+  }
+  const signupSources = Object.entries(signupTotals)
+    .sort((a, b) => b[1] - a[1])
+    .map(([source, count]) => `  ${source}: ${count}`)
+    .join('\n');
+
   return [
     `Funnel, last ${recent.length} days:`,
     `  Leads captured: ${totals.leads}`,
@@ -152,6 +165,7 @@ function summarizeMetrics(metrics: MetricsRow[]): string {
     `  Active trials: ${latest.trials_active ?? 0}`,
     `  Paying customers: ${latest.paid_active ?? 0}`,
     sources ? `Leads by source:\n${sources}` : '  No leads captured by source yet.',
+    ...(signupSources ? [`Signups by source:\n${signupSources}`] : []),
   ].join('\n');
 }
 

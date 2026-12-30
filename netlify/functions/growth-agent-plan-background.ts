@@ -71,7 +71,7 @@ export default async function handler(request: Request) {
     const [metricsResult, experimentsResult, contentResult] = await Promise.all([
       supabase
         .from('growth_metrics_daily')
-        .select('metric_date, leads_captured, leads_total, signups, trials_active, paid_active, by_source')
+        .select('metric_date, leads_captured, leads_total, signups, trials_active, paid_active, by_source, signups_by_source')
         .order('metric_date', { ascending: false })
         .limit(56),
       supabase

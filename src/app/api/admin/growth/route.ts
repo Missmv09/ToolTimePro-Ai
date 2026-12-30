@@ -44,7 +44,7 @@ export async function GET(request: Request) {
         .limit(50),
       supabase
         .from('growth_metrics_daily')
-        .select('metric_date, leads_captured, leads_total, signups, trials_active, paid_active, by_source')
+        .select('metric_date, leads_captured, leads_total, signups, trials_active, paid_active, by_source, signups_by_source')
         .order('metric_date', { ascending: false })
         .limit(30),
       supabase
