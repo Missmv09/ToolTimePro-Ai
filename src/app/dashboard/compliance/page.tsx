@@ -23,6 +23,7 @@ import DashboardLayout from '@/components/layout/DashboardLayout';
 import JennyExecChat from '@/components/jenny/JennyExecChat';
 import { useComplianceAlerts } from '@/hooks/useComplianceAlerts';
 import { useAuth } from '@/contexts/AuthContext';
+import { resolveTimezone } from '@/lib/zoned-time';
 
 const severityColors = {
   info: 'bg-blue-100 text-blue-700 border-blue-200',
@@ -30,23 +31,40 @@ const severityColors = {
   violation: 'bg-red-100 text-red-700 border-red-200',
 };
 
-const alertTypeIcons = {
+const alertTypeIcons: Record<string, typeof AlertCircle> = {
   meal_break_due: UtensilsCrossed,
   meal_break_missed: UtensilsCrossed,
+  second_meal_break_missed: UtensilsCrossed,
+  meal_break_waived: UtensilsCrossed,
   rest_break_due: Coffee,
+  rest_break_missed: Coffee,
   overtime_warning: TrendingUp,
+  weekly_overtime: TrendingUp,
+  seventh_day_overtime: Calendar,
   double_time_warning: Clock,
+  shift_open_too_long: Clock,
 };
 
-function formatDateTime(dateStr: string): string {
-  const date = new Date(dateStr);
-  return date.toLocaleString('en-US', {
+// Dates on this page and in its CSVs are in the COMPANY's time zone, so an
+// owner travelling (or a CSV opened by a bookkeeper elsewhere) sees the same
+// workday the rules were applied to.
+function formatDateTime(dateStr: string, timeZone: string): string {
+  return new Date(dateStr).toLocaleString('en-US', {
+    timeZone,
     month: 'short',
     day: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
   });
+}
+
+function formatDay(dateStr: string, timeZone: string): string {
+  return new Date(dateStr).toLocaleDateString('en-US', { timeZone });
+}
+
+function formatStamp(date: Date, timeZone: string): string {
+  return date.toLocaleString('en-US', { timeZone, timeZoneName: 'short' });
 }
 
 function formatHours(hours: number): string {
@@ -62,6 +80,7 @@ export default function ComplianceDashboardPage() {
   const isBetaTester = !!company?.is_beta_tester;
   const hasJennyExec = (company?.addons || []).includes('jenny_exec_admin');
   const hasAccess = isOwner && (isBetaTester || hasJennyExec);
+  const timeZone = resolveTimezone(company?.timezone);
 
   const {
     alerts,
@@ -101,7 +120,7 @@ export default function ComplianceDashboardPage() {
         escapeCsv(alert.description ?? ''),
         escapeCsv(alert.severity),
         escapeCsv(alert.user?.full_name || 'Unknown'),
-        escapeCsv(new Date(alert.created_at).toLocaleString()),
+        escapeCsv(formatStamp(new Date(alert.created_at), timeZone)),
         alert.acknowledged ? 'Yes' : 'No',
       ].join(',');
     });
@@ -109,7 +128,7 @@ export default function ComplianceDashboardPage() {
   };
 
   const handleGenerateReport = () => {
-    const reportDate = new Date().toLocaleString();
+    const reportDate = formatStamp(new Date(), timeZone);
     const header = 'Metric,Value';
     const rows = [
       `Report Generated,"${reportDate}"`,
@@ -135,14 +154,14 @@ export default function ComplianceDashboardPage() {
       const escapeCsv = (val: string) => `"${(val ?? '').replace(/"/g, '""')}"`;
       const mealStatus = entry.missed_meal_break
         ? 'Missed'
-        : entry.hours_worked >= 5
+        : entry.hours_worked > 5
         ? 'Taken'
         : 'N/A';
       const restStatus = entry.missed_rest_break ? 'Missed' : 'OK';
       const attestation = entry.attestation_completed ? 'Signed' : 'Pending';
       return [
         escapeCsv(entry.user?.full_name || 'Unknown'),
-        escapeCsv(new Date(entry.clock_in).toLocaleDateString()),
+        escapeCsv(formatDay(entry.clock_in, timeZone)),
         formatHours(entry.hours_worked),
         mealStatus,
         restStatus,
@@ -345,7 +364,7 @@ export default function ComplianceDashboardPage() {
                               </span>
                               <span className="flex items-center gap-1">
                                 <Calendar size={12} />
-                                {formatDateTime(alert.created_at)}
+                                {formatDateTime(alert.created_at, timeZone)}
                               </span>
                               {alert.hours_worked && (
                                 <span className="flex items-center gap-1">
@@ -486,7 +505,7 @@ export default function ComplianceDashboardPage() {
                         {entry.user?.full_name || 'Unknown'}
                       </td>
                       <td className="table-cell text-gray-500">
-                        {new Date(entry.clock_in).toLocaleDateString()}
+                        {formatDay(entry.clock_in, timeZone)}
                       </td>
                       <td className="table-cell">
                         <span
@@ -504,7 +523,7 @@ export default function ComplianceDashboardPage() {
                       <td className="table-cell">
                         {entry.missed_meal_break ? (
                           <span className="badge-danger">Missed</span>
-                        ) : entry.hours_worked >= 5 ? (
+                        ) : entry.hours_worked > 5 ? (
                           <span className="badge-success">Taken</span>
                         ) : (
                           <span className="text-gray-400">N/A</span>

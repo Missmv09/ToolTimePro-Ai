@@ -111,6 +111,13 @@ $$ LANGUAGE plpgsql;
 
 -- ============================================
 -- Trigger: Auto-create compliance alerts
+-- RETIRED — DO NOT ENABLE. This folder is applied by nobody, and this function
+-- was never wired up (the CREATE TRIGGER below is commented out). It was also
+-- wrong: it de-duplicated on 'meal_break_due' but inserted
+-- 'meal_break_missed', and skipped the clock-out update entirely.
+-- Detection now runs server-side in src/lib/shift-compliance.ts via
+-- POST /api/timeclock/clock-out and the shift-compliance-cron sweep
+-- (supabase/migrations/20261231010000_shift_compliance_detection.sql).
 -- ============================================
 CREATE OR REPLACE FUNCTION check_compliance_on_update()
 RETURNS TRIGGER AS $$
