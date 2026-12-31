@@ -1,39 +1,18 @@
-// Netlify Scheduled Function: Workforce Compliance Checks
-// Runs every Monday at 7am UTC via netlify.toml schedule
-// Covers: cert expiration, insurance expiry, W-9 compliance,
-// classification reviews, contract end dates
+// Netlify Scheduled Function: Workforce Compliance (weekly)
+// Schedule lives in netlify.toml (Mondays 7am UTC).
+//
+// Runs the classification guardrail scan (1099 contractors who look like
+// employees) for companies entitled to Compliance Autopilot. The per-company
+// compliance actions — cert expiration, insurance expiry, W-9, classification
+// review, contract end dates — are NOT run here: jenny-actions-cron already
+// runs them every 15 minutes, and running the full action set again here only
+// repeated that work.
+
+import { callCronRoute } from '../../src/lib/cron-call';
 
 export default async function handler() {
-  const siteUrl = process.env.URL || process.env.DEPLOY_PRIME_URL || 'http://localhost:3000';
-  const cronSecret = process.env.CRON_SECRET || '';
-
-  try {
-    const response = await fetch(`${siteUrl}/api/jenny-actions`, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${cronSecret}`,
-      },
-    });
-
-    const data = await response.json();
-    const relevant = {
-      cert_expiration: data.results?.cert_expiration,
-      insurance_expiry: data.results?.insurance_expiry,
-      w9_compliance: data.results?.w9_compliance,
-      classification_review: data.results?.classification_review,
-      contract_end_date: data.results?.contract_end_date,
-    };
-    console.log('[Workforce Compliance Cron] Results:', JSON.stringify(relevant));
-
-    return new Response(JSON.stringify({ success: true, ...relevant }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  } catch (error) {
-    console.error('[Workforce Compliance Cron] Error:', error);
-    return new Response(JSON.stringify({ error: 'Cron execution failed' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  }
+  return callCronRoute({
+    label: 'Workforce Compliance Cron',
+    path: '/api/jenny-actions/?mode=compliance_scan',
+  });
 }

@@ -23,6 +23,7 @@ import DashboardLayout from '@/components/layout/DashboardLayout';
 import JennyExecChat from '@/components/jenny/JennyExecChat';
 import { useComplianceAlerts } from '@/hooks/useComplianceAlerts';
 import { useAuth } from '@/contexts/AuthContext';
+import { canUseComplianceArea } from '@/lib/compliance-access';
 
 const severityColors = {
   info: 'bg-blue-100 text-blue-700 border-blue-200',
@@ -58,10 +59,8 @@ export default function ComplianceDashboardPage() {
   const [dateRange, setDateRange] = useState<'today' | 'week' | 'month'>('week');
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const isOwner = dbUser?.role === 'owner';
-  const isBetaTester = !!company?.is_beta_tester;
-  const hasJennyExec = (company?.addons || []).includes('jenny_exec_admin');
-  const hasAccess = isOwner && (isBetaTester || hasJennyExec);
+  // Same decision as the layout's ComplianceGate and the API routes.
+  const hasAccess = canUseComplianceArea('compliance', company, dbUser?.role);
 
   const {
     alerts,
@@ -172,10 +171,10 @@ export default function ComplianceDashboardPage() {
           <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <Lock className="w-8 h-8 text-amber-600" />
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Jenny Exec Admin Feature</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">Compliance Autopilot</h1>
           <p className="text-gray-500 mb-6">
-            The CA Compliance Dashboard is part of Jenny Exec Admin — available to business owners
-            for $79/mo. Get compliance alerts, HR guidance, and business insights.
+            The Compliance Dashboard is included with the Elite plan, the Compliance Autopilot
+            add-on and Jenny Exec Admin, for owners and admins.
           </p>
           <Link
             href="/pricing"

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { authenticateRequest } from '@/lib/server-auth';
-import { GUARDRAIL_RULES } from '@/types/workforce';
+import { canUseComplianceArea, complianceAccessDenial } from '@/lib/compliance-access';
+import { scanCompanyGuardrails } from '@/lib/guardrail-scan';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,6 +11,36 @@ function getSupabaseAdmin() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return null;
   return createClient(url, key);
+}
+
+type Admin = NonNullable<ReturnType<typeof getSupabaseAdmin>>;
+
+/**
+ * The caller's company, if they may use Workforce: an owner or admin at a
+ * company entitled to compliance (same rule as the dashboard gate).
+ */
+async function loadEntitledCaller(supabase: Admin, userId: string) {
+  const { data: dbUser, error } = await supabase
+    .from('users')
+    .select('company_id, role, company:companies(id, plan, addons, is_beta_tester, state)')
+    .eq('id', userId)
+    .single();
+  if (error || !dbUser?.company_id) {
+    return { response: NextResponse.json({ error: 'No company found' }, { status: 404 }) };
+  }
+  const company = (Array.isArray(dbUser.company) ? dbUser.company[0] : dbUser.company) as
+    | { id: string; plan: string | null; addons: string[] | null; is_beta_tester: boolean | null; state: string | null }
+    | null;
+  if (!canUseComplianceArea('workforce', company, dbUser.role)) {
+    const denial = complianceAccessDenial('workforce', company, dbUser.role);
+    return {
+      response: NextResponse.json(
+        { error: denial === 'plan' ? 'Your plan does not include compliance tools' : 'Insufficient permissions' },
+        { status: 403 }
+      ),
+    };
+  }
+  return { companyId: dbUser.company_id as string, companyState: company?.state ?? null };
 }
 
 export async function GET(request: NextRequest) {
@@ -24,31 +55,25 @@ export async function GET(request: NextRequest) {
       return authError || NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Get user's company
-    const { data: dbUser } = await supabase
-      .from('users')
-      .select('company_id, role')
-      .eq('id', user.id)
-      .single();
+    const caller = await loadEntitledCaller(supabase, user.id);
+    if ('response' in caller) return caller.response;
 
-    if (!dbUser?.company_id) {
-      return NextResponse.json({ error: 'No company found' }, { status: 404 });
-    }
-
-    const companyId = dbUser.company_id;
+    const companyId = caller.companyId;
     const url = new URL(request.url);
     const action = url.searchParams.get('action');
     if (action === 'stats') {
-      const { data: profiles } = await supabase
+      const { data: profiles, error: profilesError } = await supabase
         .from('worker_profiles')
         .select('classification, w9_received, insurance_expiry, next_review_date')
         .eq('company_id', companyId);
+      if (profilesError) throw profilesError;
 
-      const { data: guardrails } = await supabase
+      const { data: guardrails, error: guardrailsError } = await supabase
         .from('classification_guardrails')
         .select('severity')
         .eq('company_id', companyId)
         .eq('resolved', false);
+      if (guardrailsError) throw guardrailsError;
 
       const now = new Date();
       const profilesList = (profiles || []) as { classification: string; w9_received: boolean; insurance_expiry: string | null; next_review_date: string | null }[];
@@ -73,60 +98,17 @@ export async function GET(request: NextRequest) {
     }
 
     if (action === 'scan') {
-      const { data: profiles } = await supabase
-        .from('worker_profiles')
-        .select('*, user:users!worker_profiles_user_id_fkey(id, full_name)')
-        .eq('company_id', companyId)
-        .eq('classification', '1099_contractor');
-
-      const { data: existingGuardrails } = await supabase
-        .from('classification_guardrails')
-        .select('worker_id, rule_code')
-        .eq('company_id', companyId)
-        .eq('resolved', false);
-
-      const existing = new Set(
-        (existingGuardrails || []).map((g: { worker_id: string; rule_code: string }) => `${g.worker_id}:${g.rule_code}`)
-      );
-
-      let newIssues = 0;
-      const now = new Date();
-
-      for (const profile of (profiles || [])) {
-        const workerName = Array.isArray(profile.user) ? profile.user[0]?.full_name : profile.user?.full_name || 'Unknown';
-        const checks: { rule: typeof GUARDRAIL_RULES[keyof typeof GUARDRAIL_RULES]; applies: boolean }[] = [
-          { rule: GUARDRAIL_RULES.NO_W9, applies: !profile.w9_received },
-          { rule: GUARDRAIL_RULES.NO_CONTRACT, applies: !profile.contract_start_date },
-          { rule: GUARDRAIL_RULES.INSURANCE_EXPIRED, applies: !!(profile.insurance_expiry && new Date(profile.insurance_expiry) < now) },
-          { rule: GUARDRAIL_RULES.REVIEW_OVERDUE, applies: !!(profile.next_review_date && new Date(profile.next_review_date) <= now) },
-        ];
-
-        for (const { rule, applies } of checks) {
-          if (applies && !existing.has(`${profile.user_id}:${rule.code}`)) {
-            await supabase.from('classification_guardrails').insert({
-              company_id: companyId,
-              worker_id: profile.user_id,
-              worker_name: workerName,
-              rule_code: rule.code,
-              rule_name: rule.name,
-              severity: rule.severity,
-              description: rule.description,
-              recommendation: rule.recommendation,
-            });
-            newIssues++;
-          }
-        }
-      }
-
-      return NextResponse.json({ scanned: (profiles || []).length, newIssues });
+      const result = await scanCompanyGuardrails(supabase, companyId, caller.companyState);
+      return NextResponse.json(result);
     }
 
     // Default: return all workforce data
-    const { data: profiles } = await supabase
+    const { data: profiles, error: listError } = await supabase
       .from('worker_profiles')
       .select('*, user:users!worker_profiles_user_id_fkey(id, full_name, email, phone, role, is_active)')
       .eq('company_id', companyId)
       .order('created_at', { ascending: false });
+    if (listError) throw listError;
 
     return NextResponse.json({ profiles: profiles || [] });
   } catch (err: unknown) {
@@ -150,19 +132,10 @@ export async function POST(request: NextRequest) {
       return authError || NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { data: dbUser } = await supabase
-      .from('users')
-      .select('company_id, role')
-      .eq('id', user.id)
-      .single();
+    const caller = await loadEntitledCaller(supabase, user.id);
+    if ('response' in caller) return caller.response;
+    const dbUser = { company_id: caller.companyId };
 
-    if (!dbUser?.company_id) {
-      return NextResponse.json({ error: 'No company found' }, { status: 404 });
-    }
-
-    if (!['owner', 'admin'].includes(dbUser.role)) {
-      return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 });
-    }
     const body = await request.json();
     const { action } = body;
 
@@ -187,12 +160,13 @@ export async function POST(request: NextRequest) {
         ...profileData,
       };
 
-      const { data: existing } = await supabase
+      const { data: existing, error: existingError } = await supabase
         .from('worker_profiles')
         .select('id')
         .eq('user_id', userId)
         .eq('company_id', dbUser.company_id)
-        .single();
+        .maybeSingle();
+      if (existingError) return NextResponse.json({ error: existingError.message }, { status: 500 });
 
       if (existing) {
         const { error } = await supabase

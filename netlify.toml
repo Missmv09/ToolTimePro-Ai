@@ -65,8 +65,9 @@
   schedule = "0 8 * * 1"
 
 # Workforce Compliance — runs every Monday at 7am UTC
-# Checks: cert expirations, insurance expiry, missing W-9s,
-# classification review cycles, contract end dates
+# Classification guardrail scan (1099 contractors treated like employees) for
+# companies entitled to Compliance Autopilot. Cert/insurance/W-9/review/contract
+# checks run in jenny-actions-cron (every 15 min), not here.
 [functions."workforce-compliance-cron"]
   schedule = "0 7 * * 1"
 
