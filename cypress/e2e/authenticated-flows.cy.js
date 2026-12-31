@@ -309,6 +309,19 @@ const hasCreds = !!Cypress.env('E2E_EMAIL') && !!Cypress.env('E2E_PASSWORD');
     // Assert the actual computed figure, not just that the page is visible.
     cy.contains('$1600.00', { timeout: 15000 }).should('be.visible');
   });
+
+  it('TC-COMPLIANCE-01: the assisted law-update review page renders its verify form', () => {
+    cy.visit('/dashboard/workforce/compliance-rules/review');
+    cy.location('pathname', { timeout: 25000 })
+      .should('include', '/dashboard/workforce/compliance-rules/review')
+      .and('not.include', '/auth/login');
+    cy.contains('h1', /Review .* Verify Law Updates/i, { timeout: 25000 }).should('be.visible');
+    // A real reviewable field, an official-source link, and the save control —
+    // not just "the page is visible".
+    cy.contains(/Minimum wage/i, { timeout: 20000 }).should('be.visible');
+    cy.contains('a', /official source/i).should('have.attr', 'href');
+    cy.contains('button', /save verified rules/i).should('be.visible');
+  });
 });
 
 // Logged-out auth behavior. Deliberately a separate describe: the suite above
