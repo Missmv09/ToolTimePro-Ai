@@ -174,7 +174,7 @@ describe('/api/jenny-actions (GET - Cron)', () => {
         action_type: 'cert_expiration',
         enabled: true,
         config: { enabled: true, warn_days_before: [60, 30, 14], notify_owner: true },
-        company: { id: 'comp-1', name: 'Test Co' },
+        company: { id: 'comp-1', name: 'Test Co', plan: 'elite', addons: [] },
       }]);
 
       setTableResponse('worker_certifications', [{
@@ -208,7 +208,7 @@ describe('/api/jenny-actions (GET - Cron)', () => {
         action_type: 'insurance_expiry',
         enabled: true,
         config: { enabled: true, warn_days_before: 14, block_assignments: true },
-        company: { id: 'comp-1', name: 'Test Co' },
+        company: { id: 'comp-1', name: 'Test Co', plan: 'elite', addons: [] },
       }]);
 
       setTableResponse('worker_profiles', [{
@@ -239,7 +239,7 @@ describe('/api/jenny-actions (GET - Cron)', () => {
         action_type: 'w9_compliance',
         enabled: true,
         config: { enabled: true, block_payments: true },
-        company: { id: 'comp-1', name: 'Test Co' },
+        company: { id: 'comp-1', name: 'Test Co', plan: 'elite', addons: [] },
       }]);
 
       setTableResponse('worker_profiles', [{
@@ -272,7 +272,7 @@ describe('/api/jenny-actions (GET - Cron)', () => {
         action_type: 'classification_review',
         enabled: true,
         config: { enabled: true, review_interval_months: 6 },
-        company: { id: 'comp-1', name: 'Test Co' },
+        company: { id: 'comp-1', name: 'Test Co', plan: 'elite', addons: [] },
       }]);
 
       setTableResponse('worker_profiles', [{
@@ -306,7 +306,7 @@ describe('/api/jenny-actions (GET - Cron)', () => {
         action_type: 'compliance_escalation',
         enabled: true,
         config: { enabled: true, escalate_after_days: 3, escalate_severity: ['violation'] },
-        company: { id: 'comp-1', name: 'Test Co' },
+        company: { id: 'comp-1', name: 'Test Co', plan: 'elite', addons: [] },
       }]);
 
       setTableResponse('compliance_alerts', [{
@@ -343,7 +343,7 @@ describe('/api/jenny-actions (GET - Cron)', () => {
         action_type: 'quote_expiration',
         enabled: true,
         config: { enabled: true, warn_days_before: [7, 3, 1], auto_expire: true },
-        company: { id: 'comp-1', name: 'Test Co' },
+        company: { id: 'comp-1', name: 'Test Co', plan: 'elite', addons: [] },
       }]);
 
       setTableResponse('quotes', [{
@@ -376,7 +376,7 @@ describe('/api/jenny-actions (GET - Cron)', () => {
         action_type: 'contractor_payment',
         enabled: true,
         config: { enabled: true, remind_after_days: 3 },
-        company: { id: 'comp-1', name: 'Test Co' },
+        company: { id: 'comp-1', name: 'Test Co', plan: 'elite', addons: [] },
       }]);
 
       setTableResponse('contractor_invoices', [{
@@ -412,7 +412,7 @@ describe('/api/jenny-actions (GET - Cron)', () => {
         action_type: 'contract_end_date',
         enabled: true,
         config: { enabled: true, warn_days_before: [30, 14, 7] },
-        company: { id: 'comp-1', name: 'Test Co' },
+        company: { id: 'comp-1', name: 'Test Co', plan: 'elite', addons: [] },
       }]);
 
       setTableResponse('worker_profiles', [{
@@ -449,7 +449,7 @@ describe('/api/jenny-actions (GET - Cron)', () => {
         action_type: 'lead_follow_up',
         enabled: true,
         config: { enabled: true, follow_up_days: [3, 7, 14], max_attempts: 3, messages: [] },
-        company: { id: 'comp-1', name: 'Test Co' },
+        company: { id: 'comp-1', name: 'Test Co', plan: 'elite', addons: [] },
       }]);
       setTableResponse('companies', [{ name: 'Test Co', phone: '555-0100' }]);
       setTableResponse('leads', [{
@@ -504,7 +504,7 @@ describe('/api/jenny-actions (GET - Cron)', () => {
         action_type: 'customer_reactivation',
         enabled: true,
         config: { enabled: true, months_inactive: 6, cooldown_days: 90, max_per_run: 10 },
-        company: { id: 'comp-1', name: 'Test Co' },
+        company: { id: 'comp-1', name: 'Test Co', plan: 'elite', addons: [] },
       }]);
       setTableResponse('companies', [{ name: 'Test Co', phone: '555-0100' }]);
       setTableResponse('customers', [
@@ -578,7 +578,7 @@ describe('/api/jenny-actions (GET - Cron)', () => {
         action_type: 'review_request',
         enabled: true,
         config: { enabled: true },
-        company: { id: 'comp-1', name: 'Test Co' },
+        company: { id: 'comp-1', name: 'Test Co', plan: 'elite', addons: [] },
       }]);
 
       setTableResponse('jobs', [{
@@ -624,7 +624,7 @@ describe('/api/jenny-actions (GET - Cron)', () => {
         action_type: 'auto_dispatch',
         enabled: true,
         config: { enabled: true, require_approval: true, assign_strategy: 'least_busy' },
-        company: { id: 'comp-1', name: 'Test Co' },
+        company: { id: 'comp-1', name: 'Test Co', plan: 'elite', addons: [] },
       }]);
       setTableResponse('jenny_action_log', []);
       setTableResponse('jobs', []);
@@ -699,7 +699,7 @@ describe('quote_follow_up action', () => {
       action_type: 'quote_follow_up',
       enabled: true,
       config: { enabled: true, channel: 'sms' },
-      company: { id: 'comp-1', name: 'Test Co' },
+      company: { id: 'comp-1', name: 'Test Co', plan: 'elite', addons: [] },
     }]);
     setTableResponse('companies', [{ id: 'comp-1', name: 'Test Co', phone: '555-0100', timezone: 'America/Los_Angeles' }]);
     setTableResponse('quotes', [{

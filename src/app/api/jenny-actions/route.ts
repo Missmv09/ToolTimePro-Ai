@@ -10,7 +10,11 @@ import { translate } from '@/lib/customer-i18n';
 import { localizedSmsTemplate, fillTemplate, type CustomerTemplateKey } from '@/lib/customer-sms';
 import { sendInvoiceAutoReminders } from '@/lib/invoice-reminder';
 import { authenticateRequest } from '@/lib/server-auth';
+import { authorizeCronRequest } from '@/lib/cron-auth';
 import { DEFAULT_ACTION_CONFIGS } from '@/types/jenny-actions';
+import { isJennyActionEntitled, companyHasFeature } from '@/lib/compliance-access';
+import { alertedCertKeys, certAlertThresholds, certsToAlert, EXPIRED_STAGE, type CertAlertLogRow } from '@/lib/cert-alerts';
+import { scanCompanyGuardrails } from '@/lib/guardrail-scan';
 import {
   OPEN_QUOTE_STATUSES,
   customerOf,
@@ -64,27 +68,45 @@ interface ActionLogRow {
  * Logging is best-effort by design — a failed audit write must not abort the
  * action that already happened — but it is never silent.
  */
-async function logAction(supabase: SB, row: ActionLogRow): Promise<void> {
+async function logAction(supabase: SB, row: ActionLogRow): Promise<boolean> {
   const { error } = await supabase.from('jenny_action_log').insert(row);
   if (error) {
     console.error(
       `[jenny-actions] failed to log ${row.action_type} for company ${row.company_id ?? 'platform'}: ${error.message}`
     );
+    return false;
   }
+  return true;
+}
+
+/**
+ * Throw when a read failed. Compliance checks decide "nothing to do" from an
+ * empty result, so a failed query must not look like one.
+ */
+function assertRead(label: string, error: { message: string } | null | undefined): void {
+  if (error) throw new Error(`${label}: ${error.message}`);
 }
 
 // GET — Cron-triggered: Run all autonomous Jenny actions across all companies
 export async function GET(request: NextRequest) {
   // Verify cron secret — reject if not configured or doesn't match
-  const authHeader = request.headers.get('authorization');
-  const cronSecret = process.env.CRON_SECRET;
-  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
+  const cronAuth = authorizeCronRequest(request);
+  if (!cronAuth.ok) {
+    console.error('[jenny-actions] cron auth failed:', cronAuth.reason);
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     return NextResponse.json({ error: 'Server config error' }, { status: 500 });
+  }
+
+  // ?mode=compliance_scan — the weekly workforce-compliance cron. Runs only the
+  // classification guardrail scan for entitled companies; the per-company
+  // compliance actions already run in the 15-minute pass below.
+  const mode = new URL(request.url).searchParams.get('mode');
+  if (mode === 'compliance_scan') {
+    return runComplianceScanMode(supabase);
   }
 
   const results = {
@@ -106,16 +128,19 @@ export async function GET(request: NextRequest) {
     contract_end_date: { checked: 0, acted: 0 },
     customer_reactivation: { checked: 0, acted: 0 },
   };
+  const skippedNotEntitled: Record<string, number> = {};
+  const failures: { company_id: string; action_type: string; error: string }[] = [];
 
   try {
     // Get all enabled action configs
-    const { data: allConfigs } = await supabase
+    const { data: allConfigs, error: configsError } = await supabase
       .from('jenny_action_configs')
-      .select('*, company:companies(id, name, phone, email)')
+      .select('*, company:companies(id, name, phone, email, plan, addons, is_beta_tester)')
       .eq('enabled', true);
+    assertRead('jenny_action_configs', configsError);
 
     if (!allConfigs || allConfigs.length === 0) {
-      return NextResponse.json({ message: 'No enabled actions', results });
+      return NextResponse.json({ message: 'No enabled actions', results, skipped_not_entitled: skippedNotEntitled });
     }
 
     // Group configs by company
@@ -130,7 +155,15 @@ export async function GET(request: NextRequest) {
     for (const [companyId, companyConfigs] of byCompany) {
       for (const actionConfig of companyConfigs) {
         const config = actionConfig.config as Record<string, unknown>;
+        const company = Array.isArray(actionConfig.company) ? actionConfig.company[0] : actionConfig.company;
 
+        // Compliance Autopilot actions run only for companies that have it.
+        if (!isJennyActionEntitled(actionConfig.action_type, company)) {
+          skippedNotEntitled[actionConfig.action_type] = (skippedNotEntitled[actionConfig.action_type] || 0) + 1;
+          continue;
+        }
+
+        try {
         switch (actionConfig.action_type) {
           case 'auto_dispatch':
             results.auto_dispatch.checked++;
@@ -206,6 +239,13 @@ export async function GET(request: NextRequest) {
             results.customer_reactivation.acted += await runCustomerReactivation(supabase, companyId, config);
             break;
         }
+        } catch (actionErr: unknown) {
+          // One company's failed action must not stop the others, and must not
+          // read as "nothing to do". Reported in the response and as a 500.
+          const message = actionErr instanceof Error ? actionErr.message : String(actionErr);
+          console.error(`[jenny-actions] ${actionConfig.action_type} failed for company ${companyId}: ${message}`);
+          failures.push({ company_id: companyId, action_type: actionConfig.action_type, error: message });
+        }
       }
 
       // Update last-run timestamp for this company
@@ -228,11 +268,70 @@ export async function GET(request: NextRequest) {
     results.hr_law_update.checked = 1;
     results.hr_law_update.acted = await runHrLawUpdateCheck(supabase);
 
-    return NextResponse.json({ message: 'Jenny actions complete', results, ran_at: new Date().toISOString() });
+    const ranAt = new Date().toISOString();
+    if (failures.length > 0) {
+      return NextResponse.json(
+        { message: 'Jenny actions finished with failures', results, skipped_not_entitled: skippedNotEntitled, failures, ran_at: ranAt },
+        { status: 500 }
+      );
+    }
+    return NextResponse.json({ message: 'Jenny actions complete', results, skipped_not_entitled: skippedNotEntitled, ran_at: ranAt });
   } catch (err: unknown) {
     console.error('Jenny actions cron error:', err);
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
+}
+
+// ============================================================
+// COMPLIANCE SCAN MODE: weekly classification guardrail scan
+// ============================================================
+async function runComplianceScanMode(supabase: SB) {
+  const { data: contractorRows, error: contractorsError } = await supabase
+    .from('worker_profiles')
+    .select('company_id')
+    .eq('classification', '1099_contractor');
+  if (contractorsError) {
+    console.error('[jenny-actions] compliance_scan: worker_profiles read failed:', contractorsError.message);
+    return NextResponse.json({ error: 'Compliance scan failed' }, { status: 500 });
+  }
+
+  const companyIds = [...new Set(((contractorRows || []) as { company_id: string }[]).map((r) => r.company_id))];
+  const summary = { companies: 0, skipped_not_entitled: 0, scanned: 0, new_issues: 0 };
+  const failures: { company_id: string; error: string }[] = [];
+  if (companyIds.length === 0) {
+    return NextResponse.json({ message: 'Compliance scan complete', guardrail_scan: summary });
+  }
+
+  const { data: companies, error: companiesError } = await supabase
+    .from('companies')
+    .select('id, plan, addons, is_beta_tester, state')
+    .in('id', companyIds);
+  if (companiesError) {
+    console.error('[jenny-actions] compliance_scan: companies read failed:', companiesError.message);
+    return NextResponse.json({ error: 'Compliance scan failed' }, { status: 500 });
+  }
+
+  for (const company of (companies || []) as { id: string; plan: string | null; addons: string[] | null; is_beta_tester: boolean | null; state: string | null }[]) {
+    if (!companyHasFeature(company, 'compliance')) {
+      summary.skipped_not_entitled++;
+      continue;
+    }
+    try {
+      const result = await scanCompanyGuardrails(supabase, company.id, company.state);
+      summary.companies++;
+      summary.scanned += result.scanned;
+      summary.new_issues += result.newIssues;
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`[jenny-actions] compliance_scan failed for company ${company.id}: ${message}`);
+      failures.push({ company_id: company.id, error: message });
+    }
+  }
+
+  if (failures.length > 0) {
+    return NextResponse.json({ message: 'Compliance scan finished with failures', guardrail_scan: summary, failures }, { status: 500 });
+  }
+  return NextResponse.json({ message: 'Compliance scan complete', guardrail_scan: summary });
 }
 
 // ============================================================
@@ -1032,48 +1131,47 @@ async function runCertExpirationCheck(
   config: Record<string, unknown>
 ): Promise<number> {
   let acted = 0;
-  const warnDays = (config.warn_days_before as number[]) || [60, 30, 14];
-  const maxWarnDays = Math.max(...warnDays);
+  // Each cert is announced once per stage (30/14/7 days out plus any configured
+  // days, then once at expiry) — see src/lib/cert-alerts.ts.
+  const thresholds = certAlertThresholds(config.warn_days_before);
+  const maxWarnDays = Math.max(...thresholds);
 
   const now = new Date();
   const cutoffDate = new Date(now.getTime() + maxWarnDays * 86400000).toISOString().split('T')[0];
 
-  // Find active certifications expiring within the warning window
-  const { data: expiringCerts } = await supabase
+  // Find active certifications expiring within the warning window (or expired)
+  const { data: expiringCerts, error: certsError } = await supabase
     .from('worker_certifications')
     .select('id, worker_id, cert_type, cert_name, expiration_date, worker:users(full_name)')
     .eq('company_id', companyId)
     .eq('is_active', true)
     .not('expiration_date', 'is', null)
     .lte('expiration_date', cutoffDate);
+  assertRead('worker_certifications', certsError);
 
   if (!expiringCerts || expiringCerts.length === 0) return 0;
 
-  // Check which certs we already alerted about today
-  const today = now.toISOString().split('T')[0];
-  const { data: todayAlerts } = await supabase
+  // Every earlier alert for these certs, whenever it was sent.
+  const { data: priorAlerts, error: priorError } = await supabase
     .from('jenny_action_log')
-    .select('target_id')
+    .select('target_id, metadata')
     .eq('company_id', companyId)
     .eq('action_type', 'cert_expiration')
-    .gte('created_at', `${today}T00:00:00`);
+    .in('target_id', expiringCerts.map((c: { id: string }) => c.id));
+  assertRead('jenny_action_log', priorError);
 
-  const alreadyAlerted = new Set((todayAlerts || []).map((a: { target_id: string }) => a.target_id));
+  const alreadyAlerted = alertedCertKeys((priorAlerts || []) as CertAlertLogRow[], thresholds);
 
-  for (const cert of expiringCerts) {
-    if (alreadyAlerted.has(cert.id)) continue;
-
-    const expirationDate = new Date(cert.expiration_date);
-    const daysUntilExpiry = Math.floor((expirationDate.getTime() - now.getTime()) / 86400000);
-    const isExpired = daysUntilExpiry < 0;
+  for (const { cert, stage, daysUntilExpiry } of certsToAlert(expiringCerts, alreadyAlerted, thresholds, now)) {
+    const isExpired = stage === EXPIRED_STAGE;
     const worker = Array.isArray(cert.worker) ? cert.worker[0] : cert.worker;
     const workerName = (worker as { full_name: string } | null)?.full_name || 'Unknown Worker';
 
     const title = isExpired
       ? `${workerName}'s ${cert.cert_name} has EXPIRED`
-      : `${workerName}'s ${cert.cert_name} expires in ${daysUntilExpiry} days`;
+      : `${workerName}'s ${cert.cert_name} expires in ${daysUntilExpiry} day${daysUntilExpiry === 1 ? '' : 's'}`;
 
-    await logAction(supabase, {
+    const logged = await logAction(supabase, {
       company_id: companyId,
       action_type: 'cert_expiration',
       title,
@@ -1082,11 +1180,11 @@ async function runCertExpirationCheck(
       target_id: cert.id,
       target_type: 'certification',
       target_name: `${cert.cert_name} — ${workerName}`,
-      metadata: { worker_id: cert.worker_id, cert_type: cert.cert_type, expiration_date: cert.expiration_date, days_until_expiry: daysUntilExpiry, is_expired: isExpired },
+      metadata: { worker_id: cert.worker_id, cert_type: cert.cert_type, expiration_date: cert.expiration_date, days_until_expiry: daysUntilExpiry, is_expired: isExpired, alert_stage: stage },
       executed_at: now.toISOString(),
     });
 
-    acted++;
+    if (logged) acted++;
   }
 
   return acted;
@@ -1107,13 +1205,14 @@ async function runInsuranceExpiryCheck(
   const cutoffDate = new Date(now.getTime() + warnDays * 86400000).toISOString();
 
   // Find 1099 contractors with insurance expiring soon or already expired
-  const { data: contractors } = await supabase
+  const { data: contractors, error: contractorsError } = await supabase
     .from('worker_profiles')
     .select('id, user_id, business_name, insurance_expiry, insurance_verified, user:users(full_name)')
     .eq('company_id', companyId)
     .eq('classification', '1099_contractor')
     .not('insurance_expiry', 'is', null)
     .lte('insurance_expiry', cutoffDate);
+  assertRead('worker_profiles', contractorsError);
 
   if (!contractors || contractors.length === 0) return 0;
 
@@ -1122,12 +1221,13 @@ async function runInsuranceExpiryCheck(
   weekStart.setDate(now.getDate() - now.getDay());
   weekStart.setHours(0, 0, 0, 0);
 
-  const { data: existingAlerts } = await supabase
+  const { data: existingAlerts, error: existingError } = await supabase
     .from('jenny_action_log')
     .select('target_id')
     .eq('company_id', companyId)
     .eq('action_type', 'insurance_expiry')
     .gte('created_at', weekStart.toISOString());
+  assertRead('jenny_action_log', existingError);
 
   const alreadyAlerted = new Set((existingAlerts || []).map((a: { target_id: string }) => a.target_id));
 
@@ -1140,7 +1240,7 @@ async function runInsuranceExpiryCheck(
     const user = Array.isArray(contractor.user) ? contractor.user[0] : contractor.user;
     const name = (user as { full_name: string } | null)?.full_name || contractor.business_name || 'Unknown Contractor';
 
-    await logAction(supabase, {
+    const logged = await logAction(supabase, {
       company_id: companyId,
       action_type: 'insurance_expiry',
       title: isExpired
@@ -1157,7 +1257,7 @@ async function runInsuranceExpiryCheck(
       executed_at: now.toISOString(),
     });
 
-    acted++;
+    if (logged) acted++;
   }
 
   return acted;
@@ -1177,23 +1277,25 @@ async function runW9ComplianceCheck(
   weekStart.setDate(now.getDate() - now.getDay());
   weekStart.setHours(0, 0, 0, 0);
 
-  const { data: existingAlert } = await supabase
+  const { data: existingAlert, error: existingError } = await supabase
     .from('jenny_action_log')
     .select('id')
     .eq('company_id', companyId)
     .eq('action_type', 'w9_compliance')
     .gte('created_at', weekStart.toISOString())
     .limit(1);
+  assertRead('jenny_action_log', existingError);
 
   if (existingAlert && existingAlert.length > 0) return 0;
 
   // Find 1099 contractors without W-9
-  const { data: missingW9 } = await supabase
+  const { data: missingW9, error: missingError } = await supabase
     .from('worker_profiles')
     .select('id, user_id, business_name, classified_at, user:users(full_name)')
     .eq('company_id', companyId)
     .eq('classification', '1099_contractor')
     .eq('w9_received', false);
+  assertRead('worker_profiles', missingError);
 
   if (!missingW9 || missingW9.length === 0) return 0;
 
@@ -1202,7 +1304,7 @@ async function runW9ComplianceCheck(
     return (user as { full_name: string } | null)?.full_name || c.business_name || 'Unknown';
   });
 
-  await logAction(supabase, {
+  const logged = await logAction(supabase, {
     company_id: companyId,
     action_type: 'w9_compliance',
     title: `${missingW9.length} contractor${missingW9.length > 1 ? 's' : ''} missing W-9 forms`,
@@ -1222,7 +1324,7 @@ async function runW9ComplianceCheck(
     executed_at: now.toISOString(),
   });
 
-  return 1;
+  return logged ? 1 : 0;
 }
 
 // ============================================================
@@ -1240,25 +1342,29 @@ async function runClassificationReviewCheck(
   weekStart.setDate(now.getDate() - now.getDay());
   weekStart.setHours(0, 0, 0, 0);
 
-  const { data: existingAlert } = await supabase
+  const { data: existingAlert, error: existingError } = await supabase
     .from('jenny_action_log')
     .select('id')
     .eq('company_id', companyId)
     .eq('action_type', 'classification_review')
     .gte('created_at', weekStart.toISOString())
     .limit(1);
+  assertRead('jenny_action_log', existingError);
 
   if (existingAlert && existingAlert.length > 0) return 0;
 
   // Find workers with overdue next_review_date
-  const { data: overdueReviews } = await supabase
+  const { data: overdueReviews, error: overdueError } = await supabase
     .from('worker_profiles')
     .select('id, user_id, classification, last_review_date, next_review_date, classification_method, user:users(full_name)')
     .eq('company_id', companyId)
     .not('next_review_date', 'is', null)
     .lte('next_review_date', now.toISOString());
+  assertRead('worker_profiles', overdueError);
 
   if (!overdueReviews || overdueReviews.length === 0) return 0;
+
+  let logged = 0;
 
   for (const worker of overdueReviews) {
     const user = Array.isArray(worker.user) ? worker.user[0] : worker.user;
@@ -1266,7 +1372,7 @@ async function runClassificationReviewCheck(
     const reviewDate = new Date(worker.next_review_date);
     const daysOverdue = Math.floor((now.getTime() - reviewDate.getTime()) / 86400000);
 
-    await logAction(supabase, {
+    if (await logAction(supabase, {
       company_id: companyId,
       action_type: 'classification_review',
       title: `${name}: Classification review ${daysOverdue} days overdue`,
@@ -1277,10 +1383,10 @@ async function runClassificationReviewCheck(
       target_name: name,
       metadata: { user_id: worker.user_id, classification: worker.classification, last_review_date: worker.last_review_date, next_review_date: worker.next_review_date, days_overdue: daysOverdue },
       executed_at: now.toISOString(),
-    });
+    })) logged++;
   }
 
-  return overdueReviews.length > 0 ? 1 : 0;
+  return logged > 0 ? 1 : 0;
 }
 
 // ============================================================
@@ -1297,26 +1403,28 @@ async function runComplianceEscalation(
 
   // Only run once per day
   const today = now.toISOString().split('T')[0];
-  const { data: existingAlert } = await supabase
+  const { data: existingAlert, error: existingError } = await supabase
     .from('jenny_action_log')
     .select('id')
     .eq('company_id', companyId)
     .eq('action_type', 'compliance_escalation')
     .gte('created_at', `${today}T00:00:00`)
     .limit(1);
+  assertRead('jenny_action_log', existingError);
 
   if (existingAlert && existingAlert.length > 0) return 0;
 
   // Find unacknowledged compliance alerts older than threshold
   const cutoffDate = new Date(now.getTime() - escalateAfterDays * 86400000).toISOString();
 
-  const { data: unacknowledged } = await supabase
+  const { data: unacknowledged, error: unackError } = await supabase
     .from('compliance_alerts')
     .select('id, user_id, alert_type, severity, title, description, hours_worked, created_at, user:users(full_name)')
     .eq('company_id', companyId)
     .eq('acknowledged', false)
     .in('severity', escalateSeverity)
     .lte('created_at', cutoffDate);
+  assertRead('compliance_alerts', unackError);
 
   if (!unacknowledged || unacknowledged.length === 0) return 0;
 
@@ -1330,7 +1438,7 @@ async function runComplianceEscalation(
     .map(([sev, count]) => `${count} ${sev}${count > 1 ? 's' : ''}`)
     .join(', ');
 
-  await logAction(supabase, {
+  const logged = await logAction(supabase, {
     company_id: companyId,
     action_type: 'compliance_escalation',
     title: `${unacknowledged.length} compliance alert${unacknowledged.length > 1 ? 's' : ''} need attention`,
@@ -1349,7 +1457,7 @@ async function runComplianceEscalation(
     executed_at: now.toISOString(),
   });
 
-  return 1;
+  return logged ? 1 : 0;
 }
 
 // ============================================================
@@ -1539,13 +1647,14 @@ async function runContractEndDateCheck(
   const cutoffDate = new Date(now.getTime() + maxWarnDays * 86400000).toISOString();
 
   // Find contractors with contracts ending within the warning window
-  const { data: endingContracts } = await supabase
+  const { data: endingContracts, error: endingError } = await supabase
     .from('worker_profiles')
     .select('id, user_id, business_name, contract_start_date, contract_end_date, classification, user:users(full_name)')
     .eq('company_id', companyId)
     .eq('classification', '1099_contractor')
     .not('contract_end_date', 'is', null)
     .lte('contract_end_date', cutoffDate);
+  assertRead('worker_profiles', endingError);
 
   if (!endingContracts || endingContracts.length === 0) return 0;
 
@@ -1554,12 +1663,13 @@ async function runContractEndDateCheck(
   weekStart.setDate(now.getDate() - now.getDay());
   weekStart.setHours(0, 0, 0, 0);
 
-  const { data: existingAlerts } = await supabase
+  const { data: existingAlerts, error: existingError } = await supabase
     .from('jenny_action_log')
     .select('target_id')
     .eq('company_id', companyId)
     .eq('action_type', 'contract_end_date')
     .gte('created_at', weekStart.toISOString());
+  assertRead('jenny_action_log', existingError);
 
   const alreadyAlerted = new Set((existingAlerts || []).map((a: { target_id: string }) => a.target_id));
 
@@ -1572,7 +1682,7 @@ async function runContractEndDateCheck(
     const user = Array.isArray(contractor.user) ? contractor.user[0] : contractor.user;
     const name = (user as { full_name: string } | null)?.full_name || contractor.business_name || 'Unknown Contractor';
 
-    await logAction(supabase, {
+    const logged = await logAction(supabase, {
       company_id: companyId,
       action_type: 'contract_end_date',
       title: isExpired
@@ -1589,7 +1699,7 @@ async function runContractEndDateCheck(
       executed_at: now.toISOString(),
     });
 
-    acted++;
+    if (logged) acted++;
   }
 
   return acted;

@@ -5,8 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import type { WorkerProfileRow, ClassificationGuardrailRow, ContractorInvoiceRow } from '@/types/database';
 import type { WorkforceStats, WorkerClassification } from '@/types/workforce';
-import { GUARDRAIL_RULES } from '@/types/workforce';
-import { getStateRules } from '@/lib/state-compliance';
+import { authedFetch } from '@/lib/authed-fetch';
 
 interface WorkerProfileWithUser extends WorkerProfileRow {
   user?: {
@@ -71,12 +70,13 @@ export function useWorkforce() {
       setProfiles(workerProfiles);
 
       // Fetch active guardrails
-      const { data: guardrailsData } = await supabase
+      const { data: guardrailsData, error: guardrailsError } = await supabase
         .from('classification_guardrails')
         .select('*')
         .eq('company_id', company.id)
         .eq('resolved', false)
         .order('detected_at', { ascending: false });
+      if (guardrailsError) throw guardrailsError;
 
       setGuardrails((guardrailsData || []) as ClassificationGuardrailRow[]);
 
@@ -126,94 +126,15 @@ export function useWorkforce() {
     }
   }, [company?.id]);
 
-  // Run guardrail checks against a specific worker profile
-  // Uses the company's state to apply the correct rules
-  const runGuardrailChecks = useCallback(async (profile: WorkerProfileWithUser) => {
-    if (!company?.id || profile.classification !== '1099_contractor') return [];
-
-    const detectedIssues: { rule_code: string; rule_name: string; severity: 'info' | 'warning' | 'violation'; description: string; recommendation: string }[] = [];
-    const now = new Date();
-
-    // Helper to convert GUARDRAIL_RULES entry to detectedIssues format
-    const pushRule = (rule: { code: string; name: string; severity: 'info' | 'warning' | 'violation'; description: string; recommendation: string }) => {
-      detectedIssues.push({ rule_code: rule.code, rule_name: rule.name, severity: rule.severity, description: rule.description, recommendation: rule.recommendation });
-    };
-
-    // Get state-specific rules
-    const companyState = company.state || 'CA';
-    const stateRules = getStateRules(companyState);
-
-    // Check: Missing W-9 (required in all states)
-    if (!profile.w9_received) {
-      pushRule(GUARDRAIL_RULES.NO_W9);
-    }
-
-    // Check: Missing contract (required in some states, recommended in all)
-    if (!profile.contract_start_date && (stateRules?.contractor.writtenContractRequired !== false)) {
-      pushRule(GUARDRAIL_RULES.NO_CONTRACT);
-    }
-
-    // Check: Expired insurance
-    if (profile.insurance_expiry && new Date(profile.insurance_expiry) < now) {
-      pushRule(GUARDRAIL_RULES.INSURANCE_EXPIRED);
-    }
-
-    // Check: Classification review overdue
-    if (profile.next_review_date && new Date(profile.next_review_date) <= now) {
-      pushRule(GUARDRAIL_RULES.REVIEW_OVERDUE);
-    }
-
-    // Check time entries for schedule/hours patterns
-    const weekAgo = new Date();
-    weekAgo.setDate(weekAgo.getDate() - 28); // Look back 4 weeks
-
-    const { data: timeEntries } = await supabase
-      .from('time_entries')
-      .select('clock_in, clock_out, break_minutes')
-      .eq('user_id', profile.user_id)
-      .eq('company_id', company.id)
-      .gte('clock_in', weekAgo.toISOString())
-      .not('clock_out', 'is', null);
-
-    if (timeEntries && timeEntries.length > 0) {
-      // Check: Excessive weekly hours (40+ avg)
-      const totalHours = timeEntries.reduce((sum, entry) => {
-        const clockIn = new Date(entry.clock_in);
-        const clockOut = new Date(entry.clock_out!);
-        const hours = (clockOut.getTime() - clockIn.getTime()) / (1000 * 60 * 60) - (entry.break_minutes || 0) / 60;
-        return sum + Math.max(0, hours);
-      }, 0);
-      const weeksSpan = Math.max(1, 4);
-      const avgWeeklyHours = totalHours / weeksSpan;
-
-      if (avgWeeklyHours >= 40) {
-        pushRule(GUARDRAIL_RULES.EXCESSIVE_HOURS);
-      }
-    }
-
-    // Save detected issues to database
-    const workerName = profile.user?.full_name || 'Unknown Worker';
-    for (const issue of detectedIssues) {
-      // Check if this rule is already active for this worker
-      const existingGuardrail = guardrails.find(
-        g => g.worker_id === profile.user_id && g.rule_code === issue.rule_code && !g.resolved
-      );
-      if (existingGuardrail) continue;
-
-      await supabase.from('classification_guardrails').insert({
-        company_id: company.id,
-        worker_id: profile.user_id,
-        worker_name: workerName,
-        rule_code: issue.rule_code,
-        rule_name: issue.rule_name,
-        severity: issue.severity,
-        description: issue.description,
-        recommendation: issue.recommendation,
-      });
-    }
-
-    return detectedIssues;
-  }, [company?.id, guardrails]);
+  // Scan every 1099 contractor for misclassification risk. Runs on the server
+  // (src/lib/guardrail-scan.ts) so the rules, the error checks and the
+  // duplicate guard are the same as the weekly compliance cron's.
+  const runGuardrailScan = useCallback(async (): Promise<{ scanned: number; newIssues: number }> => {
+    const res = await authedFetch('/api/workforce/?action=scan');
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body?.error || 'Scan failed');
+    return { scanned: body.scanned ?? 0, newIssues: body.newIssues ?? 0 };
+  }, []);
 
   // Create or update a worker profile
   const saveWorkerProfile = useCallback(async (
@@ -296,7 +217,7 @@ export function useWorkforce() {
     isLoading,
     error,
     saveWorkerProfile,
-    runGuardrailChecks,
+    runGuardrailScan,
     resolveGuardrail,
     refetch: fetchWorkforceData,
   };

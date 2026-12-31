@@ -1769,31 +1769,14 @@
                 <h3>AI Compliance Assistant</h3>
                 <span class="ai-badge-shield">Powered by AI</span>
             </div>
-            <p class="ai-assistant-subtitle">Ask any question about California labor law, overtime, breaks, wages, or compliance requirements.</p>
+            <p class="ai-assistant-subtitle">Available to Task Iguana customers.</p>
 
-            <div class="ai-quick-questions">
-                <button class="ai-quick-btn" onclick="askQuickQuestion('What are the overtime rules in California?')">Overtime rules</button>
-                <button class="ai-quick-btn" onclick="askQuickQuestion('When do I need to pay final wages if I fire someone?')">Final pay deadline</button>
-                <button class="ai-quick-btn" onclick="askQuickQuestion('What breaks am I required to give employees?')">Required breaks</button>
-                <button class="ai-quick-btn" onclick="askQuickQuestion('How much sick leave do I need to provide?')">Sick leave</button>
-                <button class="ai-quick-btn" onclick="askQuickQuestion('What happens if I pay an employee late?')">Late payment penalties</button>
-            </div>
-
-            <textarea class="ai-question-input" id="aiQuestion" placeholder="Example: 'My employee worked 10 hours today. How much overtime do I owe them?' or 'What training do I need to provide for a crew of 8?'"></textarea>
-
-            <button class="ai-ask-btn" id="aiAskBtn" onclick="askComplianceQuestion()">
-                <span id="aiAskBtnText">✨ Ask AI Assistant</span>
-            </button>
-
-            <div class="ai-response" id="aiResponse">
-                <div class="ai-response-box" id="aiResponseBox">
-                    <div class="ai-response-header">
-                        <span>🤖</span> AI Response
-                    </div>
-                    <div class="ai-response-content" id="aiResponseContent"></div>
-                    <div class="ai-disclaimer" id="aiDisclaimer"></div>
-                </div>
-            </div>
+            <!-- The AI assistant needs a signed-in account (it is part of
+                 Compliance Autopilot, and each answer is a paid model call),
+                 which this public page does not have. It lives in the app. -->
+            <p style="margin: 1rem 0;">Ask questions about overtime, breaks, final pay, sick leave and worker classification in your own state, inside Task Iguana with Jenny on your Compliance dashboard.</p>
+            <a class="ai-ask-btn" href="https://taskiguana.com/dashboard/compliance/" style="display:inline-block;text-align:center;text-decoration:none;">Ask Jenny in Task Iguana</a>
+            <p class="ai-disclaimer" style="margin-top: 0.75rem;">Included with the Elite plan, the Compliance Autopilot add-on and Jenny Exec Admin. General information, not legal advice.</p>
         </section>
 
         <!-- Tabs Section -->
@@ -2968,97 +2951,7 @@
             generateChecklist();
         });
 
-        // AI Compliance Assistant Functions
-        function askQuickQuestion(question) {
-            document.getElementById('aiQuestion').value = question;
-            askComplianceQuestion();
-        }
-
-        async function askComplianceQuestion() {
-            const question = document.getElementById('aiQuestion').value.trim();
-            if (question.length < 5) {
-                alert('Please enter a more detailed question');
-                return;
-            }
-
-            const btn = document.getElementById('aiAskBtn');
-            const btnText = document.getElementById('aiAskBtnText');
-            const responseDiv = document.getElementById('aiResponse');
-            const responseBox = document.getElementById('aiResponseBox');
-            const responseContent = document.getElementById('aiResponseContent');
-            const disclaimer = document.getElementById('aiDisclaimer');
-
-            // Get company size
-            const activeSize = document.querySelector('.size-btn.active');
-            const companySize = activeSize ? activeSize.dataset.size : 'Unknown';
-
-            // Show loading state
-            btn.disabled = true;
-            btnText.innerHTML = '<span class="spinner"></span> Thinking...';
-            responseDiv.classList.remove('show');
-
-            try {
-                const response = await fetch('/.netlify/functions/ai-compliance', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        question: question,
-                        companySize: companySize
-                    })
-                });
-
-                if (!response.ok) {
-                    throw new Error('API error');
-                }
-
-                const data = await response.json();
-
-                // Format the response with proper HTML
-                let formattedAnswer = data.answer
-                    .replace(/\n\n/g, '</p><p>')
-                    .replace(/\n- /g, '</p><ul><li>')
-                    .replace(/\n• /g, '</p><ul><li>')
-                    .replace(/- /g, '<li>')
-                    .replace(/• /g, '<li>')
-                    .replace(/\n/g, '<br>');
-
-                // Wrap in paragraph if not already
-                if (!formattedAnswer.startsWith('<p>')) {
-                    formattedAnswer = '<p>' + formattedAnswer + '</p>';
-                }
-
-                responseContent.innerHTML = formattedAnswer;
-                disclaimer.textContent = data.disclaimer || 'This is general information, not legal advice.';
-
-                // Add warning styling if needed
-                if (data.hasWarning) {
-                    responseBox.classList.add('warning');
-                } else {
-                    responseBox.classList.remove('warning');
-                }
-
-                responseDiv.classList.add('show');
-
-            } catch (error) {
-                console.error('AI compliance error:', error);
-                // Show fallback response
-                responseContent.innerHTML = '<p>I apologize, but I couldn\'t process your question right now. For California labor law questions, you can:</p><ul><li>Visit the <a href="https://www.dir.ca.gov" target="_blank">CA Department of Industrial Relations</a></li><li>Call the Labor Commissioner: 1-833-526-4636</li><li>Consult with an employment attorney</li></ul>';
-                disclaimer.textContent = 'This is general information, not legal advice.';
-                responseBox.classList.remove('warning');
-                responseDiv.classList.add('show');
-            } finally {
-                btn.disabled = false;
-                btnText.textContent = '✨ Ask AI Assistant';
-            }
-        }
-
-        // Allow Enter key to submit (with Shift+Enter for new line)
-        document.getElementById('aiQuestion').addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                askComplianceQuestion();
-            }
-        });
+        // The AI Compliance Assistant moved into the app (see the section above).
     </script>
     <script src="i18n.js"></script>
 </body>

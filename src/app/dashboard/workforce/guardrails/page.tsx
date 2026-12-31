@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useWorkforce } from '@/hooks/useWorkforce';
 import {
@@ -16,11 +16,14 @@ import {
 } from 'lucide-react';
 
 export default function GuardrailsPage() {
-  const { guardrails, profiles, resolveGuardrail, runGuardrailChecks, refetch, isLoading } = useWorkforce();
+  const { guardrails, resolveGuardrail, runGuardrailScan, refetch, isLoading } = useWorkforce();
   const [resolveId, setResolveId] = useState<string | null>(null);
   const [resolveNotes, setResolveNotes] = useState('');
   const [resolving, setResolving] = useState(false);
   const [scanning, setScanning] = useState(false);
+  const [scanMessage, setScanMessage] = useState<string | null>(null);
+  // A ref, not state: a second click in the same render must see the first.
+  const scanInFlight = useRef(false);
   const [filterSeverity, setFilterSeverity] = useState<'all' | 'violation' | 'warning' | 'info'>('all');
 
   // Close modal on ESC key
@@ -54,13 +57,20 @@ export default function GuardrailsPage() {
   };
 
   const handleScanAll = async () => {
+    if (scanInFlight.current) return;
+    scanInFlight.current = true;
     setScanning(true);
-    const contractors = profiles.filter(p => p.classification === '1099_contractor');
-    for (const profile of contractors) {
-      await runGuardrailChecks(profile);
+    setScanMessage(null);
+    try {
+      const { scanned, newIssues } = await runGuardrailScan();
+      setScanMessage(`Scanned ${scanned} contractor${scanned === 1 ? '' : 's'}: ${newIssues} new issue${newIssues === 1 ? '' : 's'}.`);
+      await refetch();
+    } catch (err) {
+      setScanMessage(err instanceof Error ? `Scan failed: ${err.message}` : 'Scan failed.');
+    } finally {
+      scanInFlight.current = false;
+      setScanning(false);
     }
-    await refetch();
-    setScanning(false);
   };
 
   const getSeverityIcon = (severity: string) => {
@@ -101,6 +111,10 @@ export default function GuardrailsPage() {
           {scanning ? 'Scanning...' : 'Run Full Scan'}
         </button>
       </div>
+
+      {scanMessage && (
+        <p className="text-sm text-gray-600" role="status">{scanMessage}</p>
+      )}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-3 gap-4">
