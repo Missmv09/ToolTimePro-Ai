@@ -418,17 +418,22 @@ function JobDetailContent() {
         }
       }
 
-      // Update time entry with clock out
-      const { error: updateError } = await supabase
-        .from('time_entries')
-        .update({
-          clock_out: new Date().toISOString(),
-          clock_out_location: location,
-          status: 'completed',
-        })
-        .eq('id', activeTimeEntry.id);
-
-      if (updateError) throw updateError;
+      // Clock out on the server: it closes any open break, stores worked hours
+      // net of unpaid meal time, and raises meal/rest/overtime alerts.
+      // 409 means another tap/device already closed this shift — carry on.
+      const { data: { session } } = await supabase.auth.getSession();
+      const res = await fetch('/api/timeclock/clock-out/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({ timeEntryId: activeTimeEntry.id, location }),
+      });
+      if (!res.ok && res.status !== 409) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || `Clock-out failed (HTTP ${res.status})`);
+      }
 
       // Save job photos to database
       if (photos.length > 0 && worker) {

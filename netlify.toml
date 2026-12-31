@@ -65,8 +65,9 @@
   schedule = "0 8 * * 1"
 
 # Workforce Compliance — runs every Monday at 7am UTC
-# Checks: cert expirations, insurance expiry, missing W-9s,
-# classification review cycles, contract end dates
+# Classification guardrail scan (1099 contractors treated like employees) for
+# companies entitled to Compliance Autopilot. Cert/insurance/W-9/review/contract
+# checks run in jenny-actions-cron (every 15 min), not here.
 [functions."workforce-compliance-cron"]
   schedule = "0 7 * * 1"
 
@@ -159,3 +160,10 @@
 # run past max(2x typical, typical + 20 min). Once per step (overdue_alerted_at).
 [functions."running-long-cron"]
   schedule = "*/15 * * * *"
+
+# Shift Compliance Sweep — runs hourly at :23
+# Safety net behind POST /api/timeclock/clock-out: runs meal/rest/overtime
+# detection for time entries closed in the last ~day that were never checked,
+# and alerts owners about shifts left open more than 16 hours.
+[functions."shift-compliance-cron"]
+  schedule = "23 * * * *"

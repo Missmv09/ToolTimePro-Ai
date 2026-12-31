@@ -41,6 +41,8 @@ import { usePermissions } from '@/hooks/usePermissions';
 import { usePlanGating } from '@/hooks/usePlanGating';
 import { PermissionKey } from '@/lib/permissions';
 import { FeatureKey } from '@/lib/plan-features';
+import { canUseComplianceArea, type EntitlementCompany } from '@/lib/compliance-access';
+import ComplianceGate from '@/components/compliance/ComplianceGate';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import TrialBanner from '@/components/trial/TrialBanner';
 import TrialExpiredGate from '@/components/trial/TrialExpiredGate';
@@ -59,11 +61,13 @@ interface NavItemOptions {
   isBetaTester: boolean;
   hasJennyExec: boolean;
   isOwner: boolean;
+  company: EntitlementCompany | null | undefined;
+  role: string | undefined;
   can: (perm: PermissionKey) => boolean;
   canAccessFeature: (feature: FeatureKey) => boolean;
 }
 
-const getNavItems = ({ isBetaTester, hasJennyExec, isOwner, can, canAccessFeature }: NavItemOptions) => {
+const getNavItems = ({ isBetaTester, hasJennyExec, isOwner, company, role, can, canAccessFeature }: NavItemOptions) => {
   const showExecFeatures = isOwner && (isBetaTester || hasJennyExec);
 
   // Core items visible to all authenticated users
@@ -106,11 +110,22 @@ const getNavItems = ({ isBetaTester, hasJennyExec, isOwner, can, canAccessFeatur
 
   // Owner-facing Jenny Exec Admin features: only visible to owners with the addon or beta testers
   if (showExecFeatures) {
-    items.push(
-      { href: '/dashboard/jenny-exec', label: 'Jenny Exec', icon: Brain },
-      { href: '/dashboard/compliance', label: 'CA Compliance', icon: Shield },
-      { href: '/dashboard/hr-toolkit', label: 'HR Toolkit', icon: FileText },
-    );
+    items.push({ href: '/dashboard/jenny-exec', label: 'Jenny Exec', icon: Brain });
+  }
+
+  // Compliance screens: Elite, Compliance Autopilot, Jenny Exec Admin or beta,
+  // for owners and admins. Same rule as the page gate below and the API routes.
+  if (canUseComplianceArea('compliance', company, role)) {
+    items.push({ href: '/dashboard/compliance', label: 'CA Compliance', icon: Shield });
+  }
+  if (canUseComplianceArea('shield', company, role)) {
+    items.push({ href: '/dashboard/shield', label: 'Shield Tools', icon: Shield });
+  }
+  if (canUseComplianceArea('workforce', company, role)) {
+    items.push({ href: '/dashboard/workforce', label: 'Workforce', icon: UsersRound });
+  }
+  if (canUseComplianceArea('hr_toolkit', company, role)) {
+    items.push({ href: '/dashboard/hr-toolkit', label: 'HR Toolkit', icon: FileText });
   }
 
   if (canAccessFeature('invoicing')) items.push({ href: '/dashboard/payment-plans', label: 'Payment Plans', icon: CreditCard });
@@ -264,6 +279,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               isBetaTester: !!company?.is_beta_tester,
               hasJennyExec: (company?.addons || []).includes('jenny_exec_admin'),
               isOwner: dbUser?.role === 'owner',
+              company,
+              role: dbUser?.role,
               can,
               canAccessFeature,
             }).map((item) => {
@@ -345,7 +362,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
           <div className="p-6 lg:p-8 pt-2">
             <TrialBanner />
-            <TrialExpiredGate>{children}</TrialExpiredGate>
+            <TrialExpiredGate>
+              <ComplianceGate pathname={pathname} company={company} role={dbUser?.role} isLoading={isLoading}>
+                {children}
+              </ComplianceGate>
+            </TrialExpiredGate>
           </div>
         </main>
 

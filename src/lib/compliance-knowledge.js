@@ -1,6 +1,9 @@
 // Multi-State Compliance Knowledge Base
 // Structured legal reference data injected into AI prompts for accuracy.
-// Sources: state labor department websites, verified as of 2026-01.
+// Sources: state labor department websites and practitioner alerts, verified as of
+// KNOWLEDGE_VERIFIED_AS_OF below. Minimum wages change on Jan 1 and Jul 1: re-check then.
+
+const KNOWLEDGE_VERIFIED_AS_OF = '2026-12-31';
 //
 // This module provides state-specific compliance knowledge that gets injected
 // into Jenny AI prompts so the AI cites real codes, not hallucinated ones.
@@ -20,7 +23,7 @@ const STATE_KNOWLEDGE = {
     mealBreaks: {
       rule: '30-minute unpaid meal break before end of 5th hour; second 30-minute break before end of 10th hour',
       waiver: 'First meal break waivable if shift ≤ 6 hours (mutual consent). Second waivable if shift ≤ 12 hours AND first was not waived.',
-      penalty: '1 hour premium pay at regular rate per missed break per workday',
+      penalty: 'One hour of pay at the regular rate of compensation, at most once per workday for meal periods and once per workday for rest breaks (Labor Code 226.7; Ferra v. Loews, 2021)',
       code: 'Labor Code §512; IWC Wage Orders',
       caselaw: 'Brinker Restaurant Corp. v. Superior Court (2012) — employer must provide, not ensure breaks are taken',
     },
@@ -28,7 +31,7 @@ const STATE_KNOWLEDGE = {
     restBreaks: {
       rule: '10-minute paid rest break per 4 hours worked (or major fraction thereof)',
       timing: 'Middle of each work period insofar as practicable',
-      penalty: '1 hour premium pay at regular rate per missed break per workday',
+      penalty: 'One hour of pay at the regular rate of compensation, at most once per workday for meal periods and once per workday for rest breaks (Labor Code 226.7; Ferra v. Loews, 2021)',
       code: 'Labor Code §226.7; IWC Wage Orders',
     },
 
@@ -41,14 +44,15 @@ const STATE_KNOWLEDGE = {
     },
 
     minimumWage: {
-      statewide: '$16.50/hour (2025)',
+      statewide: '$16.90/hour (effective 2026-01-01); $17.40/hour effective 2027-01-01',
       localOverrides: [
-        'San Francisco: $18.67',
-        'Los Angeles: $17.28',
-        'San Jose: $17.55',
-        'Berkeley: $18.07',
-        'Emeryville: $19.36',
+        'San Francisco: $19.61 (from 2026-07-01)',
+        'Los Angeles (city): $18.42 (from 2026-07-01)',
+        'San Jose: $18.45 (2026); $19.00 from 2027-01-01',
+        'Berkeley: $19.61 (from 2026-07-01)',
+        'Emeryville: $20.34 (from 2026-07-01)',
       ],
+      exemptSalary: 'Exempt employees must earn at least 2x the state minimum wage for full-time work: $70,304/year in 2026, $72,384/year from 2027-01-01',
       tipCredit: 'None — California does not allow tip credits',
       code: 'Labor Code §1182.12',
     },
@@ -61,9 +65,10 @@ const STATE_KNOWLEDGE = {
         'C: Worker is customarily engaged in an independently established trade/business',
       ],
       burden: 'ALL three prongs must be proven by the HIRING ENTITY to classify as 1099',
-      penalty: '$5,000–$25,000 per willful misclassification; $10,000–$25,000 per pattern violation',
+      penalty: 'Willful misclassification: $5,000–$15,000 per violation; $10,000–$25,000 for a pattern (Labor Code 226.8)',
       code: 'Labor Code §2775 (AB5); Dynamex Operations West v. Superior Court (2018)',
-      paga: 'PAGA allows employees to file representative actions for labor code violations — penalties of $100 per employee per pay period (first), $200 subsequent',
+      exemptions: 'Construction: an unlicensed person doing work that requires a CSLB license is presumed an employee (Labor Code 2750.5). A licensed construction subcontractor is judged under the Borello test instead of ABC only if every condition of Labor Code 2781 is met, including a written contract and a CSLB license. Business-to-business exemption: Labor Code 2776. Have an employment attorney confirm before relying on an exemption.',
+      paga: 'PAGA (as reformed in 2024) lets employees bring representative actions for Labor Code violations. Default penalty $100 per employee per pay period, lower for isolated or promptly cured violations, and capped at 15% or 30% if the employer took reasonable compliance steps before or after notice (Labor Code 2699)',
     },
 
     finalPay: {
@@ -81,8 +86,20 @@ const STATE_KNOWLEDGE = {
       code: 'Labor Code §245-249',
     },
 
+    wageStatement: {
+      rule: 'Every pay stub must show the 9 items in Labor Code 226(a), including gross and net wages, total hours worked, all hourly rates and hours at each rate, deductions, pay period dates, the employee\'s name and last 4 SSN digits (or ID), the employer\'s legal name and address, and paid sick leave available',
+      penalty: '$50 per employee for the first pay period with a violation, $100 per employee for each later one, up to $4,000 per employee (Labor Code 226(e))',
+      code: 'Labor Code §226',
+    },
+
+    wageTheft: {
+      notice: 'Written notice at hire (Labor Code 2810.5) with pay rate and basis, overtime rate, allowances, payday, employer and insurance details, paid sick leave terms, and any federal or state emergency or disaster declaration for the work county issued within 30 days before hire. Give it in the language normally used with the employee. Notify of changes within 7 days.',
+      penalty: 'Enforced through Labor Code 226 and PAGA penalties',
+      code: 'Labor Code §2810.5',
+    },
+
     heatIllness: {
-      rule: 'Outdoor workers: access to shade, water, rest when temp exceeds 80°F; high-heat procedures at 95°F',
+      rule: 'Outdoor workers (Cal/OSHA §3395): water, shade when temp exceeds 80°F, preventive cool-down rest allowed at any temperature, high-heat procedures at 95°F. Indoor workplaces (§3396) apply at 82°F',
       requirements: 'Written Heat Illness Prevention Plan required; training required',
       code: 'Cal/OSHA Title 8 §3395',
     },
@@ -119,7 +136,7 @@ const STATE_KNOWLEDGE = {
 
     minimumWage: {
       statewide: '$7.25/hour (federal minimum — Texas has no higher state minimum)',
-      localOverrides: ['Texas preempts all local minimum wage ordinances (TX Gov Code §2258.0515)'],
+      localOverrides: ['Texas preempts local minimum wage ordinances for private employers (Texas Labor Code §62.0515)'],
       tipCredit: '$2.13/hour tipped minimum (must reach $7.25 with tips)',
       code: 'Texas Labor Code Ch. 62; FLSA §203(m)',
     },
@@ -134,7 +151,7 @@ const STATE_KNOWLEDGE = {
         'Whether work is part of employer\'s regular business',
         'Permanency of the relationship',
       ],
-      penalty: 'Up to $200/day per misclassified worker (TWC); federal tax penalties (IRS)',
+      penalty: 'Back wages, unemployment taxes and IRS penalties. Government contractors: $200 per misclassified individual (Texas Labor Code §214.008)',
       code: 'Texas Labor Code §201.041; TWC guidelines',
       note: 'No state income tax, but misclassification carries UI tax penalties and federal liability',
     },
@@ -149,7 +166,7 @@ const STATE_KNOWLEDGE = {
     sickLeave: {
       minimum: 'No state requirement (some cities had ordinances but enforcement is preempted)',
       note: 'Austin, San Antonio, and Dallas passed sick leave ordinances but state preemption and court rulings have blocked enforcement',
-      code: 'Texas Government Code §2258',
+      code: 'No state paid sick leave law (Texas Gov. Code Ch. 2258 is prevailing wage, not sick leave)',
     },
 
     heatIllness: {
@@ -182,10 +199,10 @@ const STATE_KNOWLEDGE = {
     },
 
     minimumWage: {
-      statewide: '$14.00/hour (effective September 30, 2025)',
-      trajectory: '$15.00/hour effective September 30, 2026 — then indexed to CPI',
+      statewide: '$15.00/hour (effective September 30, 2026)',
+      trajectory: 'Indexed to inflation from January 1, 2028',
       localOverrides: ['Florida preempts local wage laws'],
-      tipCredit: '$10.00/hour tipped minimum (must reach $14.00 with tips)',
+      tipCredit: '$11.98/hour tipped minimum (must reach $15.00 with tips)',
       code: 'Florida Constitution Art. X §24 (Amendment 2, 2020)',
     },
 
@@ -200,7 +217,7 @@ const STATE_KNOWLEDGE = {
       ],
       penalty: '$1,000 per misclassified worker + back wages + UI insurance',
       code: 'Florida Statutes §440.02, §443.036',
-      note: 'SB 1718 (2023) requires E-Verify for employers with 25+ employees. Unlicensed contracting is a felony for jobs over $1,000.',
+      note: 'SB 1718 (2023) requires E-Verify for employers with 25+ employees. Unlicensed contracting is a crime (F.S. 489.127), and a felony on a repeat offense or during a declared state of emergency. Construction employers with 1+ employee must carry workers\' comp (F.S. 440.02).',
     },
 
     finalPay: {
@@ -212,7 +229,7 @@ const STATE_KNOWLEDGE = {
 
     sickLeave: {
       minimum: 'No statewide paid sick leave requirement',
-      note: 'Miami Beach passed a sick leave ordinance but it was struck down. No current local mandates in effect.',
+      note: 'No local paid sick leave mandates in effect.',
     },
 
     heatIllness: {
@@ -222,7 +239,7 @@ const STATE_KNOWLEDGE = {
     },
 
     licensing: {
-      note: 'Florida strictly enforces contractor licensing (DBPR). Unlicensed contracting for jobs over $1,000 is a third-degree felony. Hurricane-related repairs have additional scrutiny.',
+      note: 'Florida strictly enforces contractor licensing (DBPR). Unlicensed contracting is a crime, and a third-degree felony on a repeat offense or during a declared state of emergency (F.S. 489.127). Hurricane-related repairs have additional scrutiny.',
       code: 'Florida Statutes §489',
     },
   },
@@ -248,31 +265,31 @@ const STATE_KNOWLEDGE = {
     overtime: {
       daily: 'None — New York has no daily overtime',
       weekly: '1.5x after 40 hours/week',
-      code: 'NY Labor Law §160; 12 NYCRR Part 142',
+      code: '12 NYCRR §142-2.2 (overtime at 1.5x the regular rate after 40 hours)',
       note: 'NYC, Long Island, and Westchester may have industry-specific overtime orders',
     },
 
     minimumWage: {
-      statewide: '$16.50/hour (2026)',
+      statewide: '$16.00/hour outside NYC, Long Island and Westchester (2026). No automatic increase on 2027-01-01; a proposed March 2027 increase is not yet law',
       localOverrides: [
-        'NYC: $16.50 (unified with state as of 2026)',
-        'Long Island (Nassau/Suffolk): $16.50',
-        'Westchester: $16.50',
+        'NYC: $17.00 (2026)',
+        'Long Island (Nassau/Suffolk): $17.00 (2026)',
+        'Westchester: $17.00 (2026)',
       ],
       tipCredit: '$11.00/hour tipped minimum',
       code: 'NY Labor Law §652',
     },
 
     workerClassification: {
-      test: 'Hybrid: Common Law + ABC Test (for unemployment insurance)',
+      test: 'Construction: ABC presumption under the Construction Industry Fair Play Act; other work: common law',
       factors: [
         'A: Direction & control over how work is performed',
         'B: Nature of work — is it core to the business?',
         'C: Independent enterprise — does the worker have their own business?',
       ],
       penalty: '$2,500 per worker (first offense); $5,000 per worker (subsequent)',
-      code: 'NY Labor Law §862; Commercial Goods Transportation Industry Fair Play Act',
-      note: 'Wage Theft Prevention Act requires written wage notices at hire and annually. Paid Family Leave applies to W-2 employees.',
+      code: 'NY Labor Law §861-c (ABC presumption for construction), §861-d (separate business entity test), §861-e (penalties)',
+      note: 'Wage Theft Prevention Act requires a written wage notice at hire and when pay changes. Paid Family Leave applies to W-2 employees.',
     },
 
     finalPay: {
@@ -283,12 +300,12 @@ const STATE_KNOWLEDGE = {
     },
 
     sickLeave: {
-      minimum: '5-15 employees or net income >$1M: 5 paid days. 100+ employees: 7 paid days. Under 5 employees (net income <$1M): 5 unpaid days.',
+      minimum: '0-4 employees: 40 hours unpaid (paid if net income over $1M). 5-99 employees: 40 hours paid. 100+ employees: 56 hours paid. Accrual 1 hour per 30 hours worked. NYC has its own Earned Safe and Sick Time Act.',
       code: 'NY Labor Law §196-b',
     },
 
     wageTheft: {
-      notice: 'Written notice at hire with: rate of pay, overtime rate, pay day, employer info, allowances. Annual notice also required.',
+      notice: 'Written notice at hire, and before any pay change, with: rate of pay, overtime rate, pay day, employer info, allowances. (The annual notice requirement was repealed in 2015.)',
       penalty: '$50 per day per employee for failure to provide notice (up to $5,000)',
       code: 'NY Labor Law §195 (Wage Theft Prevention Act)',
     },
@@ -318,10 +335,10 @@ const STATE_KNOWLEDGE = {
     },
 
     minimumWage: {
-      statewide: '$15.00/hour (2025)',
+      statewide: '$15.00/hour (since 2025-01-01)',
       localOverrides: [
-        'Chicago: $16.20 (2025)',
-        'Cook County: $14.05 (2025)',
+        'Chicago: $17.05 (from 2026-07-01, employers with 4+ employees)',
+        'Cook County: $15.40 (from 2026-07-01)',
       ],
       tipCredit: '$9.00/hour tipped minimum (60% of state minimum)',
       code: '820 ILCS 105 (Illinois Minimum Wage Law)',
@@ -342,7 +359,7 @@ const STATE_KNOWLEDGE = {
     finalPay: {
       fired: 'Next regular payday',
       quit: 'Next regular payday',
-      penalty: '2% per month on unpaid wages (no cap) + attorney fees',
+      penalty: '5% per month of the underpayment until paid (820 ILCS 115/14), plus attorney fees',
       code: '820 ILCS 115 (Illinois Wage Payment and Collection Act)',
     },
 
@@ -371,7 +388,7 @@ const FEDERAL_BASELINE = {
     code: '29 U.S.C. §201-219',
     minimumWage: '$7.25/hour (federal floor since 2009). State/local rates supersede if higher.',
     overtime: '1.5x regular rate after 40 hours/workweek. No daily overtime requirement.',
-    exemptions: 'Executive, administrative, professional, outside sales, computer employees exempt if salary ≥ $43,888/year (2024 DOL rule) AND meet duties test.',
+    exemptions: 'Executive, administrative, professional, outside sales, computer employees exempt only if salary is at least $684/week ($35,568/year) federally AND the duties test is met (the 2024 increase was vacated; DOL restored $684/week on 2026-05-15). State minimums can be higher (CA: $70,304 in 2026, $72,384 from 2027-01-01).',
     tippedMinimum: '$2.13/hour federal tipped minimum (employer must make up difference if tips + wage < $7.25).',
     youth: '$4.25/hour for employees under 20 during first 90 days.',
     breaks: 'FLSA does not require meal or rest breaks. However, breaks under 20 minutes must be compensated. Meal periods of 30+ minutes may be unpaid if employee is completely relieved of duties.',
@@ -394,9 +411,9 @@ const FEDERAL_BASELINE = {
     code: '29 U.S.C. §651-678',
     generalDuty: 'Section 5(a)(1): Employer must furnish a place of employment free from recognized hazards causing or likely to cause death or serious harm.',
     reporting: 'Must report fatalities within 8 hours. Must report hospitalizations, amputations, or eye loss within 24 hours.',
-    recordKeeping: 'Employers with 10+ employees must maintain OSHA 300 log of injuries/illnesses.',
+    recordKeeping: 'Employers with 11+ employees must maintain the OSHA 300 log of injuries and illnesses (some low-hazard industries are exempt).',
     heat: 'No final federal heat standard yet (proposed rule pending). General Duty Clause applies. NIOSH recommends action at heat index 80°F.',
-    penalties: 'Serious violations: up to $16,131/violation. Willful: up to $161,323/violation. Repeat: up to $161,323/violation.',
+    penalties: 'Serious violations: up to $16,550 per violation. Willful or repeat: up to $165,514 per violation (2025 amounts; no 2026 adjustment).',
     construction: 'Construction industry has specific standards under 29 CFR 1926 (fall protection, scaffolding, excavation, etc.)',
   },
 
@@ -420,7 +437,7 @@ const FEDERAL_BASELINE = {
   taxes: {
     name: 'Federal Tax Obligations',
     classification: 'IRS uses 20-Factor Test / Common Law Test for worker classification. Three categories: behavioral control, financial control, type of relationship.',
-    form1099: '1099-NEC required for contractor payments ≥ $600/year. Due January 31.',
+    form1099: '1099-NEC required for payments of $2,000 or more to a contractor in 2026 (was $600 through 2025; indexed for inflation from 2027). Due January 31. Check your state threshold separately.',
     formW2: 'W-2 required for all employees. Due January 31.',
     withholding: 'Employers must withhold federal income tax, Social Security (6.2%), and Medicare (1.45%) for employees.',
     penaltyMisclass: 'IRS §3509: employer liable for employee\'s share of FICA + income tax withholding. 100% penalty tax for willful failure.',
@@ -431,7 +448,7 @@ const FEDERAL_BASELINE = {
     name: 'E-Verify / I-9 Requirements',
     i9: 'Form I-9 required for ALL employees within 3 business days of hire. Must be retained for 3 years after hire or 1 year after termination (whichever is later).',
     eVerify: 'E-Verify required for federal contractors. Some states mandate it for private employers.',
-    penalties: '$272-$2,701 per I-9 violation (first offense). $544-$5,404 (knowing violations).',
+    penalties: 'Paperwork violations: $288–$2,861 per form. Knowingly hiring or continuing to employ an unauthorized worker: $716–$5,724 per worker, first offense (2025 amounts).',
     code: '8 U.S.C. §1324a (Immigration and Nationality Act)',
   },
 
@@ -520,6 +537,7 @@ Supported states: ${Object.keys(STATE_KNOWLEDGE).join(', ')}`;
 
   sections.push(`=== ${state.stateName} LABOR LAW REFERENCE ===`);
   sections.push(`Source: ${state.laborDept} (${state.laborDeptUrl})`);
+  sections.push(`Reference data verified as of ${KNOWLEDGE_VERIFIED_AS_OF}. Rates change on Jan 1 and Jul 1; tell the user to confirm current figures with the agency.`);
   sections.push('');
 
   if (state.minimumWage) {
@@ -528,6 +546,7 @@ Supported states: ${Object.keys(STATE_KNOWLEDGE).join(', ')}`;
     if (state.minimumWage.localOverrides?.length > 0) {
       sections.push(`- Local rates: ${state.minimumWage.localOverrides.join('; ')}`);
     }
+    if (state.minimumWage.exemptSalary) sections.push(`- Exempt salary minimum: ${state.minimumWage.exemptSalary}`);
     sections.push(`- Tip credit: ${state.minimumWage.tipCredit}`);
     sections.push(`- Citation: ${state.minimumWage.code}`);
     sections.push('');
@@ -569,6 +588,7 @@ Supported states: ${Object.keys(STATE_KNOWLEDGE).join(', ')}`;
     if (state.workerClassification.burden) sections.push(`- Burden: ${state.workerClassification.burden}`);
     sections.push(`- Penalty: ${state.workerClassification.penalty}`);
     sections.push(`- Citation: ${state.workerClassification.code}`);
+    if (state.workerClassification.exemptions) sections.push(`- Exemptions: ${state.workerClassification.exemptions}`);
     if (state.workerClassification.paga) sections.push(`- PAGA: ${state.workerClassification.paga}`);
     if (state.workerClassification.note) sections.push(`- Note: ${state.workerClassification.note}`);
     sections.push('');
@@ -606,6 +626,14 @@ Supported states: ${Object.keys(STATE_KNOWLEDGE).join(', ')}`;
     sections.push(`- Requirement: ${state.harassment.training}`);
     if (state.harassment.frequency) sections.push(`- Frequency: ${state.harassment.frequency}`);
     sections.push(`- Citation: ${state.harassment.code}`);
+    sections.push('');
+  }
+
+  if (state.wageStatement) {
+    sections.push('PAY STUBS (WAGE STATEMENTS):');
+    sections.push(`- Rule: ${state.wageStatement.rule}`);
+    sections.push(`- Penalty: ${state.wageStatement.penalty}`);
+    sections.push(`- Citation: ${state.wageStatement.code}`);
     sections.push('');
   }
 
@@ -652,6 +680,7 @@ function isStateSupported(stateCode) {
 }
 
 module.exports = {
+  KNOWLEDGE_VERIFIED_AS_OF,
   getComplianceKnowledge,
   getFederalKnowledge,
   getSupportedStates,

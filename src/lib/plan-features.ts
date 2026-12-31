@@ -109,6 +109,19 @@ export const ADDON_FEATURE_MAP: Record<string, FeatureKey> = {
 };
 
 /**
+ * Features an add-on unlocks beyond its ADDON_FEATURE_MAP entry.
+ *
+ * Jenny Exec Admin is sold as "compliance + analytics" (tooltimepro/index.html)
+ * and has always opened the compliance dashboard and HR toolkit, so its buyers
+ * keep both. Kept apart from ADDON_FEATURE_MAP because that map is also read
+ * as "which add-on sells this feature" for price quotes (compare-pricing.ts),
+ * and the add-on that sells compliance on its own is keep_me_legal.
+ */
+export const ADDON_BUNDLED_FEATURES: Record<string, FeatureKey[]> = {
+  jenny_exec_admin: ['compliance', 'hr_toolkit'],
+};
+
+/**
  * Monthly list prices in USD, for marketing copy that quotes them (the
  * /compare pages). Stripe is the source of truth for what is charged;
  * compare-pricing-drift.test.js fails if these disagree with
@@ -176,8 +189,9 @@ export function hasFeatureAccess(
   if (planFeatures.has(feature)) return true;
 
   // Check if any purchased add-on unlocks this feature
-  for (const addon of addons) {
+  for (const addon of addons || []) {
     if (ADDON_FEATURE_MAP[addon] === feature) return true;
+    if (ADDON_BUNDLED_FEATURES[addon]?.includes(feature)) return true;
   }
 
   return false;

@@ -295,6 +295,33 @@ const hasCreds = !!Cypress.env('E2E_EMAIL') && !!Cypress.env('E2E_PASSWORD');
     // empty-state "Load starter list" — never neither.
     cy.contains('button', /add item|load starter list/i, { timeout: 20000 }).should('be.visible');
   });
+
+  it('TC-SHIELD-01: the waiting-time penalty calculator computes on the deployed site', () => {
+    cy.visit('/dashboard/shield/calculator');
+    cy.location('pathname', { timeout: 25000 })
+      .should('include', '/dashboard/shield/calculator')
+      .and('not.include', '/auth/login');
+    cy.contains('h1', /Waiting Time Penalty Calculator/i, { timeout: 25000 }).should('be.visible');
+    // $20/hr x 8h x 10 days = $1,600.00 (rendered via toFixed(2), no thousands comma).
+    cy.get('input[placeholder="25.00"]', { timeout: 20000 }).should('not.be.disabled').clear().type('20');
+    cy.get('input[placeholder="Enter days late"]').clear().type('10');
+    cy.contains('button', /calculate penalty/i).click();
+    // Assert the actual computed figure, not just that the page is visible.
+    cy.contains('$1600.00', { timeout: 15000 }).should('be.visible');
+  });
+
+  it('TC-COMPLIANCE-01: the assisted law-update review page renders its verify form', () => {
+    cy.visit('/dashboard/workforce/compliance-rules/review');
+    cy.location('pathname', { timeout: 25000 })
+      .should('include', '/dashboard/workforce/compliance-rules/review')
+      .and('not.include', '/auth/login');
+    cy.contains('h1', /Review .* Verify Law Updates/i, { timeout: 25000 }).should('be.visible');
+    // A real reviewable field, an official-source link, and the save control —
+    // not just "the page is visible".
+    cy.contains(/Minimum wage/i, { timeout: 20000 }).should('be.visible');
+    cy.contains('a', /official source/i).should('have.attr', 'href');
+    cy.contains('button', /save verified rules/i).should('be.visible');
+  });
 });
 
 // Logged-out auth behavior. Deliberately a separate describe: the suite above

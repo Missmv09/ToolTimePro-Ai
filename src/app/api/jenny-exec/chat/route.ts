@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest } from '@/lib/server-auth';
+import { createClient } from '@supabase/supabase-js';
+import { canUseComplianceArea } from '@/lib/compliance-access';
 
 const { aiComplete } = require('@/lib/ai-client');
 const { getComplianceKnowledge, getSupportedStates } = require('@/lib/compliance-knowledge');
@@ -414,12 +416,39 @@ Para obtener respuestas personalizadas con IA, pide a tu administrador que confi
 To get AI-powered personalized answers, ask your admin to set up the OPENAI_API_KEY in your environment settings.`;
 }
 
+/**
+ * Compliance and HR modes are part of Compliance Autopilot / HR Toolkit: the
+ * same owner/admin + plan rule as the dashboard pages that host this chat.
+ */
+async function modeAllowed(userId: string, mode: string): Promise<boolean> {
+  if (mode !== 'compliance' && mode !== 'hr') return true;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return false;
+  const admin = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
+  const { data, error } = await admin
+    .from('users')
+    .select('role, company:companies(plan, addons, is_beta_tester)')
+    .eq('id', userId)
+    .single();
+  if (error || !data) return false;
+  const company = Array.isArray(data.company) ? data.company[0] : data.company;
+  return canUseComplianceArea(mode === 'hr' ? 'hr_toolkit' : 'compliance', company, data.role);
+}
+
 export async function POST(request: NextRequest) {
   try {
-    const { error: authError } = await authenticateRequest(request);
+    const { user, error: authError } = await authenticateRequest(request);
     if (authError) return authError;
 
     const body = await request.json();
+    const requestedMode = (body as { mode?: string }).mode || 'compliance';
+    if (!user || !(await modeAllowed(user.id, requestedMode))) {
+      return NextResponse.json(
+        { error: 'This assistant is not included in your plan.' },
+        { status: 403 },
+      );
+    }
     const {
       messages,
       mode = 'compliance',

@@ -3,68 +3,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, RotateCcw, CheckCircle, XCircle, AlertTriangle } from 'lucide-react';
-
-type Result = 'employee' | 'contractor' | null;
-
-interface Question {
-  id: string;
-  text: string;
-  subtext: string;
-  yesLeadsTo: string | Result;
-  noLeadsTo: string | Result;
-}
-
-const questions: Record<string, Question> = {
-  start: {
-    id: 'start',
-    text: 'Do you control HOW the work is done?',
-    subtext: 'Do you provide training, set specific methods/procedures, require approval of work methods, or supervise how tasks are performed?',
-    yesLeadsTo: 'employee',
-    noLeadsTo: 'q2',
-  },
-  q2: {
-    id: 'q2',
-    text: 'Do you control WHEN the work is done?',
-    subtext: 'Do you set the worker\'s schedule, require specific hours, or dictate when work must be performed?',
-    yesLeadsTo: 'employee',
-    noLeadsTo: 'q3',
-  },
-  q3: {
-    id: 'q3',
-    text: 'Do you control WHERE the work is done?',
-    subtext: 'Do you require work to be done at specific locations you designate, or does the worker choose their own work locations?',
-    yesLeadsTo: 'employee',
-    noLeadsTo: 'q4',
-  },
-  q4: {
-    id: 'q4',
-    text: 'Is the work part of your regular business offering?',
-    subtext: 'For example: A landscaping company using landscapers = YES. A landscaping company using an accountant = NO.',
-    yesLeadsTo: 'employee',
-    noLeadsTo: 'q5',
-  },
-  q5: {
-    id: 'q5',
-    text: 'Does the worker have their own established business?',
-    subtext: 'Do they have their own LLC/business entity, business license, website, business cards, and work for other clients?',
-    yesLeadsTo: 'q6',
-    noLeadsTo: 'employee',
-  },
-  q6: {
-    id: 'q6',
-    text: 'Does the worker provide their own tools and equipment?',
-    subtext: 'Do they use their own vehicles, tools, supplies, and equipment - not provided by you?',
-    yesLeadsTo: 'q7',
-    noLeadsTo: 'employee',
-  },
-  q7: {
-    id: 'q7',
-    text: 'Does the worker have their own liability insurance?',
-    subtext: 'Do they carry their own business insurance and workers comp (if applicable)?',
-    yesLeadsTo: 'contractor',
-    noLeadsTo: 'employee',
-  },
-};
+import {
+  CLASSIFICATION_QUESTIONS as questions,
+  type ClassificationResult as Result,
+} from '@/lib/compliance-calc';
 
 export default function ClassificationPage() {
   const [currentQuestion, setCurrentQuestion] = useState<string>('start');
@@ -188,7 +130,7 @@ export default function ClassificationPage() {
                   <div className="bg-white p-4 rounded-lg">
                     <h4 className="font-semibold text-green-800 mb-2">For Contractors:</h4>
                     <ul className="text-sm text-green-700 space-y-1">
-                      <li>- 1099-NEC tax reporting (if paid $600+ in year)</li>
+                      <li>- 1099-NEC tax reporting (if paid $2,000+ in 2026)</li>
                       <li>- Collect W-9 before first payment</li>
                       <li>- No payroll taxes withheld</li>
                       <li>- Written contract recommended</li>

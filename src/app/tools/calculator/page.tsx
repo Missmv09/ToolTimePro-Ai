@@ -8,6 +8,7 @@ import { ArrowLeft, Calculator, AlertTriangle, DollarSign, Clock, Info } from 'l
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import LeadCaptureForm from '@/components/growth/LeadCaptureForm';
 import { GROWTH_EVENTS, trackEvent } from '@/lib/analytics';
+import { dailyWageFromHourly, dailyWageFromSalary, parseDaysLate, waitingTimePenalty } from '@/lib/compliance-calc';
 
 type RateType = 'hourly' | 'salary';
 
@@ -17,6 +18,7 @@ export default function CalculatorPage() {
   const [hourlyRate, setHourlyRate] = useState<string>('');
   const [annualSalary, setAnnualSalary] = useState<string>('');
   const [daysLate, setDaysLate] = useState<string>('');
+  const [hoursPerDay, setHoursPerDay] = useState<string>('8');
   const [result, setResult] = useState<{
     dailyWage: number;
     penalty: number;
@@ -29,18 +31,19 @@ export default function CalculatorPage() {
     if (rateType === 'hourly') {
       const rate = parseFloat(hourlyRate);
       if (isNaN(rate) || rate <= 0) return;
-      dailyWage = rate * 8;
+      const hours = parseFloat(hoursPerDay);
+      if (isNaN(hours) || hours <= 0 || hours > 24) return;
+      dailyWage = dailyWageFromHourly(rate, hours);
     } else {
       const salary = parseFloat(annualSalary);
       if (isNaN(salary) || salary <= 0) return;
-      dailyWage = salary / 365;
+      dailyWage = dailyWageFromSalary(salary);
     }
 
-    const days = parseInt(daysLate);
-    if (isNaN(days) || days < 0) return;
+    const days = parseDaysLate(daysLate);
+    if (days === null) return;
 
-    const effectiveDays = Math.min(days, 30);
-    const penalty = dailyWage * effectiveDays;
+    const { effectiveDays, penalty } = waitingTimePenalty(dailyWage, days);
 
     setResult({ dailyWage, penalty, effectiveDays });
     trackEvent(GROWTH_EVENTS.TOOL_COMPLETED, { tool: 'calculator', rate_type: rateType });
@@ -50,6 +53,7 @@ export default function CalculatorPage() {
     setHourlyRate('');
     setAnnualSalary('');
     setDaysLate('');
+    setHoursPerDay('8');
     setResult(null);
   };
 
@@ -157,6 +161,20 @@ export default function CalculatorPage() {
                   />
                 </div>
                 <p className="text-xs text-gray-500 mt-1">{t('dailyWageCalc')}</p>
+                <label className="block text-sm font-medium text-gray-700 mb-2 mt-4">{t('hoursPerDay')}</label>
+                <div className="relative">
+                  <Clock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <input
+                    type="number"
+                    value={hoursPerDay}
+                    onChange={(e) => setHoursPerDay(e.target.value)}
+                    placeholder="8"
+                    step="0.5"
+                    min="1"
+                    max="24"
+                    className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1FE3C4] focus:border-transparent"
+                  />
+                </div>
               </div>
             ) : (
               <div className="mb-4">
@@ -225,7 +243,7 @@ export default function CalculatorPage() {
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-gray-600">{t('daysEntered')}</span>
-                    <span className="font-semibold text-gray-900">{daysLate} days</span>
+                    <span className="font-semibold text-gray-900">{parseDaysLate(daysLate) ?? daysLate} days</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-gray-600">{t('daysApplied')}</span>
@@ -259,12 +277,14 @@ export default function CalculatorPage() {
         {result && (
           <LeadCaptureForm
             source="tool_calculator"
+            // Raw inputs only: the server recomputes the figures it emails, so
+            // a tampered request cannot send a made-up penalty in our name.
             resultData={{
-              dailyWage: result.dailyWage,
-              penalty: result.penalty,
-              effectiveDays: result.effectiveDays,
-              daysEntered: Number(daysLate),
               rateType,
+              hourlyRate: rateType === 'hourly' ? Number(hourlyRate) : null,
+              hoursPerDay: rateType === 'hourly' ? Number(hoursPerDay) : null,
+              annualSalary: rateType === 'salary' ? Number(annualSalary) : null,
+              daysEntered: Number(daysLate),
             }}
           />
         )}

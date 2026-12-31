@@ -6,7 +6,7 @@ import {
   buildLeadUpdate,
   type LeadInput,
 } from '@/lib/growth-leads';
-import { buildToolResultEmail } from '@/lib/growth-tool-results';
+import { buildToolResultEmail, canSendResultEmail } from '@/lib/growth-tool-results';
 import { sendToolResultEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
@@ -67,7 +67,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Lead capture is not configured' }, { status: 503 });
   }
 
-  const now = new Date().toISOString();
+  const nowMs = Date.now();
+  const now = new Date(nowMs).toISOString();
+  const resultEmail = buildToolResultEmail(input.source, input.resultData);
 
   try {
     const { data: existing, error: lookupError } = await supabase
@@ -82,9 +84,14 @@ export async function POST(request: NextRequest) {
     }
 
     if (existing) {
+      const sendEmail = resultEmail !== null && canSendResultEmail(existing.metadata, nowMs);
+      const update = buildLeadUpdate(input, existing, now);
+      if (sendEmail) {
+        update.metadata = { ...(update.metadata as Record<string, unknown>), last_result_email_at: now };
+      }
       const { error: updateError } = await supabase
         .from('growth_leads')
-        .update(buildLeadUpdate(input, existing, now))
+        .update(update)
         .eq('id', existing.id);
 
       if (updateError) {
@@ -92,13 +99,17 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Could not save your email' }, { status: 500 });
       }
 
-      await deliverResultEmail(input);
+      if (sendEmail) await deliverResultEmail(input);
       return NextResponse.json(OK);
     }
 
+    const record = buildLeadRecord(input, now);
+    if (resultEmail !== null) {
+      record.metadata = { ...((record.metadata as Record<string, unknown>) || {}), last_result_email_at: now };
+    }
     const { error: insertError } = await supabase
       .from('growth_leads')
-      .insert(buildLeadRecord(input, now));
+      .insert(record);
 
     if (insertError) {
       // 23505 = unique violation. Two submissions raced past the lookup above;

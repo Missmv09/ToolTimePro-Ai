@@ -445,6 +445,9 @@ export interface Database {
           missed_meal_reason: string | null
           missed_rest_break: boolean
           missed_rest_reason: string | null
+          compliance_checked_at: string | null
+          first_meal_waived: boolean
+          second_meal_waived: boolean
           created_at: string
           updated_at: string
         }
@@ -469,6 +472,9 @@ export interface Database {
           missed_meal_reason?: string | null
           missed_rest_break?: boolean
           missed_rest_reason?: string | null
+          compliance_checked_at?: string | null
+          first_meal_waived?: boolean
+          second_meal_waived?: boolean
           created_at?: string
           updated_at?: string
         }
@@ -493,6 +499,9 @@ export interface Database {
           missed_meal_reason?: string | null
           missed_rest_break?: boolean
           missed_rest_reason?: string | null
+          compliance_checked_at?: string | null
+          first_meal_waived?: boolean
+          second_meal_waived?: boolean
           created_at?: string
           updated_at?: string
         }
@@ -792,11 +801,12 @@ export interface Database {
           company_id: string | null
           user_id: string | null
           time_entry_id: string | null
-          alert_type: 'meal_break_due' | 'meal_break_missed' | 'rest_break_due' | 'overtime_warning' | 'double_time_warning'
+          alert_type: ComplianceAlertType
           severity: 'info' | 'warning' | 'violation'
           title: string
           description: string | null
           hours_worked: number | null
+          premium_hours: number
           acknowledged: boolean
           acknowledged_at: string | null
           acknowledged_by: string | null
@@ -807,7 +817,7 @@ export interface Database {
           company_id?: string | null
           user_id?: string | null
           time_entry_id?: string | null
-          alert_type: 'meal_break_due' | 'meal_break_missed' | 'rest_break_due' | 'overtime_warning' | 'double_time_warning'
+          alert_type: ComplianceAlertType
           severity?: 'info' | 'warning' | 'violation'
           title: string
           description?: string | null
@@ -822,7 +832,7 @@ export interface Database {
           company_id?: string | null
           user_id?: string | null
           time_entry_id?: string | null
-          alert_type?: 'meal_break_due' | 'meal_break_missed' | 'rest_break_due' | 'overtime_warning' | 'double_time_warning'
+          alert_type?: ComplianceAlertType
           severity?: 'info' | 'warning' | 'violation'
           title?: string
           description?: string | null
@@ -1270,6 +1280,18 @@ export type Break = Database['public']['Tables']['breaks']['Row']
 export type Quote = Database['public']['Tables']['quotes']['Row']
 export type Invoice = Database['public']['Tables']['invoices']['Row']
 export type Incident = Database['public']['Tables']['incidents']['Row']
+export type ComplianceAlertType =
+  | 'meal_break_due'
+  | 'meal_break_missed'
+  | 'second_meal_break_missed'
+  | 'meal_break_waived'
+  | 'rest_break_due'
+  | 'rest_break_missed'
+  | 'overtime_warning'
+  | 'double_time_warning'
+  | 'weekly_overtime'
+  | 'seventh_day_overtime'
+  | 'shift_open_too_long'
 export type ComplianceAlert = Database['public']['Tables']['compliance_alerts']['Row']
 export type ReviewRequest = Database['public']['Tables']['review_requests']['Row']
 export type QBOConnection = Database['public']['Tables']['qbo_connections']['Row']
