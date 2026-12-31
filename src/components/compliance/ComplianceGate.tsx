@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
+import ComplianceDisclaimer from '@/components/compliance/ComplianceDisclaimer';
 import Link from 'next/link';
 import { Lock } from 'lucide-react';
 import {
@@ -36,7 +37,14 @@ export default function ComplianceGate({ pathname, company, role, isLoading, chi
   }
 
   const denial = complianceAccessDenial(area, company, role);
-  if (!denial) return <>{children}</>;
+  if (!denial) {
+    return (
+      <>
+        {children}
+        <ComplianceDisclaimer className="max-w-7xl mx-auto px-4" />
+      </>
+    );
+  }
 
   const isHr = area === 'hr_toolkit';
   return (

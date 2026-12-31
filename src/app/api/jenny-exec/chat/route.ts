@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { withComplianceFooter } from '@/lib/compliance-disclaimer';
 import { authenticateRequest } from '@/lib/server-auth';
 import { createClient } from '@supabase/supabase-js';
 import { canUseComplianceArea } from '@/lib/compliance-access';
@@ -488,6 +489,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Compliance and HR answers state labor rules, so each one ends with the
+    // standard footer (src/lib/compliance-disclaimer.ts).
+    const footed = (text: string) =>
+      mode === 'compliance' || mode === 'hr' ? withComplianceFooter(text, language) : text;
+
     // Build system prompt with context
     let systemPrompt = getSystemPrompt(mode, language);
 
@@ -518,7 +524,7 @@ export async function POST(request: NextRequest) {
     // If no AI keys at all, return smart fallback
     if (!process.env.ANTHROPIC_API_KEY && !process.env.OPENAI_API_KEY) {
       return NextResponse.json({
-        message: getFallbackResponse(mode, lastUserMessage, language),
+        message: footed(getFallbackResponse(mode, lastUserMessage, language)),
         fallback: true,
       });
     }
@@ -542,11 +548,11 @@ export async function POST(request: NextRequest) {
         tier: 'high',
       });
 
-      return NextResponse.json({ message: aiResult.content, fallback: false, provider: aiResult.provider });
+      return NextResponse.json({ message: footed(aiResult.content), fallback: false, provider: aiResult.provider });
     } catch {
       // Both providers failed — return smart fallback
       return NextResponse.json({
-        message: getFallbackResponse(mode, lastUserMessage, language),
+        message: footed(getFallbackResponse(mode, lastUserMessage, language)),
         fallback: true,
       });
     }
