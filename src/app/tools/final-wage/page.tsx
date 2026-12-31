@@ -3,12 +3,14 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, FileText, Clock, AlertTriangle, CheckCircle, XCircle, Info } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import ComplianceDisclaimer from '@/components/compliance/ComplianceDisclaimer';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import LeadCaptureForm from '@/components/growth/LeadCaptureForm';
 
 export default function FinalWagePage() {
   const t = useTranslations('tools.finalWage');
+  const locale = useLocale();
 
   const terminationTypes = [
     { key: 'involuntary', icon: XCircle, color: 'red' },
@@ -172,6 +174,8 @@ export default function FinalWagePage() {
             {t('startTrial')}
           </Link>
         </div>
+
+        <ComplianceDisclaimer language={locale} />
       </div>
     </main>
   );

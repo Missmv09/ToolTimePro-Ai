@@ -16,6 +16,7 @@
  */
 
 import type { LeadSource } from './growth-leads';
+import { COMPLIANCE_DISCLAIMER } from './compliance-disclaimer';
 import { dailyWageFromHourly, dailyWageFromSalary, waitingTimePenalty } from './compliance-calc';
 
 export interface ResultRow {
@@ -67,9 +68,8 @@ export function canSendResultEmail(metadata: unknown, nowMs: number): boolean {
   return nowMs - lastMs >= RESULT_EMAIL_COOLDOWN_MS;
 }
 
-const LEGAL_NOTE =
-  'This is an estimate for general information only and is not legal advice. ' +
-  'Consult an employment attorney about your specific situation.';
+// Same wording as the app and the tool pages (src/lib/compliance-disclaimer.ts).
+const LEGAL_NOTE = COMPLIANCE_DISCLAIMER.en;
 
 /**
  * Build the email for a completed tool, or null when this source has no result

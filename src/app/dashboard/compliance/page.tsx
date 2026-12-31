@@ -250,7 +250,7 @@ export default function ComplianceDashboardPage() {
               </div>
               <div>
                 <p className="stat-value text-red-600">{stats.totalViolations}</p>
-                <p className="stat-label">Total Violations</p>
+                <p className="stat-label">Possible Violations</p>
               </div>
             </div>
           </div>
@@ -400,7 +400,7 @@ export default function ComplianceDashboardPage() {
                 Needs Attention
               </h3>
               {topViolators.length === 0 ? (
-                <p className="text-sm text-gray-500">No violations recorded</p>
+                <p className="text-sm text-gray-500">No possible violations found</p>
               ) : (
                 <div className="space-y-3">
                   {topViolators.map(([name, count], i) => (

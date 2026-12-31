@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import ComplianceDisclaimer from '@/components/compliance/ComplianceDisclaimer';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, Calculator, AlertTriangle, DollarSign, Clock, Info } from 'lucide-react';
@@ -14,6 +15,7 @@ type RateType = 'hourly' | 'salary';
 
 export default function CalculatorPage() {
   const t = useTranslations('tools.calculator');
+  const locale = useLocale();
   const [rateType, setRateType] = useState<RateType>('hourly');
   const [hourlyRate, setHourlyRate] = useState<string>('');
   const [annualSalary, setAnnualSalary] = useState<string>('');
@@ -330,6 +332,8 @@ export default function CalculatorPage() {
             {t('startTrial')}
           </Link>
         </div>
+
+        <ComplianceDisclaimer language={locale} />
       </div>
     </main>
   );
