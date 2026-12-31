@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Clock, AlertTriangle, CheckCircle, Calendar } from 'lucide-react';
+import { finalPayDeadline } from '@/lib/compliance-calc';
 
 type TerminationType = 'fired' | 'quit72' | 'quitless72' | 'layoff' | '';
 
@@ -51,11 +52,7 @@ export default function FinalWagePage() {
   const calculateDeadline = (): string => {
     if (!lastDay || !selectedType) return '';
 
-    const lastDate = new Date(lastDay + 'T12:00:00');
-
-    if (selectedType === 'quitless72') {
-      lastDate.setDate(lastDate.getDate() + 3);
-    }
+    const lastDate = finalPayDeadline(selectedType, lastDay);
 
     return lastDate.toLocaleDateString('en-US', {
       weekday: 'long',

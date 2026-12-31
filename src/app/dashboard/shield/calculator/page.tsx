@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Calculator, AlertTriangle, DollarSign, Clock, Info } from 'lucide-react';
+import { dailyWageFromHourly, dailyWageFromSalary, waitingTimePenalty } from '@/lib/compliance-calc';
 
 type RateType = 'hourly' | 'salary';
 
@@ -23,19 +24,18 @@ export default function CalculatorPage() {
     if (rateType === 'hourly') {
       const rate = parseFloat(hourlyRate);
       if (isNaN(rate) || rate <= 0) return;
-      dailyWage = rate * 8; // Assuming 8-hour day
+      dailyWage = dailyWageFromHourly(rate); // Assuming 8-hour day
     } else {
       const salary = parseFloat(annualSalary);
       if (isNaN(salary) || salary <= 0) return;
-      dailyWage = salary / 365; // Daily rate for salary workers
+      dailyWage = dailyWageFromSalary(salary); // Daily rate for salary workers
     }
 
     const days = parseInt(daysLate);
     if (isNaN(days) || days < 0) return;
 
     // Cap at 30 days per Labor Code 203
-    const effectiveDays = Math.min(days, 30);
-    const penalty = dailyWage * effectiveDays;
+    const { effectiveDays, penalty } = waitingTimePenalty(dailyWage, days);
 
     setResult({
       dailyWage,
