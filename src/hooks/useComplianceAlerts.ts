@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import type { ComplianceAlert } from '@/types/database';
 import { SESSION_ACTIVITY_EVENT } from '@/hooks/useSessionTimeout';
+import { rangeStart, resolveTimezone } from '@/lib/zoned-time';
 
 /** Signal that the user's session is active (data fetch / real-time event) */
 function signalSessionActivity() {
@@ -58,23 +59,14 @@ export function useComplianceAlerts(dateRange: 'today' | 'week' | 'month' = 'wee
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const getDateFilter = useCallback(() => {
-    const now = new Date();
-    switch (dateRange) {
-      case 'today':
-        return now.toISOString().split('T')[0];
-      case 'week':
-        const weekAgo = new Date(now);
-        weekAgo.setDate(weekAgo.getDate() - 7);
-        return weekAgo.toISOString().split('T')[0];
-      case 'month':
-        const monthAgo = new Date(now);
-        monthAgo.setMonth(monthAgo.getMonth() - 1);
-        return monthAgo.toISOString().split('T')[0];
-      default:
-        return now.toISOString().split('T')[0];
-    }
-  }, [dateRange]);
+  // Ranges start at local midnight in the COMPANY's time zone, not UTC's:
+  // "today" built from a UTC date dropped a Pacific company's morning alerts
+  // after 4-5pm and included yesterday evening's.
+  const timezone = resolveTimezone(company?.timezone);
+  const getDateFilter = useCallback(
+    () => rangeStart(dateRange, timezone).toISOString(),
+    [dateRange, timezone]
+  );
 
   const fetchComplianceData = useCallback(async () => {
     if (!company?.id) return;
@@ -93,7 +85,7 @@ export function useComplianceAlerts(dateRange: 'today' | 'week' | 'month' = 'wee
           user:users!compliance_alerts_user_id_fkey(full_name, email)
         `)
         .eq('company_id', company.id)
-        .gte('created_at', `${startDate}T00:00:00`)
+        .gte('created_at', startDate)
         .order('created_at', { ascending: false });
 
       if (alertsError) throw alertsError;
@@ -108,13 +100,14 @@ export function useComplianceAlerts(dateRange: 'today' | 'week' | 'month' = 'wee
           clock_in,
           clock_out,
           break_minutes,
+          total_hours,
           missed_meal_break,
           missed_rest_break,
           attestation_completed,
           user:users(id, full_name)
         `)
         .eq('company_id', company.id)
-        .gte('clock_in', `${startDate}T00:00:00`)
+        .gte('clock_in', startDate)
         .not('clock_out', 'is', null)
         .order('clock_in', { ascending: false });
 
@@ -132,7 +125,7 @@ export function useComplianceAlerts(dateRange: 'today' | 'week' | 'month' = 'wee
               user:users(id, full_name)
             `)
             .eq('company_id', company.id)
-            .gte('clock_in', `${startDate}T00:00:00`)
+            .gte('clock_in', startDate)
             .not('clock_out', 'is', null)
             .order('clock_in', { ascending: false });
 
@@ -152,6 +145,16 @@ export function useComplianceAlerts(dateRange: 'today' | 'week' | 'month' = 'wee
 
       // Calculate hours worked for each entry
       const entriesWithHours = (entriesData || []).map((entry) => {
+        // total_hours is written by the server at clock-out (worked time, net
+        // of unpaid meal periods); older entries fall back to the difference.
+        const stored = (entry as { total_hours?: number | string | null }).total_hours;
+        if (stored != null && Number.isFinite(Number(stored))) {
+          return {
+            ...entry,
+            hours_worked: Number(stored),
+            user: Array.isArray(entry.user) ? entry.user[0] : entry.user,
+          };
+        }
         const clockIn = new Date(entry.clock_in);
         const clockOut = entry.clock_out ? new Date(entry.clock_out) : new Date();
         const diffMs = clockOut.getTime() - clockIn.getTime();
@@ -169,9 +172,13 @@ export function useComplianceAlerts(dateRange: 'today' | 'week' | 'month' = 'wee
 
       setStats({
         totalViolations: violations.length,
-        mealBreakViolations: alertsList.filter((a) => a.alert_type === 'meal_break_missed').length,
-        restBreakViolations: alertsList.filter((a) => a.alert_type === 'rest_break_due').length,
-        overtimeAlerts: alertsList.filter((a) => a.alert_type === 'overtime_warning').length,
+        mealBreakViolations: alertsList.filter((a) =>
+          a.alert_type === 'meal_break_missed' || a.alert_type === 'second_meal_break_missed').length,
+        restBreakViolations: alertsList.filter((a) =>
+          a.alert_type === 'rest_break_missed' || a.alert_type === 'rest_break_due').length,
+        overtimeAlerts: alertsList.filter((a) =>
+          a.alert_type === 'overtime_warning' || a.alert_type === 'weekly_overtime'
+          || a.alert_type === 'seventh_day_overtime').length,
         doubleTimeAlerts: alertsList.filter((a) => a.alert_type === 'double_time_warning').length,
         unacknowledgedCount: alertsList.filter((a) => !a.acknowledged).length,
       });
