@@ -135,7 +135,8 @@ export default function TimeclockPage() {
       const jobIds = (assignments || []).map((a) => a.job_id).filter(Boolean)
       if (jobIds.length === 0) return
 
-      const today = new Date().toISOString().split('T')[0]
+      // The worker's own calendar date, not UTC's (which rolls over at 4-5pm PT).
+      const today = new Date().toLocaleDateString('en-CA')
       const { data: jobsData } = await supabase
         .from('jobs')
         .select('id, title, status, scheduled_time_start, scheduled_date, customer:customers(name)')
@@ -160,21 +161,20 @@ export default function TimeclockPage() {
   // Reporting "clocked out" when the query actually failed is the dangerous
   // wrong answer: the worker clocks in again and opens a second entry.
   const fetchCurrentEntry = async (uId: string) => {
-    // Today's open time entry (no clock_out). PGRST116 is .single()'s "no rows",
-    // which is the ordinary clocked-out case rather than an error.
-    const today = new Date().toISOString().split('T')[0]
-
+    // ANY open entry for this worker (no clock_out), however long ago it began.
+    // Filtering by "today" in UTC lost a Pacific worker's 3pm shift at 4pm PT
+    // (midnight UTC) and let them clock in a second time. A shift left open for
+    // days still shows here so it can be closed; the sweep flags it as well.
     const { data: entry, error: entryError } = await supabase
       .from('time_entries')
       .select('*')
       .eq('user_id', uId)
       .is('clock_out', null)
-      .gte('clock_in', today)
       .order('clock_in', { ascending: false })
       .limit(1)
-      .single()
+      .maybeSingle()
 
-    if (entryError && entryError.code !== 'PGRST116') throw entryError
+    if (entryError) throw entryError
 
     setCurrentEntry(entry || null)
 
@@ -191,9 +191,11 @@ export default function TimeclockPage() {
       .select('*')
       .eq('time_entry_id', entry.id)
       .is('break_end', null)
-      .single()
+      .order('break_start', { ascending: false })
+      .limit(1)
+      .maybeSingle()
 
-    if (breakError && breakError.code !== 'PGRST116') {
+    if (breakError) {
       console.error('Error fetching active break:', breakError.message)
     }
 
@@ -235,39 +237,34 @@ export default function TimeclockPage() {
     if (!currentEntry) return
     setActionLoading(true)
 
-    const clockOutTime = new Date()
-    const clockInTime = new Date(currentEntry.clock_in)
-    const totalHours = (clockOutTime.getTime() - clockInTime.getTime()) / (1000 * 60 * 60)
-
-    const clockOutData: Record<string, unknown> = {
-      clock_out: clockOutTime.toISOString(),
-      clock_out_location: location,
-      total_hours: Math.round(totalHours * 100) / 100,
-      status: 'completed',
-    }
-
-    let { error } = await supabase
-      .from('time_entries')
-      .update(clockOutData)
-      .eq('id', currentEntry.id)
-
-    // A DB behind on migration 046 lacks time_entries.total_hours; strip it and
-    // retry so the worker can still clock out.
-    if (error && (error.code === '42703' || /total_hours/.test(error.message || ''))) {
-      const retryData = { ...clockOutData }
-      delete retryData.total_hours
-      ;({ error } = await supabase.from('time_entries').update(retryData).eq('id', currentEntry.id))
-    }
-
-    if (error) {
-      alert('Failed to clock out: ' + error.message)
-      setActionLoading(false)
+    // Clock-out runs on the server: it closes any open break, stores worked
+    // hours net of unpaid meal time, and raises meal/rest/overtime alerts —
+    // none of which the browser is allowed (or trusted) to write.
+    try {
+      const { data: { session } } = await supabase.auth.getSession()
+      const res = await fetch('/api/timeclock/clock-out/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({ timeEntryId: currentEntry.id, location }),
+      })
+      // 409: another tap or device already closed this shift — it is closed.
+      if (!res.ok && res.status !== 409) {
+        const data = await res.json().catch(() => ({}))
+        alert('Failed to clock out: ' + (data.error || `HTTP ${res.status}`))
+        return
+      }
+    } catch (err) {
+      alert('Failed to clock out: ' + (err instanceof Error ? err.message : String(err)))
       return
+    } finally {
+      setActionLoading(false)
     }
 
     setCurrentEntry(null)
     setActiveBreak(null)
-    setActionLoading(false)
   }
 
   const startBreak = async (type: 'meal' | 'rest') => {

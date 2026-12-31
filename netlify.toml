@@ -160,3 +160,10 @@
 # run past max(2x typical, typical + 20 min). Once per step (overdue_alerted_at).
 [functions."running-long-cron"]
   schedule = "*/15 * * * *"
+
+# Shift Compliance Sweep — runs hourly at :23
+# Safety net behind POST /api/timeclock/clock-out: runs meal/rest/overtime
+# detection for time entries closed in the last ~day that were never checked,
+# and alerts owners about shifts left open more than 16 hours.
+[functions."shift-compliance-cron"]
+  schedule = "23 * * * *"

@@ -2,11 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import {
-  getEnabledStates,
-  isRulesStale,
-} from '@/lib/state-compliance';
-import type { StateComplianceRules } from '@/lib/state-compliance';
+import { getEnabledStates } from '@/lib/state-compliance';
+import { mergeStateRules, isVerificationStale } from '@/lib/compliance-updates';
+import { useComplianceOverrides } from '@/hooks/useComplianceOverrides';
 import {
   ArrowLeft,
   Globe,
@@ -22,13 +20,18 @@ import {
   FileText,
   Scale,
   Info,
+  ShieldCheck,
 } from 'lucide-react';
 
 export default function ComplianceRulesPage() {
   const states = getEnabledStates();
+  const { byState } = useComplianceOverrides();
   const [expandedState, setExpandedState] = useState<string | null>(null);
 
-  const staleCount = states.filter(s => isRulesStale(s.stateCode)).length;
+  const isStale = (stateCode: string, baseLastUpdated: string) =>
+    isVerificationStale(byState[stateCode]?.verifiedAt ?? baseLastUpdated);
+
+  const staleCount = states.filter(s => isStale(s.stateCode, s.lastUpdated)).length;
 
   const toggleState = (code: string) => {
     setExpandedState(prev => prev === code ? null : code);
@@ -47,6 +50,15 @@ export default function ComplianceRulesPage() {
             Classification tests, wage rules, and break requirements by state
           </p>
         </div>
+        {staleCount > 0 && (
+          <Link
+            href="/dashboard/workforce/compliance-rules/review"
+            className="btn-primary inline-flex items-center gap-2"
+          >
+            <ShieldCheck className="w-4 h-4" />
+            Review {staleCount} update{staleCount === 1 ? '' : 's'}
+          </Link>
+        )}
       </div>
 
       {/* Summary */}
@@ -59,7 +71,7 @@ export default function ComplianceRulesPage() {
         <div className="card text-center">
           <CheckCircle className="w-6 h-6 text-green-500 mx-auto mb-1" />
           <p className="text-2xl font-bold text-green-600">{states.length - staleCount}</p>
-          <p className="text-sm text-gray-500">Rules Current</p>
+          <p className="text-sm text-gray-500">Rules Verified</p>
         </div>
         <div className="card text-center">
           <AlertTriangle className="w-6 h-6 text-yellow-500 mx-auto mb-1" />
@@ -76,9 +88,10 @@ export default function ComplianceRulesPage() {
             <h3 className="font-semibold text-blue-800">How Compliance Rules Stay Current</h3>
             <p className="text-blue-700 text-sm mt-1">
               Each state&apos;s rules include a <strong>last verified date</strong> and a link to the official
-              state labor department. Rules are flagged for review every 6 months. When laws change
-              (minimum wage increases, new classification tests, updated penalties), Task Iguana pushes
-              updates through the platform. You&apos;ll see a notification when rules for your state are updated.
+              state labor department. Rules are flagged for review every 6 months. When a rule goes stale,
+              Jenny surfaces exactly what changed; you confirm the current values against the official
+              source on the <strong>Review &amp; Verify</strong> page, and your verified values become the
+              rules Task Iguana uses for your business.
             </p>
             <p className="text-blue-600 text-xs mt-2">
               Labor laws are complex. These rules cover the most common scenarios for trades contractors.
@@ -90,15 +103,18 @@ export default function ComplianceRulesPage() {
 
       {/* State Cards */}
       <div className="space-y-4">
-        {states.map(state => {
-          const isExpanded = expandedState === state.stateCode;
-          const stale = isRulesStale(state.stateCode);
+        {states.map(base => {
+          const override = byState[base.stateCode];
+          const state = override ? mergeStateRules(base, override.overrides, override.verifiedAt) : base;
+          const isExpanded = expandedState === base.stateCode;
+          const stale = isStale(base.stateCode, base.lastUpdated);
+          const verifiedByOwner = Boolean(override);
 
           return (
-            <div key={state.stateCode} className="card overflow-hidden">
+            <div key={base.stateCode} className="card overflow-hidden">
               {/* State Header */}
               <button
-                onClick={() => toggleState(state.stateCode)}
+                onClick={() => toggleState(base.stateCode)}
                 className="w-full flex items-center justify-between p-1 hover:bg-gray-50 transition-colors"
               >
                 <div className="flex items-center gap-4">
@@ -113,7 +129,7 @@ export default function ComplianceRulesPage() {
                       <span>Min Wage: ${state.wage.minimumWage.toFixed(2)}/hr</span>
                       <span>|</span>
                       <span className={stale ? 'text-yellow-600 font-medium' : 'text-green-600'}>
-                        {stale ? 'Review needed' : 'Current'}
+                        {stale ? 'Review needed' : verifiedByOwner ? 'Verified by you' : 'Current'}
                       </span>
                     </div>
                   </div>
@@ -136,10 +152,10 @@ export default function ComplianceRulesPage() {
               {isExpanded && (
                 <div className="border-t mt-3 pt-4 space-y-6">
                   {/* Meta */}
-                  <div className="flex items-center gap-6 text-xs text-gray-500">
+                  <div className="flex items-center gap-6 text-xs text-gray-500 flex-wrap">
                     <span className="flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5" />
-                      Last verified: {new Date(state.lastUpdated).toLocaleDateString()}
+                      {verifiedByOwner ? 'Verified by you' : 'Last verified'}: {new Date(state.lastUpdated).toLocaleDateString()}
                     </span>
                     <span>Effective: {new Date(state.effectiveDate).toLocaleDateString()}</span>
                     <a
@@ -150,6 +166,12 @@ export default function ComplianceRulesPage() {
                     >
                       Official Source <ExternalLink className="w-3 h-3" />
                     </a>
+                    <Link
+                      href="/dashboard/workforce/compliance-rules/review"
+                      className="flex items-center gap-1 text-navy-500 hover:text-navy-700 font-medium"
+                    >
+                      Review &amp; verify <ShieldCheck className="w-3 h-3" />
+                    </Link>
                   </div>
 
                   {/* Classification Test */}
@@ -191,7 +213,7 @@ export default function ComplianceRulesPage() {
                   {/* Wage Rules */}
                   <div>
                     <h4 className="font-semibold text-navy-500 flex items-center gap-2 mb-2">
-                      <DollarSign className="w-4 h-4" /> Wage & Overtime Rules
+                      <DollarSign className="w-4 h-4" /> Wage &amp; Overtime Rules
                     </h4>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                       <div className="bg-gray-50 rounded-lg p-3 text-center">

@@ -29,9 +29,15 @@ jest.mock('next-intl', () => {
 // builder is thenable so `await supabase.from(t).select()...` works too.
 
 let results = {};
+// Every [table, method, args] the page called, so tests can assert on queries.
+let queryLog = [];
 
 function makeBuilder(table) {
   let mode = 'select';
+  const log = (method) => (...args) => {
+    queryLog.push([table, method, args]);
+    return builder;
+  };
   const resolve = () =>
     results[`${table}.${mode}`] ?? results[table] ?? { data: null, error: null };
   const builder = {
@@ -42,15 +48,21 @@ function makeBuilder(table) {
     },
     update: () => {
       mode = 'update';
+      queryLog.push([table, 'update', []]);
       return builder;
     },
     eq: () => builder,
     is: () => builder,
-    gte: () => builder,
+    gte: log('gte'),
     in: () => builder,
     order: () => builder,
     limit: () => builder,
     single: () => Promise.resolve(resolve()),
+    // Like the real client: no row is { data: null, error: null }, not PGRST116.
+    maybeSingle: () => {
+      const r = resolve();
+      return Promise.resolve(r?.error?.code === 'PGRST116' ? { data: null, error: null } : r);
+    },
     then: (onFulfilled, onRejected) => Promise.resolve(resolve()).then(onFulfilled, onRejected),
   };
   return builder;
@@ -60,7 +72,10 @@ const mockGetUser = jest.fn();
 
 jest.mock('@/lib/supabase', () => ({
   supabase: {
-    auth: { getUser: (...args) => mockGetUser(...args) },
+    auth: {
+      getUser: (...args) => mockGetUser(...args),
+      getSession: () => Promise.resolve({ data: { session: { access_token: 'tok' } } }),
+    },
     from: (table) => makeBuilder(table),
   },
 }));
@@ -80,6 +95,8 @@ const OPEN_ENTRY = {
 };
 
 beforeEach(() => {
+  queryLog = [];
+  global.fetch = jest.fn();
   jest.spyOn(window, 'alert').mockImplementation(() => {});
   mockGetUser.mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null });
   results = {
@@ -177,5 +194,51 @@ describe('worker timeclock — which action button renders', () => {
     });
     // Still clocked out, and now the worker knows why.
     expect(screen.getByRole('button', { name: /clock in/i })).toBeInTheDocument();
+  });
+});
+
+describe('worker timeclock — clock-out goes through the server', () => {
+  it('finds an open entry from any day — no UTC "today" filter', async () => {
+    // A 3pm PT clock-in is "yesterday" in UTC after 4pm PT; filtering by the
+    // UTC date hid it and let the worker clock in twice.
+    results.time_entries = {
+      data: { ...OPEN_ENTRY, clock_in: new Date(Date.now() - 20 * 3600_000).toISOString() },
+      error: null,
+    };
+
+    render(<TimeclockPage />);
+
+    expect(await screen.findByRole('button', { name: /clock out/i })).toBeInTheDocument();
+    expect(queryLog.filter(([t, m]) => t === 'time_entries' && m === 'gte')).toEqual([]);
+  });
+
+  it('POSTs to /api/timeclock/clock-out/ and never updates time_entries itself', async () => {
+    results.time_entries = { data: OPEN_ENTRY, error: null };
+    global.fetch.mockResolvedValue({ ok: true, status: 200, json: async () => ({ success: true }) });
+
+    render(<TimeclockPage />);
+    fireEvent.click(await screen.findByRole('button', { name: /clock out/i }));
+
+    expect(await screen.findByRole('button', { name: /clock in/i })).toBeInTheDocument();
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    const [url, init] = global.fetch.mock.calls[0];
+    expect(url).toBe('/api/timeclock/clock-out/');
+    expect(init.method).toBe('POST');
+    expect(init.headers.Authorization).toBe('Bearer tok');
+    expect(JSON.parse(init.body)).toMatchObject({ timeEntryId: 'entry-1' });
+    expect(queryLog.filter(([t, m]) => t === 'time_entries' && m === 'update')).toEqual([]);
+  });
+
+  it('keeps the worker clocked in and says why when the server refuses', async () => {
+    results.time_entries = { data: OPEN_ENTRY, error: null };
+    global.fetch.mockResolvedValue({ ok: false, status: 500, json: async () => ({ error: 'Clock-out failed. Please try again.' }) });
+
+    render(<TimeclockPage />);
+    fireEvent.click(await screen.findByRole('button', { name: /clock out/i }));
+
+    await waitFor(() => {
+      expect(window.alert).toHaveBeenCalledWith(expect.stringContaining('Clock-out failed'));
+    });
+    expect(screen.getByRole('button', { name: /clock out/i })).toBeInTheDocument();
   });
 });
