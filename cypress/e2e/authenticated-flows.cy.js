@@ -13,6 +13,21 @@
 
 const hasCreds = !!Cypress.env('E2E_EMAIL') && !!Cypress.env('E2E_PASSWORD');
 
+
+// Compliance screens sit behind a one-time clickwrap (Compliance Features
+// Terms, per version). Wait for either the terms or the page's own heading;
+// if the terms are showing, accept them and require that they go away.
+function acceptComplianceTermsIfShown(pageHeading) {
+  const either = new RegExp(`Compliance Features Terms|${pageHeading.source}`, 'i');
+  cy.contains('h1', either, { timeout: 25000 }).then(($h1) => {
+    if (/Compliance Features Terms/i.test($h1.text())) {
+      cy.get('[data-testid="compliance-terms-checkbox"]').check();
+      cy.get('[data-testid="compliance-terms-accept"]').should('not.be.disabled').click();
+      cy.get('[data-testid="compliance-terms"]', { timeout: 20000 }).should('not.exist');
+    }
+  });
+}
+
 (hasCreds ? describe : describe.skip)('Authenticated flows', () => {
   beforeEach(() => {
     cy.login();
@@ -301,6 +316,7 @@ const hasCreds = !!Cypress.env('E2E_EMAIL') && !!Cypress.env('E2E_PASSWORD');
     cy.location('pathname', { timeout: 25000 })
       .should('include', '/dashboard/shield/calculator')
       .and('not.include', '/auth/login');
+    acceptComplianceTermsIfShown(/Waiting Time Penalty Calculator/);
     cy.contains('h1', /Waiting Time Penalty Calculator/i, { timeout: 25000 }).should('be.visible');
     // $20/hr x 8h x 10 days = $1,600.00 (rendered via toFixed(2), no thousands comma).
     cy.get('input[placeholder="25.00"]', { timeout: 20000 }).should('not.be.disabled').clear().type('20');
@@ -315,6 +331,7 @@ const hasCreds = !!Cypress.env('E2E_EMAIL') && !!Cypress.env('E2E_PASSWORD');
     cy.location('pathname', { timeout: 25000 })
       .should('include', '/dashboard/workforce/compliance-rules/review')
       .and('not.include', '/auth/login');
+    acceptComplianceTermsIfShown(/Review .* Verify Law Updates/);
     cy.contains('h1', /Review .* Verify Law Updates/i, { timeout: 25000 }).should('be.visible');
     // A real reviewable field, an official-source link, and the save control —
     // not just "the page is visible".

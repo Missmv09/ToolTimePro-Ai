@@ -46,3 +46,42 @@ describe('compliance disclaimer', () => {
     expect(html).toContain(COMPLIANCE_DISCLAIMER.en);
   });
 });
+
+describe('compliance terms', () => {
+  // eslint-disable-next-line global-require
+  const terms = require('@/lib/compliance-terms');
+
+  it('covers the points the attorney is asked to review', () => {
+    const text = terms.COMPLIANCE_TERMS_SECTIONS.map((s) => `${s.title} ${s.body.join(' ')}`).join(' ');
+    expect(text).toMatch(/not a law firm/);
+    expect(text).toMatch(/not reviewed by a person/);
+    expect(text).toMatch(/12 months/);
+    expect(text).toMatch(/gross negligence/);
+    expect(text).toMatch(/not a finding that a violation occurred/);
+  });
+
+  it('lists exactly the states the app has rules for', () => {
+    const { STATE_COMPLIANCE } = require('@/lib/state-compliance');
+    const coverage = terms.COMPLIANCE_TERMS_SECTIONS.find((s) => s.title.startsWith('3.')).body.join(' ');
+    Object.values(STATE_COMPLIANCE).forEach((s) => expect(coverage).toContain(s.stateName));
+  });
+
+  it('is marked as a draft until the attorney signs off', () => {
+    expect(terms.COMPLIANCE_TERMS_IS_DRAFT).toBe(true);
+    expect(terms.COMPLIANCE_TERMS_VERSION).toMatch(/draft/);
+  });
+});
+
+describe('attorney draft document', () => {
+  it('contains the in-app terms word for word', () => {
+    // eslint-disable-next-line global-require
+    const terms = require('@/lib/compliance-terms');
+    const doc = fs.readFileSync(path.join(process.cwd(), 'docs/compliance/compliance-terms-draft.md'), 'utf8');
+    expect(doc).toContain(terms.COMPLIANCE_TERMS_VERSION);
+    expect(doc).toContain(terms.COMPLIANCE_TERMS_INTRO);
+    terms.COMPLIANCE_TERMS_SECTIONS.forEach((s) => {
+      expect(doc).toContain(s.title);
+      s.body.forEach((p) => expect(doc).toContain(p));
+    });
+  });
+});

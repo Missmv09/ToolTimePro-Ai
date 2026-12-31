@@ -29,11 +29,12 @@ export const COMPLIANCE_DISCLAIMER: Record<DisclaimerLanguage, string> = {
 /** Shorter footer for chat answers, where the full paragraph would repeat on every reply. */
 export const COMPLIANCE_ANSWER_FOOTER: Record<DisclaimerLanguage, string> = {
   en:
-    'General information, not legal advice. Your location, headcount and trade can change what applies; ' +
-    'check with an employment attorney before acting on a specific worker.',
+    'AI-generated answer, not reviewed by a person. General information, not legal advice. Your location, ' +
+    'headcount and trade can change what applies; check with an employment attorney before acting on a specific worker.',
   es:
-    'Información general, no asesoría legal. Su ubicación, número de empleados y oficio pueden cambiar lo ' +
-    'que aplica; consulte a un abogado laboral antes de actuar sobre un trabajador en particular.',
+    'Respuesta generada por IA, no revisada por una persona. Información general, no asesoría legal. Su ' +
+    'ubicación, número de empleados y oficio pueden cambiar lo que aplica; consulte a un abogado laboral antes ' +
+    'de actuar sobre un trabajador en particular.',
 };
 
 export function complianceDisclaimer(language?: string | null): string {

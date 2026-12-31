@@ -2,6 +2,7 @@
 
 import { ReactNode } from 'react';
 import ComplianceDisclaimer from '@/components/compliance/ComplianceDisclaimer';
+import ComplianceTermsPrompt from '@/components/compliance/ComplianceTermsPrompt';
 import Link from 'next/link';
 import { Lock } from 'lucide-react';
 import {
@@ -39,10 +40,10 @@ export default function ComplianceGate({ pathname, company, role, isLoading, chi
   const denial = complianceAccessDenial(area, company, role);
   if (!denial) {
     return (
-      <>
+      <ComplianceTermsPrompt>
         {children}
         <ComplianceDisclaimer className="max-w-7xl mx-auto px-4" />
-      </>
+      </ComplianceTermsPrompt>
     );
   }
 
