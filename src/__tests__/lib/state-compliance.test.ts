@@ -4,6 +4,10 @@ import {
   getEnabledStates,
   isRulesStale,
   getTestDisplayName,
+  getMinimumWage,
+  getLocalMinimumWages,
+  getUpcomingMinimumWage,
+  FEDERAL_MINIMUM_WAGE,
 } from '@/lib/state-compliance';
 
 const stateCodes = Object.keys(STATE_COMPLIANCE);
@@ -47,9 +51,12 @@ describe('state-compliance data integrity', () => {
       expect(prong.contractorAnswer.length).toBeGreaterThan(0);
     }
 
-    // Contractor reporting is federal 1099-NEC at $600.
+    // Contractor reporting is federal 1099-NEC: $2,000 for 2026 payments.
     expect(s.contractor.annualReportingForm).toBe('1099-NEC');
-    expect(s.contractor.reportingThreshold).toBe(600);
+    expect(s.contractor.reportingThreshold).toBe(2000);
+
+    // No state may fall below the federal floor, today or on any scheduled step.
+    expect(getMinimumWage(code)).toBeGreaterThanOrEqual(FEDERAL_MINIMUM_WAGE);
 
     // Final pay: every deadline field populated; penalty flags consistent.
     expect(s.finalPay.terminationDeadline.length).toBeGreaterThan(0);
@@ -112,5 +119,32 @@ describe('state-compliance helpers', () => {
     } finally {
       STATE_COMPLIANCE.CA.lastUpdated = real;
     }
+  });
+});
+
+describe('date-aware minimum wage', () => {
+  const at = (iso: string) => new Date(iso);
+
+  test('California switches from $16.90 to $17.40 on 2027-01-01 Pacific time', () => {
+    expect(getMinimumWage('CA', at('2026-12-31T12:00:00Z'))).toBe(16.9);
+    expect(getMinimumWage('CA', at('2027-01-01T12:00:00Z'))).toBe(17.4);
+    // 11pm Dec 31 in Los Angeles is already Jan 1 in UTC: still the old rate there.
+    expect(getMinimumWage('CA', at('2027-01-01T07:00:00Z'), 'America/Los_Angeles')).toBe(16.9);
+    expect(getMinimumWage('CA', at('2027-01-01T08:00:00Z'), 'America/Los_Angeles')).toBe(17.4);
+  });
+
+  test('announces the next California step until it takes effect', () => {
+    expect(getUpcomingMinimumWage('CA', at('2026-12-31T12:00:00Z'))).toEqual({ effectiveDate: '2027-01-01', rate: 17.4 });
+    expect(getUpcomingMinimumWage('CA', at('2027-01-02T12:00:00Z'))).toBeNull();
+  });
+
+  test('San Jose steps to $19.00 on 2027-01-01', () => {
+    const sj = (d: string) => getLocalMinimumWages('CA', at(d)).find((o) => o.locality.startsWith('San Jose'));
+    expect(sj('2026-12-31T20:00:00Z')?.rate).toBe(18.45);
+    expect(sj('2027-01-01T20:00:00Z')?.rate).toBe(19);
+  });
+
+  test('unknown states fall back to the federal minimum', () => {
+    expect(getMinimumWage('ZZ')).toBe(FEDERAL_MINIMUM_WAGE);
   });
 });

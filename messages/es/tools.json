@@ -49,17 +49,18 @@
       "title": "Calculadora de Penalidad por Tiempo de Espera",
       "subtitle": "Calcula penalidades potenciales por pagos tardíos de salario final",
       "laborCodeTitle": "Código Laboral de California Sección 203",
-      "laborCodeText": "Si un empleador deliberadamente no paga los salarios debidos al terminar, los salarios del empleado continúan como penalidad desde la fecha de vencimiento a la misma tasa hasta que se pague o por 30 días, lo que sea menor.",
+      "laborCodeText": "Si un empleador deliberadamente no paga los salarios debidos al terminar, los salarios del empleado continúan como penalidad desde la fecha de vencimiento a la misma tasa hasta que se pague o se presente una demanda, por un máximo de 30 días.",
       "calculateTitle": "Calcular Penalidad",
       "paymentType": "Tipo de Pago",
       "hourlyWorker": "Trabajador por Hora",
       "salariedWorker": "Trabajador Asalariado",
       "hourlyRate": "Tarifa por Hora ($)",
-      "dailyWageCalc": "Salario diario = tarifa por hora x 8 horas",
+      "dailyWageCalc": "Salario diario = tarifa por hora x las horas que normalmente trabaja al día (incluye horas extra diarias)",
+      "hoursPerDay": "Horas habituales por día",
       "annualSalary": "Salario Anual ($)",
-      "dailyWageCalcSalary": "Salario diario = salario anual / 365",
+      "dailyWageCalcSalary": "Salario diario = salario anual / 260 días laborales (semana de 5 días)",
       "daysLate": "Días de Retraso",
-      "maxPenalty": "Penalidad máxima es 30 días (límite por ley)",
+      "maxPenalty": "Días calendario. Una parte de un día cuenta como un día. Penalidad máxima es 30 días (límite por ley).",
       "calculate": "Calcular Penalidad",
       "reset": "Reiniciar",
       "resultTitle": "Estimación de Penalidad",
@@ -75,9 +76,9 @@
       "example2Title": "Pintor @ $25/hr",
       "example2Text": "Pago final 5 días tarde\nSalario diario: $200\nPenalidad: $1,000",
       "example3Title": "Gerente @ $60K/año",
-      "example3Text": "Pago final 30 días tarde\nSalario diario: $164.38\nPenalidad: $4,931.51",
+      "example3Text": "Pago final 30 días tarde\nSalario diario: $230.77\nPenalidad: $6,923.08",
       "disclaimer": "Aviso Legal",
-      "disclaimerText": "Esta calculadora proporciona estimaciones solo con fines informativos. Las penalidades reales pueden variar según circunstancias específicas, disputas de buena fe y otros factores. El requisito de \"voluntariedad\" significa que las penalidades pueden no aplicar si el retraso fue debido a una disputa genuina sobre los salarios adeudados. Siempre consulta con un abogado laboral para situaciones específicas.",
+      "disclaimerText": "Esta calculadora proporciona estimaciones solo con fines informativos. Las penalidades reales pueden variar según circunstancias específicas, disputas de buena fe y otros factores. El requisito de \"intencionalidad\" (el incumplimiento debe ser intencional) significa que las penalidades pueden no aplicar si el retraso fue debido a una disputa genuina sobre los salarios adeudados. Siempre consulta con un abogado laboral para situaciones específicas.",
       "getFullProtection": "Obtén Protección de Cumplimiento Completa",
       "ctaText": "Task Iguana incluye seguimiento automatizado de pago final, alertas de cumplimiento y la suite completa de Shield Iguana.",
       "startTrial": "Prueba Gratis"
@@ -120,7 +121,9 @@
       "getProtection": "Obtén Protección de Cumplimiento Completa",
       "ctaText": "Task Iguana incluye seguimiento de clasificación de trabajadores, alertas de cumplimiento AB5 y la suite completa de Shield Iguana.",
       "startTrial": "Prueba Gratis",
-      "yourAnswers": "Tus Respuestas"
+      "yourAnswers": "Tus Respuestas",
+      "constructionTitle": "Plomería, electricidad, HVAC, pintura y otros trabajos de construcción",
+      "constructionText": "Además de esta prueba, aplican dos reglas de California. Si el trabajo requiere una licencia de contratista de la CSLB y el trabajador no la tiene, se presume que es su empleado sin importar las respuestas (Código Laboral 2750.5). Un subcontratista con licencia puede evaluarse con la prueba Borello, pero solo si cumple todas las condiciones del Código Laboral 2781, incluidos un contrato por escrito, licencia de la CSLB, licencia comercial y su propio lugar de negocio. Consulte a un abogado laboral antes de basarse en cualquiera de estas reglas."
     },
     "checklist": {
       "backToTools": "Volver a Herramientas Gratis",
@@ -187,10 +190,10 @@
         "details": "El aviso debe ser de al menos 72 horas de anticipación. Si dan menos aviso, aplica la regla de 72 horas."
       },
       "seasonal": {
-        "title": "Trabajadores de Temporada (Cine/Agricultura)",
-        "deadline": "24-72 Horas",
-        "description": "Reglas especiales pueden aplicar para trabajadores de temporada en ciertas industrias.",
-        "details": "Industria del cine: 24 horas. Agricultura: varía. Consulta los requisitos específicos de la industria."
+        "title": "Fin de Proyecto o Despido Temporal",
+        "deadline": "Inmediatamente",
+        "description": "Cuando termina un trabajo o se despide a un trabajador sin fecha de regreso, cuenta como terminación: el pago final vence el último día (Código Laboral 201).",
+        "details": "Algunas industrias tienen reglas propias: producción de cine y televisión (siguiente día de pago regular, Código Laboral 201.5), perforación petrolera (dentro de 24 horas, Código Laboral 201.7) y procesamiento estacional de alimentos (dentro de 72 horas, Código Laboral 201). Los oficios de construcción siguen la regla general."
       },
       "whatToInclude": "Qué Debe Incluirse",
       "includeItem1": "Todas las horas trabajadas hasta el día final",

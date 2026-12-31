@@ -13,14 +13,45 @@
 // Waiting-time penalty (CA Labor Code 203)
 // ---------------------------------------------------------------------------
 
-/** Daily wage for an hourly worker, assuming a standard 8-hour day. */
-export function dailyWageFromHourly(hourlyRate: number): number {
-  return hourlyRate * 8;
+/**
+ * Daily wage for an hourly worker who usually works `hoursPerDay`.
+ *
+ * Labor Code 203 continues "the wages of the employee" for each day late, so
+ * the day rate is what the worker normally earns in a day, including the
+ * daily overtime they regularly work (CA: 1.5x after 8 hours, 2x after 12).
+ * A crew on 10-hour days is owed 10 hours' pay per day, not 8.
+ */
+export function dailyWageFromHourly(hourlyRate: number, hoursPerDay = 8): number {
+  const hours = Math.max(0, hoursPerDay);
+  const straight = Math.min(hours, 8);
+  const overtime = Math.max(0, Math.min(hours, 12) - 8);
+  const doubleTime = Math.max(0, hours - 12);
+  return hourlyRate * (straight + overtime * 1.5 + doubleTime * 2);
 }
 
-/** Daily wage for a salaried worker: annual salary spread over 365 days. */
-export function dailyWageFromSalary(annualSalary: number): number {
-  return annualSalary / 365;
+/** Workdays in a year for a 5-day week (52 x 5). */
+export const WORKDAYS_PER_YEAR = 260;
+
+/**
+ * Daily wage for a salaried worker: annual salary over the days they normally
+ * work, not over 365 calendar days (which understates the day rate by ~29%).
+ * Mamika v. Barca (1998) bases the penalty on the employee's daily rate of pay.
+ */
+export function dailyWageFromSalary(annualSalary: number, workdaysPerYear = WORKDAYS_PER_YEAR): number {
+  return annualSalary / workdaysPerYear;
+}
+
+/**
+ * Parse the "days late" field. Returns null for anything that isn't a
+ * non-negative number. A part of a day counts as a full day (2.5 -> 3),
+ * since the penalty runs for each day, or part of one, that pay is late.
+ */
+export function parseDaysLate(input: string): number | null {
+  const trimmed = input.trim();
+  if (!/^\d+(\.\d+)?$/.test(trimmed)) return null;
+  const value = Number(trimmed);
+  if (!Number.isFinite(value) || value < 0) return null;
+  return Math.ceil(value);
 }
 
 export interface WaitingTimePenalty {

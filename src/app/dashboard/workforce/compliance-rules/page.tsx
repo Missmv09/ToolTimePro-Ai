@@ -7,6 +7,7 @@ import {
   isRulesStale,
 } from '@/lib/state-compliance';
 import type { StateComplianceRules } from '@/lib/state-compliance';
+import { getMinimumWage, getLocalMinimumWages, getUpcomingMinimumWage } from '@/lib/state-compliance';
 import {
   ArrowLeft,
   Globe,
@@ -110,7 +111,7 @@ export default function ComplianceRulesPage() {
                     <div className="flex items-center gap-3 text-xs text-gray-500">
                       <span className="font-medium">{state.classification.testName}</span>
                       <span>|</span>
-                      <span>Min Wage: ${state.wage.minimumWage.toFixed(2)}/hr</span>
+                      <span>Min Wage: ${getMinimumWage(state.stateCode).toFixed(2)}/hr</span>
                       <span>|</span>
                       <span className={stale ? 'text-yellow-600 font-medium' : 'text-green-600'}>
                         {stale ? 'Review needed' : 'Current'}
@@ -195,8 +196,16 @@ export default function ComplianceRulesPage() {
                     </h4>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                       <div className="bg-gray-50 rounded-lg p-3 text-center">
-                        <p className="text-lg font-bold text-navy-500">${state.wage.minimumWage.toFixed(2)}</p>
+                        <p className="text-lg font-bold text-navy-500">${getMinimumWage(state.stateCode).toFixed(2)}</p>
                         <p className="text-xs text-gray-500">Min Wage/hr</p>
+                        {(() => {
+                          const next = getUpcomingMinimumWage(state.stateCode);
+                          return next ? (
+                            <p className="text-xs text-amber-700 mt-1">
+                              ${next.rate.toFixed(2)} from {next.effectiveDate}
+                            </p>
+                          ) : null;
+                        })()}
                       </div>
                       <div className="bg-gray-50 rounded-lg p-3 text-center">
                         <p className="text-lg font-bold text-navy-500">{state.wage.overtimeMultiplier}x</p>
@@ -222,7 +231,10 @@ export default function ComplianceRulesPage() {
                     {state.wage.localMinimumWageOverrides.length > 0 && (
                       <div className="mt-2 text-xs text-gray-600">
                         <strong>Local overrides:</strong>{' '}
-                        {state.wage.localMinimumWageOverrides.map(o => `${o.locality}: $${o.rate.toFixed(2)}`).join(' | ')}
+                        {getLocalMinimumWages(state.stateCode)
+                          .map(o => `${o.locality}: $${o.rate.toFixed(2)}${o.appliesTo ? ` (${o.appliesTo})` : ''}`)
+                          .join(' | ')}
+                        <span className="block text-gray-500 mt-1">City rates usually change July 1. Confirm with the city before setting pay.</span>
                       </div>
                     )}
                   </div>
@@ -284,7 +296,7 @@ export default function ComplianceRulesPage() {
                         ) : (
                           <span className="w-4 h-4 rounded-full bg-gray-200" />
                         )}
-                        Written Contract
+                        Written Contract (recommended; required in some cases)
                       </div>
                       <div className="flex items-center gap-2 text-sm">
                         {state.contractor.insuranceRequired ? (
@@ -292,7 +304,7 @@ export default function ComplianceRulesPage() {
                         ) : (
                           <span className="w-4 h-4 rounded-full bg-gray-200" />
                         )}
-                        Insurance Required
+                        Insurance (recommended; required in some cases)
                       </div>
                     </div>
                     <p className="text-xs text-gray-600"><strong>Licensing:</strong> {state.contractor.licensingNotes}</p>

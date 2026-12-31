@@ -51,13 +51,15 @@ Hi {first_name},
 
 Here are two ways a small {trade} business gets hit without breaking any obvious rule:
 
-1. **The last paycheck goes out late.** In California, if you let someone go, their final wages are due that same day. Every day late can add a full day's pay as a penalty, for up to 30 days.
+1. **The last paycheck goes out late.** In California, if you let someone go, their final wages are due that same day. If the delay is willful, every day late can add a full day's pay as a penalty, for up to 30 days.
 2. **A helper is paid as a 1099 but works like an employee.** Under California's ABC test (AB5), you have to prove all three parts, or they count as an employee for back pay and taxes.
 
-Task Iguana tracks time, breaks and worker classification as part of running jobs, so these show up as a warning in your dashboard instead of a letter in the mail.
+Task Iguana keeps your crew's time, final-pay deadlines and contractor paperwork in the same place you run jobs, with California's rules built in, so you can check before a paycheck goes out instead of after a letter arrives.
 
 [See how compliance tracking works →]
 
+> **Do not promise automatic break or overtime warnings** until the phase 2 compliance PR (break and overtime alerts) is live in production. Today the dashboard does not create those alerts. Once it does, this line can go back to "these show up as a warning in your dashboard".
+>
 > **Check before sending:** both examples are California law. For leads outside California, swap in the matching rule from `src/lib/state-compliance.ts`, or leave this email out.
 
 ---

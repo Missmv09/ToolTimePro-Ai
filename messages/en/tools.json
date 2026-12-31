@@ -49,17 +49,18 @@
       "title": "Waiting Time Penalty Calculator",
       "subtitle": "Calculate potential penalties for late final wage payments",
       "laborCodeTitle": "California Labor Code Section 203",
-      "laborCodeText": "If an employer willfully fails to pay wages due at termination, the employee's wages continue as a penalty from the due date at the same rate until paid or for 30 days, whichever is less.",
+      "laborCodeText": "If an employer willfully fails to pay wages due at termination, the employee's wages continue as a penalty from the due date at the same rate until paid or until a lawsuit is filed, for up to 30 days.",
       "calculateTitle": "Calculate Penalty",
       "paymentType": "Payment Type",
       "hourlyWorker": "Hourly Worker",
       "salariedWorker": "Salaried Worker",
       "hourlyRate": "Hourly Rate ($)",
-      "dailyWageCalc": "Daily wage = hourly rate x 8 hours",
+      "dailyWageCalc": "Daily wage = hourly rate x the hours they usually work in a day (daily overtime included)",
+      "hoursPerDay": "Usual hours per day",
       "annualSalary": "Annual Salary ($)",
-      "dailyWageCalcSalary": "Daily wage = annual salary / 365",
+      "dailyWageCalcSalary": "Daily wage = annual salary / 260 workdays (5-day week)",
       "daysLate": "Days Late",
-      "maxPenalty": "Maximum penalty is 30 days (capped by law)",
+      "maxPenalty": "Calendar days. A part of a day counts as a day. Maximum penalty is 30 days (capped by law).",
       "calculate": "Calculate Penalty",
       "reset": "Reset",
       "resultTitle": "Penalty Estimate",
@@ -75,7 +76,7 @@
       "example2Title": "Painter @ $25/hr",
       "example2Text": "Final pay 5 days late\nDaily wage: $200\nPenalty: $1,000",
       "example3Title": "Manager @ $60K/yr",
-      "example3Text": "Final pay 30 days late\nDaily wage: $164.38\nPenalty: $4,931.51",
+      "example3Text": "Final pay 30 days late\nDaily wage: $230.77\nPenalty: $6,923.08",
       "disclaimer": "Disclaimer",
       "disclaimerText": "This calculator provides estimates for informational purposes only. Actual penalties may vary based on specific circumstances, good faith disputes, and other factors. The \"willfulness\" requirement means penalties may not apply if the delay was due to a genuine dispute over wages owed. Always consult with an employment attorney for specific situations.",
       "getFullProtection": "Get Full Compliance Protection",
@@ -120,7 +121,9 @@
       "getProtection": "Get Full Compliance Protection",
       "ctaText": "Task Iguana includes worker classification tracking, AB5 compliance alerts, and the full Shield Iguana suite.",
       "startTrial": "Start Free Trial",
-      "yourAnswers": "Your Answers"
+      "yourAnswers": "Your Answers",
+      "constructionTitle": "Plumbing, electrical, HVAC, painting and other construction work",
+      "constructionText": "Two California rules apply on top of this test. If the work needs a CSLB contractor license and the worker does not have one, they are presumed to be your employee whatever the answers below (Labor Code 2750.5). A licensed subcontractor may be judged under the older Borello test instead, but only if every condition of Labor Code 2781 is met, including a written contract, a CSLB license, a business license and their own business location. Ask an employment attorney before relying on either rule."
     },
     "checklist": {
       "backToTools": "Back to Free Tools",
@@ -187,10 +190,10 @@
         "details": "The notice must be at least 72 hours in advance. If they give less notice, the 72-hour rule applies."
       },
       "seasonal": {
-        "title": "Seasonal Workers (Film/Agriculture)",
-        "deadline": "24-72 Hours",
-        "description": "Special rules may apply for seasonal workers in certain industries.",
-        "details": "Film industry: 24 hours. Agriculture: varies. Check specific industry requirements."
+        "title": "Project End or Layoff",
+        "deadline": "Immediately",
+        "description": "When a job ends or a worker is laid off with no return date, it counts as a termination: final pay is due on the last day (Labor Code 201).",
+        "details": "A few industries have their own rules: film and TV production (next regular payday, Labor Code 201.5), oil drilling (within 24 hours, Labor Code 201.7), and seasonal food processing (within 72 hours, Labor Code 201). Construction trades follow the general rule."
       },
       "whatToInclude": "What Must Be Included",
       "includeItem1": "All hours worked through the final day",

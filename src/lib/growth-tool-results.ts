@@ -16,6 +16,7 @@
  */
 
 import type { LeadSource } from './growth-leads';
+import { dailyWageFromHourly, dailyWageFromSalary, waitingTimePenalty } from './compliance-calc';
 
 export interface ResultRow {
   label: string;
@@ -51,6 +52,21 @@ function plural(count: number, singular: string): string {
   return `${count.toLocaleString('en-US')} ${count === 1 ? singular : `${singular}s`}`;
 }
 
+/**
+ * One result email per address per window. The lead endpoint is public, so
+ * without this anyone could make us mail a stranger's inbox over and over.
+ */
+export const RESULT_EMAIL_COOLDOWN_MS = 10 * 60 * 1000;
+
+export function canSendResultEmail(metadata: unknown, nowMs: number): boolean {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return true;
+  const last = (metadata as Record<string, unknown>).last_result_email_at;
+  if (typeof last !== 'string') return true;
+  const lastMs = Date.parse(last);
+  if (!Number.isFinite(lastMs)) return true;
+  return nowMs - lastMs >= RESULT_EMAIL_COOLDOWN_MS;
+}
+
 const LEGAL_NOTE =
   'This is an estimate for general information only and is not legal advice. ' +
   'Consult an employment attorney about your specific situation.';
@@ -80,38 +96,52 @@ export function buildToolResultEmail(source: LeadSource, data: unknown): ToolRes
   }
 }
 
+/** Upper bounds for calculator inputs; anything above is treated as bad input. */
+const MAX_HOURLY_RATE = 1000;
+const MAX_ANNUAL_SALARY = 2_000_000;
+const MAX_DAYS_LATE = 999;
+
 function buildCalculatorEmail(result: Record<string, unknown>): ToolResultEmail | null {
-  const penalty = num(result.penalty);
-  const dailyWage = num(result.dailyWage);
-  const effectiveDays = num(result.effectiveDays);
+  // The browser sends only the visitor's inputs. Every figure in the email is
+  // recomputed here with the same formulas as the page, so a crafted request
+  // cannot get us to mail an arbitrary "penalty" from our domain.
+  const rateType = result.rateType === 'salary' ? 'salary' : 'hourly';
+  const daysRaw = num(result.daysEntered);
+  if (daysRaw === null || daysRaw > MAX_DAYS_LATE) return null;
+  const daysEntered = Math.ceil(daysRaw);
 
-  // Without the penalty there is no result to report, and an email that says
-  // "here is your result" followed by nothing is worse than no email.
-  if (penalty === null || dailyWage === null || effectiveDays === null) return null;
-
-  const daysEntered = num(result.daysEntered);
-  const rows: ResultRow[] = [
-    { label: 'Daily wage rate', value: `${money(dailyWage)} per day` },
-  ];
-
-  if (daysEntered !== null) {
-    rows.push({ label: 'Days late', value: plural(Math.round(daysEntered), 'day') });
+  let dailyWage: number;
+  if (rateType === 'hourly') {
+    const rate = num(result.hourlyRate);
+    const hours = num(result.hoursPerDay ?? 8);
+    if (rate === null || rate <= 0 || rate > MAX_HOURLY_RATE) return null;
+    if (hours === null || hours <= 0 || hours > 24) return null;
+    dailyWage = dailyWageFromHourly(rate, hours);
+  } else {
+    const salary = num(result.annualSalary);
+    if (salary === null || salary <= 0 || salary > MAX_ANNUAL_SALARY) return null;
+    dailyWage = dailyWageFromSalary(salary);
   }
 
-  rows.push(
+  const { effectiveDays, penalty } = waitingTimePenalty(dailyWage, daysEntered);
+
+  const rows: ResultRow[] = [
+    { label: 'Daily wage rate', value: `${money(dailyWage)} per day` },
+    { label: 'Days late', value: plural(daysEntered, 'day') },
     {
       label: 'Waiting-time days applied',
-      value: `${plural(Math.round(effectiveDays), 'day')} (capped at 30)`,
+      value: `${plural(effectiveDays, 'day')} (capped at 30)`,
     },
-    { label: 'Estimated penalty', value: money(penalty) }
-  );
+    { label: 'Estimated penalty', value: money(penalty) },
+  ];
 
   return {
     subject: `Your waiting-time penalty estimate: ${money(penalty)}`,
     heading: 'Your final pay penalty estimate',
     intro:
       'Here is the estimate you ran on the Task Iguana waiting-time penalty calculator. ' +
-      'California Labor Code section 203 penalties accrue at the daily wage rate for up to 30 days.',
+      'Under California Labor Code section 203, if an employer willfully fails to pay final wages on time, ' +
+      'the worker\'s daily wage continues as a penalty for each day late, for up to 30 days.',
     rows,
     note: LEGAL_NOTE,
     ctaText: 'Run another estimate',
@@ -127,7 +157,7 @@ function buildClassificationEmail(result: Record<string, unknown>): ToolResultEm
       label: 'ABC test result',
       value:
         outcome === 'contractor'
-          ? 'Likely an independent contractor'
+          ? 'May qualify as an independent contractor'
           : 'Likely an employee',
     },
   ];
@@ -135,16 +165,17 @@ function buildClassificationEmail(result: Record<string, unknown>): ToolResultEm
   return {
     subject:
       outcome === 'contractor'
-        ? 'Your worker classification result: likely a contractor'
+        ? 'Your worker classification result: may qualify as a contractor'
         : 'Your worker classification result: likely an employee',
     heading: 'Your worker classification result',
     intro:
       outcome === 'contractor'
-        ? 'Based on your answers, this worker passes all three prongs of the ABC test. ' +
-          'Keep documentation of each prong on file — the burden of proof sits with you, not the worker.'
+        ? 'Based on your answers, this worker may meet all three prongs of the ABC test. ' +
+          'Keep documentation of each prong on file — the burden of proof sits with you, not the worker. ' +
+          'For construction work, an unlicensed worker doing work that needs a CSLB license is presumed an employee (Labor Code 2750.5).'
         : 'Based on your answers, this worker fails at least one prong of the ABC test, ' +
           'which means they should most likely be classified as an employee. ' +
-          'Misclassification penalties in California run from $5,000 to $25,000 per violation.',
+          'Willful misclassification in California carries penalties of $5,000 to $15,000 per violation, or $10,000 to $25,000 for a pattern (Labor Code 226.8), on top of back wages and taxes.',
     rows,
     note: LEGAL_NOTE,
     ctaText: 'Re-run the test',
@@ -193,8 +224,8 @@ function buildFinalWageEmail(): ToolResultEmail {
       { label: 'Fired or laid off', value: 'Immediately, on the last day' },
       { label: 'Quit with no notice', value: 'Within 72 hours' },
       { label: 'Quit with 72+ hours notice', value: 'On the last day worked' },
-      { label: 'Seasonal / job completion', value: 'Within 72 hours' },
-      { label: 'Late payment penalty', value: 'Daily wage x days late, up to 30 days' },
+      { label: 'End of a project or layoff', value: 'Immediately, on the last day' },
+      { label: 'Penalty if willfully late', value: 'Daily wage x days late, up to 30 days' },
     ],
     note: LEGAL_NOTE,
     ctaText: 'Estimate a penalty',

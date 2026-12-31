@@ -3,7 +3,7 @@ import { daysSince, daysUntil } from '@/lib/dates';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { pricesNeedAttention, calculatePriceIntelligence, type CategoryStalenessStatus } from '@/lib/supplier-pricing';
 import { getMaterialsByTrade, getMaterialById, type TradeType } from '@/lib/materials-database';
-import { getEnabledStates, isRulesStale, type StateComplianceRules } from '@/lib/state-compliance';
+import { getEnabledStates, getMinimumWage, isRulesStale, type StateComplianceRules } from '@/lib/state-compliance';
 import { sendSMS } from '@/lib/twilio';
 import { resolveCustomerLanguage } from '@/lib/languages';
 import { translate } from '@/lib/customer-i18n';
@@ -1996,7 +1996,7 @@ async function runHrLawUpdateCheck(supabase: SB): Promise<number> {
       lastUpdated: state.lastUpdated,
       daysSinceUpdate,
       sourceUrl: state.sourceUrl,
-      minimumWage: state.wage.minimumWage,
+      minimumWage: getMinimumWage(state.stateCode),
       classificationTest: state.classification.testName,
     };
   });
