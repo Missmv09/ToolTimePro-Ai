@@ -129,7 +129,7 @@ const checklistItems: ChecklistItem[] = [
     id: 'comp1',
     category: 'Compliance Practices',
     text: 'Issue 1099-NEC by January 31',
-    description: 'Required for contractors paid $600+ during the year.',
+    description: 'Required for contractors paid $2,000+ in 2026 ($600 through 2025; indexed for inflation from 2027).',
     critical: true,
   },
   {

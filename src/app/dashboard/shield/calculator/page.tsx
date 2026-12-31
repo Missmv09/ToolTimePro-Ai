@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Calculator, AlertTriangle, DollarSign, Clock, Info } from 'lucide-react';
-import { dailyWageFromHourly, dailyWageFromSalary, waitingTimePenalty } from '@/lib/compliance-calc';
+import { dailyWageFromHourly, dailyWageFromSalary, parseDaysLate, waitingTimePenalty } from '@/lib/compliance-calc';
 
 type RateType = 'hourly' | 'salary';
 
@@ -12,6 +12,7 @@ export default function CalculatorPage() {
   const [hourlyRate, setHourlyRate] = useState<string>('');
   const [annualSalary, setAnnualSalary] = useState<string>('');
   const [daysLate, setDaysLate] = useState<string>('');
+  const [hoursPerDay, setHoursPerDay] = useState<string>('8');
   const [result, setResult] = useState<{
     dailyWage: number;
     penalty: number;
@@ -24,15 +25,17 @@ export default function CalculatorPage() {
     if (rateType === 'hourly') {
       const rate = parseFloat(hourlyRate);
       if (isNaN(rate) || rate <= 0) return;
-      dailyWage = dailyWageFromHourly(rate); // Assuming 8-hour day
+      const hours = parseFloat(hoursPerDay);
+      if (isNaN(hours) || hours <= 0 || hours > 24) return;
+      dailyWage = dailyWageFromHourly(rate, hours);
     } else {
       const salary = parseFloat(annualSalary);
       if (isNaN(salary) || salary <= 0) return;
       dailyWage = dailyWageFromSalary(salary); // Daily rate for salary workers
     }
 
-    const days = parseInt(daysLate);
-    if (isNaN(days) || days < 0) return;
+    const days = parseDaysLate(daysLate);
+    if (days === null) return;
 
     // Cap at 30 days per Labor Code 203
     const { effectiveDays, penalty } = waitingTimePenalty(dailyWage, days);
@@ -132,7 +135,21 @@ export default function CalculatorPage() {
                   className="input pl-10"
                 />
               </div>
-              <p className="text-xs text-gray-500 mt-1">Daily wage = hourly rate x 8 hours</p>
+              <p className="text-xs text-gray-500 mt-1">Daily wage = hourly rate x the hours they usually work in a day (daily overtime included)</p>
+              <label className="block text-sm font-medium text-gray-700 mb-2 mt-4">Usual hours per day</label>
+              <div className="relative">
+                <Clock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <input
+                  type="number"
+                  value={hoursPerDay}
+                  onChange={(e) => setHoursPerDay(e.target.value)}
+                  placeholder="8"
+                  step="0.5"
+                  min="1"
+                  max="24"
+                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1FE3C4] focus:border-transparent"
+                />
+              </div>
             </div>
           ) : (
             <div className="mb-4">
@@ -149,7 +166,7 @@ export default function CalculatorPage() {
                   className="input pl-10"
                 />
               </div>
-              <p className="text-xs text-gray-500 mt-1">Daily wage = annual salary / 365</p>
+              <p className="text-xs text-gray-500 mt-1">Daily wage = annual salary / 260 workdays (5-day week)</p>
             </div>
           )}
 
@@ -168,7 +185,7 @@ export default function CalculatorPage() {
                 className="input pl-10"
               />
             </div>
-            <p className="text-xs text-gray-500 mt-1">Maximum penalty is 30 days (capped by law)</p>
+            <p className="text-xs text-gray-500 mt-1">Calendar days, and a part of a day counts as a day. Maximum penalty is 30 days (capped by law).</p>
           </div>
 
           {/* Buttons */}

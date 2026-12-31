@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { STATE_COMPLIANCE } from '@/lib/state-compliance';
+import { getMinimumWage } from '@/lib/state-compliance';
 import {
   Calculator,
   GitBranch,
@@ -61,13 +61,15 @@ const tools = [
 // Pulled from the compliance library so this tile can never lag behind the
 // rate the rest of Shield enforces (it was hardcoded "$16.00 / 2024" while
 // state-compliance.ts already said $16.50 effective 2026).
-const caWage = STATE_COMPLIANCE.CA.wage;
-const caWageYear = caWage.minimumWageEffectiveDate.slice(0, 4);
+// Evaluated per render on the client, so the figure switches on the effective
+// date (e.g. 2027-01-01) without a deploy.
+const caWageNow = () => getMinimumWage('CA', new Date(), 'America/Los_Angeles');
+const caWageYear = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }).slice(0, 4);
 
-const quickStats = [
+const getQuickStats = () => [
   {
-    label: `CA Minimum Wage ${caWageYear}`,
-    value: `$${caWage.minimumWage.toFixed(2)}/hr`,
+    label: `CA Minimum Wage ${caWageYear()}`,
+    value: `$${caWageNow().toFixed(2)}/hr`,
     note: 'Some cities higher',
   },
   {
@@ -108,7 +110,7 @@ export default function ShieldPage() {
 
       {/* Quick Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {quickStats.map((stat) => (
+        {getQuickStats().map((stat) => (
           <div key={stat.label} className="card text-center">
             <p className="text-2xl font-bold text-navy-500">{stat.value}</p>
             <p className="text-sm font-medium text-gray-700">{stat.label}</p>

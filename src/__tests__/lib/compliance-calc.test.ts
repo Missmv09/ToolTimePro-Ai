@@ -2,6 +2,7 @@ import {
   dailyWageFromHourly,
   dailyWageFromSalary,
   waitingTimePenalty,
+  parseDaysLate,
   finalPayDeadline,
   nextClassificationStep,
   traverseClassification,
@@ -14,9 +15,28 @@ describe('waiting-time penalty (CA Labor Code 203)', () => {
     expect(dailyWageFromHourly(25)).toBe(200);
   });
 
-  test('daily wage from salary spreads over 365 days', () => {
-    expect(dailyWageFromSalary(60000)).toBeCloseTo(164.38, 2);
-    expect(dailyWageFromSalary(52000)).toBeCloseTo(142.47, 2);
+  test('daily wage from salary spreads over 260 workdays, not 365 calendar days', () => {
+    expect(dailyWageFromSalary(60000)).toBeCloseTo(230.77, 2);
+    expect(dailyWageFromSalary(52000)).toBeCloseTo(200, 2);
+  });
+
+  test('daily wage from hourly includes the daily overtime they usually work', () => {
+    expect(dailyWageFromHourly(20, 8)).toBe(160);
+    // 8 straight + 2 at 1.5x
+    expect(dailyWageFromHourly(20, 10)).toBe(220);
+    // 8 straight + 4 at 1.5x + 1 at 2x
+    expect(dailyWageFromHourly(20, 13)).toBe(160 + 120 + 40);
+    expect(dailyWageFromHourly(20, 6)).toBe(120);
+  });
+
+  test('parses days late strictly and rounds part days up', () => {
+    expect(parseDaysLate('10')).toBe(10);
+    expect(parseDaysLate(' 2.5 ')).toBe(3);
+    expect(parseDaysLate('0')).toBe(0);
+    expect(parseDaysLate('-1')).toBeNull();
+    expect(parseDaysLate('10abc')).toBeNull();
+    expect(parseDaysLate('')).toBeNull();
+    expect(parseDaysLate('1e3')).toBeNull();
   });
 
   test('matches the examples shown on the calculator page', () => {
@@ -24,10 +44,10 @@ describe('waiting-time penalty (CA Labor Code 203)', () => {
     expect(waitingTimePenalty(dailyWageFromHourly(20), 10)).toEqual({ effectiveDays: 10, penalty: 1600 });
     // $25/hr, 5 days late -> $1,000
     expect(waitingTimePenalty(dailyWageFromHourly(25), 5)).toEqual({ effectiveDays: 5, penalty: 1000 });
-    // $60k/yr, 30 days late -> $4,931.51
+    // $60k/yr, 30 days late -> $6,923.08
     const mgr = waitingTimePenalty(dailyWageFromSalary(60000), 30);
     expect(mgr.effectiveDays).toBe(30);
-    expect(mgr.penalty).toBeCloseTo(4931.51, 2);
+    expect(mgr.penalty).toBeCloseTo(6923.08, 2);
   });
 
   test('caps at 30 days per statute', () => {
