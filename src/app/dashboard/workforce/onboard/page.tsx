@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWorkforce } from '@/hooks/useWorkforce';
 import type { WorkerClassification } from '@/types/workforce';
-import { getStateRules } from '@/lib/state-compliance';
+import { getStateRules, getMinimumWage, getLocalMinimumWages } from '@/lib/state-compliance';
 import type { StateComplianceRules } from '@/lib/state-compliance';
 import {
   ArrowLeft,
@@ -51,7 +51,17 @@ export default function OnboardPage() {
   // State-specific compliance rules
   const companyState = company?.state || 'CA';
   const stateRules = getStateRules(companyState);
-  const minWage = stateRules?.wage.minimumWage || 7.25;
+  // Rate in force today in the company's timezone, raised to the city rate
+  // when the company's city has its own ordinance. Best effort: a city match
+  // is by name, so unincorporated areas fall back to the state rate.
+  const companyTz = (company as { timezone?: string | null } | null)?.timezone || undefined;
+  const companyCity = ((company as { city?: string | null } | null)?.city || '').trim().toLowerCase();
+  const localWage = companyCity
+    ? getLocalMinimumWages(companyState, new Date(), companyTz).find((o) =>
+        o.locality.toLowerCase().startsWith(companyCity)
+      )
+    : undefined;
+  const minWage = Math.max(getMinimumWage(companyState, new Date(), companyTz), localWage?.rate ?? 0);
   const classificationTest = stateRules?.classification || null;
 
   // W-2 fields

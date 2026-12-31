@@ -21,10 +21,13 @@ export interface StateComplianceRules {
   };
 
   wage: {
+    /** Rate in force on minimumWageEffectiveDate. Read it through getMinimumWage(), which applies the schedule. */
     minimumWage: number;
     minimumWageEffectiveDate: string;
+    /** Announced future rates, oldest first. getMinimumWage() switches on each effectiveDate. */
+    minimumWageSchedule?: WageStep[];
     tippedMinimumWage: number | null;
-    localMinimumWageOverrides: { locality: string; rate: number }[];
+    localMinimumWageOverrides: LocalMinimumWage[];
     overtimeThresholdDaily: number | null; // null = no daily OT (most states)
     overtimeThresholdWeekly: number;
     overtimeMultiplier: number;
@@ -50,7 +53,7 @@ export interface StateComplianceRules {
     licensingNotes: string;
     paymentTermsNotes: string;
     annualReportingForm: string; // Usually 1099-NEC
-    reportingThreshold: number; // Usually $600
+    reportingThreshold: number; // Federal 1099-NEC: $2,000 for payments made in 2026 (was $600 through 2025), indexed from 2027
   };
 
   finalPay: {
@@ -60,6 +63,20 @@ export interface StateComplianceRules {
     waitingTimePenalty: boolean;
     waitingTimePenaltyMaxDays: number | null;
   };
+}
+
+export interface WageStep {
+  effectiveDate: string; // YYYY-MM-DD, in force from the start of that day
+  rate: number;
+}
+
+export interface LocalMinimumWage {
+  locality: string;
+  rate: number;
+  effectiveDate?: string;
+  /** Who it applies to, when narrower than every employer (e.g. Chicago: 4+ employees). */
+  appliesTo?: string;
+  schedule?: WageStep[];
 }
 
 export interface ClassificationProng {
@@ -81,7 +98,7 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
     stateCode: 'CA',
     stateName: 'California',
     enabled: true,
-    lastUpdated: '2026-01-01',
+    lastUpdated: '2026-12-31',
     sourceUrl: 'https://www.dir.ca.gov/dlse/',
     effectiveDate: '2024-01-01',
 
@@ -113,20 +130,28 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
         },
       ],
       defaultClassification: 'employee',
-      penaltyRange: '$5,000–$25,000 per willful misclassification',
-      notes: 'All three prongs (A, B, and C) must be satisfied to classify as 1099. Failure on any single prong = employee.',
+      penaltyRange: '$5,000–$15,000 per violation for willful misclassification, $10,000–$25,000 for a pattern (Labor Code 226.8), plus back wages and taxes',
+      notes: 'All three prongs (A, B, and C) must be satisfied to classify as 1099. Failure on any single prong = employee. Construction: an unlicensed person doing work that needs a CSLB license is presumed an employee (Labor Code 2750.5). A licensed construction subcontractor is judged under the older Borello test instead, but only if every condition of Labor Code 2781 is met (written contract, CSLB license, business license and location, authority to hire and fire helpers, assumes financial responsibility, and runs an independent business). Business-to-business exemption: Labor Code 2776.',
     },
 
     wage: {
-      minimumWage: 16.50,
+      // Certified by the Dept. of Finance 2026-07-31 for 2027.
+      minimumWage: 16.90,
       minimumWageEffectiveDate: '2026-01-01',
+      minimumWageSchedule: [{ effectiveDate: '2027-01-01', rate: 17.40 }],
       tippedMinimumWage: null, // CA has no tip credit
+      // Local ordinances usually change on July 1 (San Jose: January 1).
       localMinimumWageOverrides: [
-        { locality: 'San Francisco', rate: 18.67 },
-        { locality: 'Los Angeles', rate: 17.28 },
-        { locality: 'San Jose', rate: 17.55 },
-        { locality: 'Berkeley', rate: 18.07 },
-        { locality: 'Emeryville', rate: 19.36 },
+        { locality: 'San Francisco', rate: 19.61, effectiveDate: '2026-07-01' },
+        { locality: 'Los Angeles (city)', rate: 18.42, effectiveDate: '2026-07-01' },
+        {
+          locality: 'San Jose',
+          rate: 18.45,
+          effectiveDate: '2026-01-01',
+          schedule: [{ effectiveDate: '2027-01-01', rate: 19.0 }],
+        },
+        { locality: 'Berkeley', rate: 19.61, effectiveDate: '2026-07-01' },
+        { locality: 'Emeryville', rate: 20.34, effectiveDate: '2026-07-01' },
       ],
       overtimeThresholdDaily: 8,
       overtimeThresholdWeekly: 40,
@@ -142,18 +167,18 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
       restBreakRequired: true,
       restBreakPerHours: 4,
       restBreakDurationMinutes: 10,
-      breakWaiverAllowed: true, // Only for shifts under 6 hours (meal)
-      penaltyForMissedBreak: '1 hour of pay at regular rate per missed break',
+      breakWaiverAllowed: true, // Meal: waivable by mutual consent if the shift is 6 hours or less; second meal waivable if 12 hours or less and the first was not waived
+      penaltyForMissedBreak: 'One extra hour of pay at the regular rate of compensation per workday with a missed or late meal period, and one more per workday with a missed rest break (Labor Code 226.7). At most one of each per day.',
     },
 
     contractor: {
       w9Required: true,
       writtenContractRequired: true,
       insuranceRequired: true,
-      licensingNotes: 'CSLB license required for construction work over $500. Verify at cslb.ca.gov.',
+      licensingNotes: 'CSLB license required for jobs totaling $1,000 or more (labor plus materials), for any job that needs a building permit, or when the unlicensed person employs anyone (Business & Professions Code 7048, as amended 2025). All licensees must carry workers\' comp by 2028-01-01. Verify at cslb.ca.gov.',
       paymentTermsNotes: 'No state-mandated payment terms for contractors, but prompt payment recommended.',
       annualReportingForm: '1099-NEC',
-      reportingThreshold: 600,
+      reportingThreshold: 2000,
     },
 
     finalPay: {
@@ -169,7 +194,7 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
     stateCode: 'TX',
     stateName: 'Texas',
     enabled: true,
-    lastUpdated: '2026-01-01',
+    lastUpdated: '2026-12-31',
     sourceUrl: 'https://www.twc.texas.gov/',
     effectiveDate: '2024-01-01',
 
@@ -201,7 +226,7 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
         },
       ],
       defaultClassification: 'employee',
-      penaltyRange: 'Up to $200 per day per misclassified worker (TWC)',
+      penaltyRange: 'Back wages, unemployment taxes and federal penalties. Government contractors: $200 per misclassified individual (Labor Code 214.008).',
       notes: 'Texas has no state income tax, but misclassification still carries TWC unemployment insurance penalties and federal tax liability.',
     },
 
@@ -235,7 +260,7 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
       licensingNotes: 'Texas does not have a general contractor license. Electrical, plumbing, and HVAC require state licenses. Some cities require local permits.',
       paymentTermsNotes: 'Texas Prompt Payment Act: government contracts must be paid within 30 days. Private contracts follow agreement terms.',
       annualReportingForm: '1099-NEC',
-      reportingThreshold: 600,
+      reportingThreshold: 2000,
     },
 
     finalPay: {
@@ -251,7 +276,7 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
     stateCode: 'FL',
     stateName: 'Florida',
     enabled: true,
-    lastUpdated: '2026-01-01',
+    lastUpdated: '2026-12-31',
     sourceUrl: 'https://www.myfloridalicense.com/',
     effectiveDate: '2024-09-30',
 
@@ -288,9 +313,10 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
     },
 
     wage: {
-      minimumWage: 14.00,
-      minimumWageEffectiveDate: '2025-09-30',
-      tippedMinimumWage: 10.00,
+      // Amendment 2 step; annual indexing starts 2028-01-01.
+      minimumWage: 15.00,
+      minimumWageEffectiveDate: '2026-09-30',
+      tippedMinimumWage: 11.98,
       localMinimumWageOverrides: [], // Florida preempts local wage laws
       overtimeThresholdDaily: null,
       overtimeThresholdWeekly: 40,
@@ -314,10 +340,10 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
       w9Required: true,
       writtenContractRequired: false,
       insuranceRequired: true, // Required for licensed contractors
-      licensingNotes: 'Florida requires state licensing for general, building, and specialty contractors (DBPR). Hurricane repair work requires additional certification. Unlicensed contracting is a felony for work over $1,000.',
-      paymentTermsNotes: 'Florida Prompt Payment Act (F.S. 218.70): payment due within terms of contract. Interest accrues after due date.',
+      licensingNotes: 'Florida requires state licensing for general, building, and specialty contractors (DBPR). Hurricane repair work requires additional certification. Unlicensed contracting is a crime (F.S. 489.127), and a felony on a repeat offense or during a declared state of emergency. Construction employers with 1+ employee must carry workers\' comp.',
+      paymentTermsNotes: 'Private construction: Florida Construction Lien Law and F.S. 715.12 govern prompt payment. F.S. 218.70 (Local Government Prompt Payment Act) applies only to work for local governments.',
       annualReportingForm: '1099-NEC',
-      reportingThreshold: 600,
+      reportingThreshold: 2000,
     },
 
     finalPay: {
@@ -333,14 +359,14 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
     stateCode: 'NY',
     stateName: 'New York',
     enabled: true,
-    lastUpdated: '2026-01-01',
+    lastUpdated: '2026-12-31',
     sourceUrl: 'https://dol.ny.gov/',
     effectiveDate: '2024-01-01',
 
     classification: {
       testType: 'hybrid',
       testName: 'Common Law + ABC Test (context-dependent)',
-      description: 'New York uses different tests depending on context: the common law test for most employment purposes, and the ABC test specifically for unemployment insurance (Labor Law §862). The stricter test applies.',
+      description: 'New York uses different tests depending on context. Construction (including plumbing, electrical, HVAC and painting): workers are presumed employees under the Construction Industry Fair Play Act (Labor Law §861-c) unless the ABC test or the separate-business-entity test (§861-d) is met. Other work: common law.',
       prongs: [
         {
           letter: 'A',
@@ -370,13 +396,15 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
     },
 
     wage: {
-      minimumWage: 16.50,
+      // Rest of state. No automatic increase on 2027-01-01 (the indexing
+      // off-ramp was triggered); a proposed 2027-03-01 increase is not law yet.
+      minimumWage: 16.00,
       minimumWageEffectiveDate: '2026-01-01',
-      tippedMinimumWage: 11.00,
+      tippedMinimumWage: 11.00, // food service; not verified for 2026, not used by the trades
       localMinimumWageOverrides: [
-        { locality: 'New York City', rate: 16.50 },
-        { locality: 'Long Island (Nassau/Suffolk)', rate: 16.50 },
-        { locality: 'Westchester County', rate: 16.50 },
+        { locality: 'New York City', rate: 17.00, effectiveDate: '2026-01-01' },
+        { locality: 'Long Island (Nassau/Suffolk)', rate: 17.00, effectiveDate: '2026-01-01' },
+        { locality: 'Westchester County', rate: 17.00, effectiveDate: '2026-01-01' },
       ],
       overtimeThresholdDaily: null,
       overtimeThresholdWeekly: 40,
@@ -403,7 +431,7 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
       licensingNotes: 'NYC requires Home Improvement Contractor (HIC) license. NY State has trade-specific licenses (electrical, plumbing). General contracting does not require a state license outside NYC.',
       paymentTermsNotes: 'NY Prompt Payment Act: private construction contracts must be paid within 30 days of invoice.',
       annualReportingForm: '1099-NEC',
-      reportingThreshold: 600,
+      reportingThreshold: 2000,
     },
 
     finalPay: {
@@ -419,7 +447,7 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
     stateCode: 'IL',
     stateName: 'Illinois',
     enabled: true,
-    lastUpdated: '2026-01-01',
+    lastUpdated: '2026-12-31',
     sourceUrl: 'https://www.illinois.gov/idol/',
     effectiveDate: '2024-01-01',
 
@@ -460,8 +488,8 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
       minimumWageEffectiveDate: '2025-01-01',
       tippedMinimumWage: 9.00,
       localMinimumWageOverrides: [
-        { locality: 'Chicago', rate: 16.20 },
-        { locality: 'Cook County', rate: 14.05 },
+        { locality: 'Chicago', rate: 17.05, effectiveDate: '2026-07-01', appliesTo: 'Employers with 4+ employees' },
+        { locality: 'Cook County', rate: 15.40, effectiveDate: '2026-07-01' },
       ],
       overtimeThresholdDaily: null,
       overtimeThresholdWeekly: 40,
@@ -485,10 +513,10 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
       w9Required: true,
       writtenContractRequired: true,
       insuranceRequired: true,
-      licensingNotes: 'Illinois requires licensing for roofing contractors statewide. Electrical, plumbing, and HVAC require local licenses in most jurisdictions. Chicago has its own licensing system.',
+      licensingNotes: 'Illinois requires licensing for roofing contractors statewide. Plumbing is licensed by the state (IDPH). Electrical and HVAC licensing is local in most jurisdictions. Chicago has its own licensing system.',
       paymentTermsNotes: 'Illinois Prompt Payment Act: commercial invoices due within 60 days unless contract specifies otherwise.',
       annualReportingForm: '1099-NEC',
-      reportingThreshold: 600,
+      reportingThreshold: 2000,
     },
 
     finalPay: {
@@ -496,7 +524,7 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
       quitWithNoticeDeadline: 'Next regular payday',
       quitWithoutNoticeDeadline: 'Next regular payday',
       waitingTimePenalty: true,
-      waitingTimePenaltyMaxDays: null, // 2% penalty per month, no cap
+      waitingTimePenaltyMaxDays: null, // 5% per month of the underpayment until paid (820 ILCS 115/14), no cap
     },
   },
 };
@@ -505,6 +533,70 @@ export const STATE_COMPLIANCE: Record<string, StateComplianceRules> = {
 export function getStateRules(stateCode: string): StateComplianceRules | null {
   return STATE_COMPLIANCE[stateCode] || null;
 }
+
+/** YYYY-MM-DD for a date in the given timezone (default: the browser/server's). */
+function isoDay(onDate: Date | string, timeZone?: string): string {
+  if (typeof onDate === 'string') return onDate.slice(0, 10);
+  // en-CA formats as YYYY-MM-DD.
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(onDate);
+}
+
+function rateOn(base: number, schedule: WageStep[] | undefined, day: string): number {
+  let rate = base;
+  for (const step of schedule ?? []) {
+    if (step.effectiveDate <= day) rate = step.rate;
+  }
+  return rate;
+}
+
+/**
+ * State minimum wage in force on a date (default today). Applies announced
+ * increases on their effective date, so a rate change does not wait for a
+ * code deploy. Falls back to the federal $7.25 for states with no entry.
+ * Pass the company's timezone so a change lands at the company's midnight.
+ */
+export function getMinimumWage(
+  stateCode: string,
+  onDate: Date | string = new Date(),
+  timeZone?: string,
+): number {
+  const rules = STATE_COMPLIANCE[stateCode];
+  if (!rules) return FEDERAL_MINIMUM_WAGE;
+  return rateOn(rules.wage.minimumWage, rules.wage.minimumWageSchedule, isoDay(onDate, timeZone));
+}
+
+/** Local overrides with the rate in force on a date (default today). */
+export function getLocalMinimumWages(
+  stateCode: string,
+  onDate: Date | string = new Date(),
+  timeZone?: string,
+): LocalMinimumWage[] {
+  const rules = STATE_COMPLIANCE[stateCode];
+  if (!rules) return [];
+  const day = isoDay(onDate, timeZone);
+  return rules.wage.localMinimumWageOverrides.map((o) => ({
+    ...o,
+    rate: rateOn(o.rate, o.schedule, day),
+  }));
+}
+
+/** The next announced state increase after a date, if any. */
+export function getUpcomingMinimumWage(
+  stateCode: string,
+  onDate: Date | string = new Date(),
+  timeZone?: string,
+): WageStep | null {
+  const rules = STATE_COMPLIANCE[stateCode];
+  const day = isoDay(onDate, timeZone);
+  return rules?.wage.minimumWageSchedule?.find((step) => step.effectiveDate > day) ?? null;
+}
+
+export const FEDERAL_MINIMUM_WAGE = 7.25;
 
 // Helper: get all enabled states
 export function getEnabledStates(): StateComplianceRules[] {

@@ -92,6 +92,7 @@ jest.mock('@/lib/state-compliance', () => ({
     { stateCode: 'TX', stateName: 'Texas', lastUpdated: '2025-06-01', sourceUrl: 'https://twc.texas.gov', wage: { minimumWage: 7.25 }, classification: { testName: 'Common Law Test' } },
   ]),
   isRulesStale: jest.fn(() => false),
+  getMinimumWage: jest.fn((code) => (code === 'TX' ? 7.25 : 16.90)),
 }));
 
 process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://test.supabase.co';

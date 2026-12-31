@@ -1728,7 +1728,7 @@
                 <div class="quick-ref-card pay-rate" id="quickRefPayRate">
                     <div class="card-icon">💰</div>
                     <div class="card-title">Minimum Pay Rate</div>
-                    <div class="card-value" id="quickRefWage">$16.00/hr</div>
+                    <div class="card-value" id="quickRefWage">$16.90/hr</div>
                     <div class="card-detail" id="quickRefWageDetail">CA state minimum. Select a city for local rates.</div>
                     <div class="card-source">CA Labor Code §1182.12</div>
                 </div>
@@ -1813,7 +1813,7 @@
                         <h5>📋 Tax & Forms</h5>
                         <ul>
                             <li>W-2: Issue to employees by Jan 31</li>
-                            <li>1099-NEC: Issue to contractors ($600+) by Jan 31</li>
+                            <li>1099-NEC: Issue to contractors paid $2,000+ in 2026 ($600 through 2025) by Jan 31</li>
                             <li>I-9: Complete within 3 business days of hire</li>
                             <li>W-4: Collect at hire</li>
                         </ul>
@@ -1890,7 +1890,7 @@
                     <div class="rule-card">
                         <h5>💰 Wages</h5>
                         <ul>
-                            <li>Minimum Wage: $16.00/hr (2024)</li>
+                            <li>Minimum Wage: $16.90/hr (2026); $17.40/hr from Jan 1, 2027</li>
                             <li>Overtime: 1.5x after 8 hrs/DAY or 40 hrs/week</li>
                             <li>Double Time: 2x after 12 hrs/day</li>
                             <li>Pay Stubs: Itemized statement required</li>
@@ -1959,23 +1959,19 @@
                         <tbody>
                             <tr data-min="1" data-max="999">
                                 <td class="size-cell"><span class="status-icon">✅</span>1+</td>
-                                <td class="requirements-cell">Workers' comp, wage theft notice, min wage, overtime, meal/rest breaks, sick leave, final pay rules, itemized pay stubs</td>
+                                <td class="requirements-cell">Workers' comp, wage theft notice, min wage, overtime, meal/rest breaks, sick leave, final pay rules, itemized pay stubs, CalSavers retirement (or your own plan), lactation break and space</td>
                             </tr>
                             <tr data-min="5" data-max="999">
                                 <td class="size-cell"><span class="status-icon">✅</span>5+</td>
-                                <td class="requirements-cell">Sexual harassment training (2 hrs supervisors, 1 hr employees, every 2 yrs), CalSavers retirement</td>
+                                <td class="requirements-cell">Sexual harassment training (2 hrs supervisors, 1 hr employees, every 2 yrs), FEHA discrimination protections and disability accommodation, CFRA family leave (12 weeks unpaid, job-protected)</td>
                             </tr>
                             <tr data-min="15" data-max="999">
                                 <td class="size-cell"><span class="status-icon">✅</span>15+</td>
-                                <td class="requirements-cell">FEHA discrimination protections, CRD jurisdiction, disability accommodation</td>
-                            </tr>
-                            <tr data-min="25" data-max="999">
-                                <td class="size-cell"><span class="status-icon">✅</span>25+</td>
-                                <td class="requirements-cell">CFRA family leave (12 weeks unpaid)</td>
+                                <td class="requirements-cell">Federal Title VII and ADA apply</td>
                             </tr>
                             <tr data-min="50" data-max="999">
                                 <td class="size-cell"><span class="status-icon">✅</span>50+</td>
-                                <td class="requirements-cell">FMLA applies, lactation room required</td>
+                                <td class="requirements-cell">Federal FMLA applies</td>
                             </tr>
                             <tr data-min="75" data-max="999">
                                 <td class="size-cell"><span class="status-icon">✅</span>75+</td>
@@ -2016,11 +2012,11 @@
                 <!-- Wage Display (shown when city selected) -->
                 <div class="wage-display hidden" id="wageDisplay">
                     <div class="wage-city-name" id="wageCityName">City Name</div>
-                    <div class="wage-amount" id="wageAmount">$16.00/hr</div>
+                    <div class="wage-amount" id="wageAmount">$16.90/hr</div>
                     <div class="wage-comparison">
-                        <span>State: $16.00</span>
+                        <span>State: $16.90</span>
                         <span class="arrow">→</span>
-                        <span>Your City: <span id="wageCompareAmount">$16.00</span></span>
+                        <span>Your City: <span id="wageCompareAmount">$16.90</span></span>
                         <span class="increase" id="wageIncrease">(+$0.00)</span>
                     </div>
                     <div class="wage-note" id="wageNote"></div>
@@ -2037,7 +2033,7 @@
 
                 <!-- Local Minimum Wages Table -->
                 <div class="size-table-section">
-                    <h5>💰 Local Minimum Wages (2024)</h5>
+                    <h5>💰 Local Minimum Wages (2026; most change July 1, so confirm with the city)</h5>
                     <table class="local-wage-table" id="localWageTable">
                         <thead>
                             <tr>
@@ -2049,57 +2045,57 @@
                         <tbody>
                             <tr data-city="los-angeles">
                                 <td>Los Angeles</td>
-                                <td class="wage-cell">$16.78</td>
+                                <td class="wage-cell">$18.42</td>
                                 <td class="notes-cell">All employers</td>
                             </tr>
                             <tr data-city="san-francisco">
                                 <td>San Francisco</td>
-                                <td class="wage-cell">$18.07</td>
+                                <td class="wage-cell">$19.61</td>
                                 <td class="notes-cell">Highest in CA</td>
                             </tr>
                             <tr data-city="san-jose">
                                 <td>San Jose</td>
-                                <td class="wage-cell">$17.55</td>
+                                <td class="wage-cell">$18.45</td>
                                 <td class="notes-cell"></td>
                             </tr>
                             <tr data-city="san-diego">
                                 <td>San Diego</td>
-                                <td class="wage-cell">$16.85</td>
+                                <td class="wage-cell">$17.75</td>
                                 <td class="notes-cell"></td>
                             </tr>
                             <tr data-city="oakland">
                                 <td>Oakland</td>
-                                <td class="wage-cell">$16.50</td>
+                                <td class="wage-cell">$17.34</td>
                                 <td class="notes-cell"></td>
                             </tr>
                             <tr data-city="long-beach">
                                 <td>Long Beach</td>
                                 <td class="wage-cell">$16.90</td>
-                                <td class="notes-cell">Hotels: $23.00</td>
+                                <td class="notes-cell">Hotels: $26.50</td>
                             </tr>
                             <tr data-city="santa-monica">
                                 <td>Santa Monica</td>
-                                <td class="wage-cell">$16.90</td>
-                                <td class="notes-cell">Hotels: $19.73</td>
+                                <td class="wage-cell">$18.47</td>
+                                <td class="notes-cell">Hotels: $25.00</td>
                             </tr>
                             <tr data-city="berkeley">
                                 <td>Berkeley</td>
-                                <td class="wage-cell">$18.07</td>
+                                <td class="wage-cell">$19.61</td>
                                 <td class="notes-cell"></td>
                             </tr>
                             <tr data-city="fremont">
                                 <td>Fremont</td>
-                                <td class="wage-cell">$17.30</td>
+                                <td class="wage-cell">$18.05</td>
                                 <td class="notes-cell"></td>
                             </tr>
                             <tr data-city="sacramento">
                                 <td>Sacramento</td>
-                                <td class="wage-cell">$16.00</td>
+                                <td class="wage-cell">$16.90</td>
                                 <td class="notes-cell">State rate</td>
                             </tr>
                             <tr data-city="other">
                                 <td>Other CA</td>
-                                <td class="wage-cell">$16.00</td>
+                                <td class="wage-cell">$16.90</td>
                                 <td class="notes-cell">Use state minimum</td>
                             </tr>
                         </tbody>
@@ -2109,7 +2105,7 @@
                 <!-- Wage Info Note -->
                 <div class="wage-info-note">
                     <span class="note-icon">💡</span>
-                    <span>Always pay the <strong>HIGHEST</strong> applicable rate (Federal $7.25 &lt; State $16.00 &lt; Local). When in doubt, use your city's rate.</span>
+                    <span>Always pay the <strong>HIGHEST</strong> applicable rate (Federal $7.25 &lt; State $16.90 &lt; Local). When in doubt, use your city's rate.</span>
                 </div>
             </div>
         </section>
@@ -2222,7 +2218,7 @@
                     </div>
                     <div class="checklist-meta-item">
                         <span class="checklist-meta-label">Min Wage:</span>
-                        <span class="checklist-meta-value" id="checklistWage">$16.00/hr</span>
+                        <span class="checklist-meta-value" id="checklistWage">$16.90/hr</span>
                     </div>
                     <div class="checklist-meta-item">
                         <span class="checklist-meta-label">Generated:</span>
@@ -2387,7 +2383,7 @@
         const cityData = {
             'los-angeles': {
                 name: 'Los Angeles',
-                wage: 16.78,
+                wage: 18.42,
                 note: 'All employers',
                 rules: [
                     'Fair Work Week (retail): Predictive scheduling for 300+ employee retailers',
@@ -2396,7 +2392,7 @@
             },
             'san-francisco': {
                 name: 'San Francisco',
-                wage: 18.07,
+                wage: 19.61,
                 note: 'Highest in CA',
                 rules: [
                     'Health Care Security Ordinance (HCSO): Healthcare spending for employees',
@@ -2407,7 +2403,7 @@
             },
             'san-jose': {
                 name: 'San Jose',
-                wage: 17.55,
+                wage: 18.45,
                 note: '',
                 rules: [
                     'Opportunity to Work: Offer hours to part-timers before hiring',
@@ -2416,7 +2412,7 @@
             },
             'san-diego': {
                 name: 'San Diego',
-                wage: 16.85,
+                wage: 17.75,
                 note: '',
                 rules: [
                     'Follows state requirements',
@@ -2425,7 +2421,7 @@
             },
             'oakland': {
                 name: 'Oakland',
-                wage: 16.50,
+                wage: 17.34,
                 note: '',
                 rules: [
                     'Hotel worker protections',
@@ -2435,24 +2431,24 @@
             'long-beach': {
                 name: 'Long Beach',
                 wage: 16.90,
-                note: 'Hotels: $23.00',
+                note: 'Hotels: $26.50',
                 rules: [
-                    'Hotel Worker Minimum Wage: $23.00/hr',
+                    'Hotel Worker Minimum Wage: $26.50/hr ($28.00 from 2027-07-01)',
                     'Follows state requirements for other industries'
                 ]
             },
             'sacramento': {
                 name: 'Sacramento',
-                wage: 16.00,
+                wage: 16.90,
                 note: 'State rate',
                 rules: [
-                    'Follows state minimum wage ($16.00)',
+                    'Follows state minimum wage ($16.90 in 2026; $17.40 from 2027-01-01)',
                     'No additional city-specific requirements'
                 ]
             },
             'fremont': {
                 name: 'Fremont',
-                wage: 17.30,
+                wage: 18.05,
                 note: '',
                 rules: [
                     'Follows state requirements',
@@ -2461,8 +2457,8 @@
             },
             'santa-monica': {
                 name: 'Santa Monica',
-                wage: 16.90,
-                note: 'Hotels: $19.73',
+                wage: 18.47,
+                note: 'Hotels: $25.00',
                 rules: [
                     'Hotel Worker Protection Ordinance',
                     'Hotel minimum wage: $19.73/hr'
@@ -2470,7 +2466,7 @@
             },
             'berkeley': {
                 name: 'Berkeley',
-                wage: 18.07,
+                wage: 19.61,
                 note: '',
                 rules: [
                     'Follows state requirements',
@@ -2479,16 +2475,17 @@
             },
             'other': {
                 name: 'Other CA City',
-                wage: 16.00,
+                wage: 16.90,
                 note: 'Use state minimum',
                 rules: [
-                    'Use California state minimum wage: $16.00/hr',
+                    'Use California state minimum wage: $16.90/hr ($17.40 from 2027-01-01)',
                     'Check your specific city for any local ordinances'
                 ]
             }
         };
 
-        const STATE_WAGE = 16.00;
+        // State rate switches on its effective date (Pacific time) without a redeploy.
+        const STATE_WAGE = (new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }) >= '2027-01-01') ? 17.40 : 16.90;
 
         // City Selection
         function selectCity(btn) {
@@ -2625,11 +2622,9 @@
                     </div>
                 `;
             } else if (termType === 'quit-no-notice') {
+                // 72 calendar hours (Labor Code 202). Weekends and holidays do not extend it.
                 const dueDate = addHours(lastDay, 72);
-                // Check if due date falls on weekend
-                let adjustedDate = new Date(dueDate);
-                if (adjustedDate.getDay() === 0) adjustedDate.setDate(adjustedDate.getDate() + 1);
-                if (adjustedDate.getDay() === 6) adjustedDate.setDate(adjustedDate.getDate() + 2);
+                const adjustedDate = dueDate;
 
                 resultHTML = `
                     <div class="result-box info">
@@ -2638,9 +2633,7 @@
                         <div class="result-detail">
                             Employee quit without notice. You have <strong>72 hours</strong> to provide final pay.
                         </div>
-                        ${adjustedDate.getTime() !== dueDate.getTime() ?
-                            '<div class="result-note">Note: 72-hour deadline fell on weekend, adjusted to next business day.</div>' :
-                            '<div class="result-note">Must include all wages earned + all accrued vacation time.</div>'}
+                        <div class="result-note">Must include all wages earned + all accrued vacation time. Weekends and holidays do not extend the 72 hours.</div>
                     </div>
                 `;
             }
@@ -2756,8 +2749,8 @@
                 { text: 'Provide Workers\' Compensation info', minSize: 1 },
                 { text: 'Provide Paid Sick Leave notice', minSize: 1 },
                 { text: 'Provide sexual harassment prevention policy', minSize: 5, conditional: '5+ employees' },
-                { text: 'Provide FEHA rights notice', minSize: 15, conditional: '15+ employees' },
-                { text: 'Provide CFRA family leave info', minSize: 25, conditional: '25+ employees' }
+                { text: 'Provide FEHA rights notice', minSize: 5, conditional: '5+ employees' },
+                { text: 'Provide CFRA family leave info', minSize: 5, conditional: '5+ employees' }
             ],
             ongoing: [
                 { text: 'Pay at least minimum wage', minSize: 1, dynamic: 'wage' },
@@ -2767,11 +2760,11 @@
                 { text: 'Provide 10 min rest break every 4 hrs', minSize: 1 },
                 { text: 'Issue itemized pay stubs each pay period', minSize: 1 },
                 { text: 'Track sick leave accrual (1 hr per 30 hrs)', minSize: 1 },
-                { text: 'CalSavers enrollment OR provide other retirement plan', minSize: 5, conditional: '5+ employees' },
+                { text: 'CalSavers enrollment OR provide other retirement plan', minSize: 1, conditional: '1+ employees' },
                 { text: 'Sexual harassment training every 2 years', minSize: 5, conditional: '5+ employees' },
-                { text: 'Provide reasonable disability accommodations', minSize: 15, conditional: '15+ employees' },
-                { text: 'Provide FMLA/CFRA leave when eligible', minSize: 25, conditional: '25+ employees' },
-                { text: 'Provide lactation room', minSize: 50, conditional: '50+ employees' }
+                { text: 'Provide reasonable disability accommodations', minSize: 5, conditional: '5+ employees' },
+                { text: 'Provide CFRA leave when eligible (FMLA at 50+)', minSize: 5, conditional: '5+ employees' },
+                { text: 'Provide lactation break and private space (not a bathroom)', minSize: 1, conditional: 'All employers' }
             ],
             termination: [
                 { text: 'Calculate final pay (all wages + accrued vacation)', minSize: 1 },
@@ -2791,7 +2784,7 @@
                 { text: 'Workers\' Compensation poster', minSize: 1 },
                 { text: 'Payday notice (regular pay dates)', minSize: 1 },
                 { text: 'Emergency contact information', minSize: 1 },
-                { text: 'Discrimination/harassment poster (DFEH)', minSize: 5, conditional: '5+ employees' },
+                { text: 'Discrimination/harassment poster (Civil Rights Department, formerly DFEH)', minSize: 5, conditional: '5+ employees' },
                 { text: 'Whistleblower protections poster', minSize: 1 },
                 { text: 'City-specific posting', minSize: 1, dynamic: 'city' }
             ]
@@ -2800,7 +2793,7 @@
         // Current state
         let currentCheckedItems = new Set();
         let selectedCity = null;
-        let selectedCityWage = 16.00;
+        let selectedCityWage = STATE_WAGE;
 
         // Generate checklist based on company size
         function generateChecklist() {
@@ -2936,7 +2929,7 @@
                     detailEl.textContent = `${city.name} follows CA state minimum`;
                 }
             } else {
-                wageEl.textContent = '$16.00/hr';
+                wageEl.textContent = '$' + STATE_WAGE.toFixed(2) + '/hr';
                 detailEl.textContent = 'CA state minimum. Select a city for local rates.';
             }
         }

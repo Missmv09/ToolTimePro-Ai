@@ -130,7 +130,7 @@ export default function ClassificationPage() {
                   <div className="bg-white p-4 rounded-lg">
                     <h4 className="font-semibold text-green-800 mb-2">For Contractors:</h4>
                     <ul className="text-sm text-green-700 space-y-1">
-                      <li>- 1099-NEC tax reporting (if paid $600+ in year)</li>
+                      <li>- 1099-NEC tax reporting (if paid $2,000+ in 2026)</li>
                       <li>- Collect W-9 before first payment</li>
                       <li>- No payroll taxes withheld</li>
                       <li>- Written contract recommended</li>
