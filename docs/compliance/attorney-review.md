@@ -1,6 +1,7 @@
 # Compliance content: items for employment attorney review
 
-Prepared 2026-12-31 with the phase 1 compliance fixes (branch `claude/compliance-legal-data`).
+Prepared 2026-12-31 with the compliance fixes in PRs #804 (legal figures), #806 (break and
+overtime alerts) and #805 (access and security).
 
 Task Iguana shows legal figures and rules to contractors in five places: the Shield
 dashboard pages, the workforce compliance-rules page, the free tools under `/tools`,
@@ -95,6 +96,36 @@ items in section B were left as-is because we could not confirm them.
    items only. A native-speaking reviewer should check the legal terms.
 7. The AI helper's instructions (no definitive legal conclusions, no silent default to
    California) are being changed in the separate phase 3 PR.
+
+## C. Break and overtime alert rules (phase 2, PR #806): please confirm
+
+When a worker clocks out, the app checks the shift and raises an alert on the
+owner's dashboard. These are the rules it applies. Each is a judgment call where
+the statute or regulations leave room.
+
+1. A workday is the company-local calendar date of clock-in. A shift that crosses
+   midnight counts entirely to the day it started.
+2. The workweek starts on Sunday for every company. There is no per-company setting.
+3. A "meal" break shorter than 30 minutes is treated as paid time and does not satisfy
+   the meal period requirement.
+4. A gap of 30 minutes or more off the clock between two shifts on the same day counts
+   as a meal period.
+5. A rest break counts only if it lasts a full 10 minutes. The app does not check
+   whether the rest break fell near the middle of the work period.
+6. Meal waivers are accepted as recorded. The app does not check that a written
+   mutual-consent agreement exists. (First meal: shifts of 6 hours or less. Second meal:
+   12 hours or less, and only if the first was not waived.)
+7. For shifts over 14 hours, the number of rest breaks owed is extended at one per extra
+   4 hours.
+8. If a worker reports at clock-out that they missed a meal or rest break, the app
+   records a violation even when the time records look compliant, as long as that break
+   was required that day.
+9. At most one meal premium and one rest premium per workday (Labor Code 226.7).
+10. Overtime: California daily (1.5x after 8 hours, 2x after 12), weekly (1.5x after 40)
+    and 7th consecutive workday rules. Other states: federal weekly overtime after 40
+    only. With no state set, federal rules only.
+11. Meal and rest rules are applied for California only, not Illinois or New York.
+12. Shifts left open more than 16 hours are flagged for the owner to correct.
 
 ## Where each figure lives
 
