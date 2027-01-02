@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import ComplianceDisclaimer from '@/components/compliance/ComplianceDisclaimer';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, CheckSquare, Square, CheckCircle, AlertTriangle, Download, Printer } from 'lucide-react';
@@ -17,6 +18,7 @@ const checklistCategories = [
 
 export default function ChecklistPage() {
   const t = useTranslations('tools.checklist');
+  const locale = useLocale();
   const [checkedItems, setCheckedItems] = useState<Set<string>>(new Set());
 
   const toggleItem = (item: string) => {
@@ -188,6 +190,8 @@ export default function ChecklistPage() {
             {t('startTrial')}
           </Link>
         </div>
+
+        <ComplianceDisclaimer language={locale} />
       </div>
     </main>
   );

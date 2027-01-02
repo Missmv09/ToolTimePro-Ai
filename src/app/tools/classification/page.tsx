@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import ComplianceDisclaimer from '@/components/compliance/ComplianceDisclaimer';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, GitBranch, CheckCircle, XCircle, AlertTriangle, RotateCcw, ArrowRight } from 'lucide-react';
@@ -13,6 +14,7 @@ type Answer = 'yes' | 'no' | null;
 
 export default function ClassificationPage() {
   const t = useTranslations('tools.classification');
+  const locale = useLocale();
   const [started, setStarted] = useState(false);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([null, null, null]);
@@ -310,6 +312,8 @@ export default function ClassificationPage() {
             {t('startTrial')}
           </Link>
         </div>
+
+        <ComplianceDisclaimer language={locale} />
       </div>
     </main>
   );
